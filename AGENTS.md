@@ -21,7 +21,8 @@ python tools/serve.py                        # 本機伺服器＋自動開瀏覽
 pip install -r tests/requirements.txt && python -m playwright install chromium   # 第一次
 python -m pytest tests -q                    # 全部測試（會自己開伺服器）
 python -m pytest tests/test_viewer.py::test_exit_and_history -q   # 單一測試
-python tools/build_panos.py raw/v2 tpe-old-home --prefix v2_ --only-missing      # 從原圖產生全景圖
+python tools/build_panos.py raw/v2 tpe-old-home --prefix v2_ --only-missing      # 從原圖產生全景圖（2025 拍的）
+python tools/build_panos.py raw/legacy-2024 tpe-old-home --prefix v1_ --id-from name --only-missing   # 2024 舊照片
 ```
 
 - 不能用 `file://` 開：WebGL 會拒絕跨來源的全景貼圖，ES modules 也不能載入。
@@ -116,6 +117,8 @@ myMetaverse/
 
 ### 圖片與隱私
 - **原圖永不提交**（放 `raw/` 或 repo 外）。網頁版用 `tools/` 的腳本從原圖產生：`<pano-id>@2k.webp`（2048×1024）、`<pano-id>@4k.webp`（4096×2048），單檔盡量 ≤ 1MB，去除 EXIF/GPS 等中繼資料。
+- 全景圖 id 依拍攝批次加前綴，發佈後不改名：`v1_` = 2024 年（`raw/legacy-2024`，id 取整個檔名，如 `v1_1f_01-1`）；`v2_` = 2025 年（`raw/v2`，id 取相機檔名最後的編號，如 `v2_071`）。新的一批用 `v3_`。
+- **全景圖只提交 `tour.json` 有用到的**：產生出來還沒選用的留在本機（未追蹤），編輯模式照樣選得到；選用後 commit 時連同那張的 `@2k`／`@4k` 一起 `git add`。`tests/test_tour_data.py` 會用警告列出「用到但沒加入 git」與「加入 git 但沒用到」的圖。
 - **3D 模型**只用 `.glb`；單檔盡量 ≤ 2MB（用 Draco 或 meshopt 壓縮），貼圖 ≤ 2048。只載入目前 node 的物件，離開時連同模型的 geometry / material / texture 一起 `dispose()`（A-Frame 的 `gltf-model` 移除時不會幫你釋放）。
 - 網站是公開的：新照片上線前確認畫面中沒有不想公開的人臉、證件、文件、門牌、車牌。
 - 前端程式不放任何 API key。AI 聊天要接真的模型，必須經過後端 proxy。
@@ -140,7 +143,7 @@ myMetaverse/
 | 空間資料 | 出口與資訊點位置是從舊資料換算的佔位值；有單向出口（見測試警告） | 用編輯模式（已完成）重新量 |
 | git 歷史 | `images/v2/` 原圖（114MB）與舊版圖片仍在歷史中 | 第一次 push 前用 `git filter-repo` 清除，再 force push（使用者已同意） |
 | 部署 | Pages 仍設定為發佈 `main` 根目錄 | push 前把 Settings → Pages → Source 改成「GitHub Actions」 |
-| 未使用的全景圖 | `pano/` 有 57 張，tour.json 只用 24 張 | 空間調整完後刪掉用不到的（網站公開，不留多餘照片） |
+| 未使用的全景圖 | git 裡有 57 張 `v2_`，tour.json 只用 24 張；`v1_`（2024 舊照片）37 張在本機產生、未加入 git | 空間調整完後 `git rm` 用不到的，只提交用到的 `v1_`（網站公開，不留多餘照片） |
 | 3D 物件 | `objects` 只有規格草案 | 依 `docs/tour-schema.md` 實作 |
 
 ## 已決定
