@@ -23,3 +23,15 @@ def test_tour_is_valid(page, base_url, tour_id):
     for w in result['warnings']:
         warnings.warn(w)  # 警告不讓測試失敗，但會列在 pytest 摘要裡
     assert result['errors'] == []
+
+
+@pytest.mark.parametrize('tour_id', TOURS)
+def test_tour_json_is_canonical(page, base_url, tour_id):
+    """tour.json 必須是 serializeTour() 的輸出格式，編輯器存檔時才不會產生無關的 diff。"""
+    page.goto(base_url + 'tours/index.json')
+    text = (SITE / 'tours' / tour_id / 'tour.json').read_text(encoding='utf-8').replace('\r\n', '\n')
+    canonical = page.evaluate("""async (text) => {
+      const m = await import('/js/core/tour.js');
+      return m.serializeTour(JSON.parse(text));
+    }""", text)
+    assert text == canonical

@@ -9,13 +9,14 @@
 
 - **Repo 是公開的，推上 `main` 就會上線**（https://jaz211081.github.io/myMetaverse/）。
   一律在分支開發（`feat/…`、`fix/…`、`refactor/…`、`docs/…`），使用者同意後才合併到 `main`。不要 push 或 force push `main`，除非使用者明確要求。
-- **空間資料（出口位置、房間↔全景圖對應）目前很多是錯的佔位值**，要用編輯模式（`?edit=1`，尚未實作）重新量。不要憑空猜 yaw。
+- **空間資料（出口位置、房間↔全景圖對應）目前很多是錯的佔位值**，要用編輯模式（`?edit=1`）重新量。不要憑空猜 yaw。
 - 尚未完成的遷移項目見文末「遷移狀態」。
 
 ## 本機執行
 
 ```bash
 cd site && python -m http.server 8765        # http://localhost:8765/?node=hall1
+                                             # 編輯模式：http://localhost:8765/?edit=1&node=hall1
 pip install -r tests/requirements.txt && python -m playwright install chromium   # 第一次
 python -m pytest tests -q                    # 全部測試（會自己開伺服器）
 python -m pytest tests/test_viewer.py::test_exit_and_history -q   # 單一測試
@@ -41,6 +42,14 @@ python tools/build_panos.py raw/v2 tpe-old-home --prefix v2_ --only-missing     
 - 解析度：顯示卡支援 4096 且記憶體不小就用 4k，否則 2k。4k 還沒預載好時先顯示 2k，背景載完再換。相鄰 node 的全景圖會預載（只保留相鄰的）。
 - 進房視角：走出口進來用 `exit.arriveView`，其他（網址、跳轉、上一頁）用目標的 `initialView`。直接寫 look-controls 的 `yawObject`／`pitchObject`。
 
+### 編輯模式（`site/js/editor/`，`?edit=1` 才動態載入）
+
+- 用途：在全景圖上點選放置／移動出口與資訊點、設定 `initialView`／`arriveView`、換 node 的全景圖、新增／刪除 node，存回 `tour.json`。面板裡的「操作說明」有快捷鍵。
+- 存檔：Chromium 的 File System Access API 直接寫檔（第一次選 `site/tours/<id>/tour.json`），否則下載。輸出一律經過 `serializeTour()`（固定欄位順序），`tests/test_tour_data.py` 會檢查 `tour.json` 是這個格式。未儲存的修改自動存成 localStorage 草稿，重新整理時詢問是否恢復。
+- 全景圖清單靠 `http.server` 的目錄清單取得（GitHub Pages 沒有，只會列出已使用的）。
+- 編輯器**不碰 AFRAME / THREE**：螢幕 ↔ 座標只透過 viewer 的 `pick()`、`getView()`、`setView()`、`refresh()`、`reload()`。所有資料修改都走 `commit()`（才有復原、草稿、重畫）。
+- 編輯模式下 `main.js` 不會因為點熱區而換房；改用面板的「走進去」或雙擊門。
+
 ### A-Frame 陷阱（都踩過）
 
 - `<a-animation>` 在 A-Frame 0.9 已移除，寫了不會報錯但沒效果 → 用 `animation__xxx` 元件（見 `hoverScale()`）。
@@ -64,7 +73,7 @@ myMetaverse/
 │  │  ├─ core/                 與畫面無關：tour.js（讀取）、validate.js、router.js、events.js
 │  │  ├─ viewer/               唯一可以使用 AFRAME / THREE 的地方
 │  │  ├─ ui/                   HTML 介面：teleport、info、chat
-│  │  └─ editor/               ?edit=1 才載入的編輯模式（尚未建立）
+│  │  └─ editor/               ?edit=1 才載入的編輯模式
 │  ├─ vendor/                  固定版本的第三方函式庫（如 aframe-1.5.0.min.js）
 │  ├─ assets/ui/               圖示等 UI 素材
 │  └─ tours/
@@ -123,8 +132,7 @@ myMetaverse/
 
 | 項目 | 現況 | 待做 |
 |---|---|---|
-| 編輯模式 | 無 | `site/js/editor/`（`?edit=1`）：點全景圖取得 image-space 座標、放置／拖曳熱區、設定 `initialView`／`arriveView`、匯出 tour.json |
-| 空間資料 | 出口與資訊點位置是從舊資料換算的佔位值；有單向出口（見測試警告） | 用編輯模式重新量 |
+| 空間資料 | 出口與資訊點位置是從舊資料換算的佔位值；有單向出口（見測試警告） | 用編輯模式（已完成）重新量 |
 | git 歷史 | `images/v2/` 原圖（114MB）與舊版圖片仍在歷史中 | 第一次 push 前用 `git filter-repo` 清除，再 force push（使用者已同意） |
 | 部署 | Pages 仍設定為發佈 `main` 根目錄 | push 前把 Settings → Pages → Source 改成「GitHub Actions」 |
 | 未使用的全景圖 | `pano/` 有 57 張，tour.json 只用 24 張 | 空間調整完後刪掉用不到的（網站公開，不留多餘照片） |

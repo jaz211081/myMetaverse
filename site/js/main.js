@@ -11,6 +11,7 @@ import { initChat } from './ui/chat.js';
 import { CONFIG } from './config.js';
 
 const $ = id => document.getElementById(id);
+const EDIT_MODE = new URLSearchParams(location.search).has('edit'); // ?edit=1：本機編輯模式
 const status = initStatus({ loader: $('loader'), toast: $('toast') });
 
 async function boot() {
@@ -30,8 +31,9 @@ async function boot() {
   const viewer = createViewer({
     scene, tour,
     world: $('world'), camera: $('camera'), fade: $('fade'),
-    onExit: ex => emit('navigate', { to: ex.to, via: 'exit', arriveView: ex.arriveView }),
-    onInfo: info => emit('info:open', { info }),
+    // 編輯模式下點熱區由編輯器自己處理（選取），不換房也不開資訊視窗
+    onExit: ex => { if (!EDIT_MODE) emit('navigate', { to: ex.to, via: 'exit', arriveView: ex.arriveView }); },
+    onInfo: info => { if (!EDIT_MODE) emit('info:open', { info }); },
     onLoadStart: node => emit('loadstart', { node }),
     onLoadEnd: node => emit('loadend', { node }),
   });
@@ -78,6 +80,11 @@ async function boot() {
     if (l.node) emit('navigate', { to: l.node, via: 'history' });
   });
 
+  if (EDIT_MODE) {
+    // 先初始化編輯器：它可能會恢復上次未儲存的草稿（改掉 tour 的內容）
+    const { initEditor } = await import('./editor/editor.js');
+    await initEditor({ tour, viewer });
+  }
   emit('navigate', { to: tour.nodes[loc.node] ? loc.node : tour.start, via: 'start' });
 }
 

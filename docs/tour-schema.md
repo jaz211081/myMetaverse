@@ -98,7 +98,7 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 |---|---|---|
 | `to` | ✔ | 目標 node id。 |
 | `kind` | | `door`（預設）或 `stairs`，決定圖示。 |
-| `yaw`、`pitch` | ✔ / | 本張全景圖中門的位置（image-space）。`pitch` 預設 0。 |
+| `yaw`、`pitch` | ✔ / | 門圖示**中心**在本張全景圖中的位置（image-space），也就是在編輯模式點的那一點。`pitch` 預設 0。 |
 | `arriveView` | | 走這個出口到目標 node 後的視角（**目標全景圖**的 image-space）。省略時用目標的 `initialView`。 |
 
 ### info
@@ -106,7 +106,7 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 | 欄位 | 必填 | 說明 |
 |---|---|---|
 | `type` | ✔ | 目前只有 `text`。之後可擴充 `image`、`video`、`link`（各自定義欄位，不接受原始 HTML）。 |
-| `yaw`、`pitch` | ✔ / | 位置（image-space）。 |
+| `yaw`、`pitch` | ✔ / | 資訊點圓圈中心的位置（image-space）。 |
 | `text` | ✔（type=text） | 純文字，以 `textContent` 顯示。 |
 
 ### object（3D 互動物件）— 草案
@@ -149,3 +149,4 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 
 2026-12-12 從舊的 `js/rooms.js` 一次性轉換：世界座標 yaw 依實測換算成 image-space（`圖片 yaw = 世界 yaw + 90`），
 `initialView.yaw` 設 90 以保持與舊版相同的進房畫面；舊的 `HOUSE_INFO` 放進 `aiNotes`。這些位置本來就是佔位值，要用編輯模式重新量。
+同日把出口的定義改成「門圖示中心」，所有出口 `pitch` 由 0 改為 6（舊版門畫在出口座標上方約 6°），畫面不變。
