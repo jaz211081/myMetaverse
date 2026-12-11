@@ -3,3 +3,6 @@
 
 # 第三方函式庫保持原檔，不轉換換行
 site/vendor/** -text
+
+# Windows 批次檔必須是 CRLF
+*.bat text eol=crlf

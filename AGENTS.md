@@ -10,13 +10,14 @@
 - **Repo 是公開的，推上 `main` 就會上線**（https://jaz211081.github.io/myMetaverse/）。
   一律在分支開發（`feat/…`、`fix/…`、`refactor/…`、`docs/…`），使用者同意後才合併到 `main`。不要 push 或 force push `main`，除非使用者明確要求。
 - **空間資料（出口位置、房間↔全景圖對應）目前很多是錯的佔位值**，要用編輯模式（`?edit=1`）重新量。不要憑空猜 yaw。
+- **使用者可能正在用編輯模式改 `tour.json`**：commit 前先看 `git diff site/tours/`，不是你改的就不要加進你的 commit（用 `git add <檔案>` 指定，不要 `git add -A`）。也不要關掉不是你開的本機伺服器——使用者的編輯分頁可能正連著它。
 - 尚未完成的遷移項目見文末「遷移狀態」。
 
 ## 本機執行
 
 ```bash
-cd site && python -m http.server 8765        # http://localhost:8765/?node=hall1
-                                             # 編輯模式：http://localhost:8765/?edit=1&node=hall1
+python tools/serve.py                        # 本機伺服器＋自動開瀏覽器（--edit 開編輯模式；--no-browser）
+                                             # 給人用的捷徑：雙擊根目錄的「編輯.bat」
 pip install -r tests/requirements.txt && python -m playwright install chromium   # 第一次
 python -m pytest tests -q                    # 全部測試（會自己開伺服器）
 python -m pytest tests/test_viewer.py::test_exit_and_history -q   # 單一測試
@@ -24,6 +25,7 @@ python tools/build_panos.py raw/v2 tpe-old-home --prefix v2_ --only-missing     
 ```
 
 - 不能用 `file://` 開：WebGL 會拒絕跨來源的全景貼圖，ES modules 也不能載入。
+- 用 `tools/serve.py`，不要用 `python -m http.server`：前者只開放本機、不快取（編輯器存檔後重新整理才拿得到新檔）、修正 Windows 上 `.js` 的 MIME、連接埠被占用會自動換。
 - Windows 主控台是 cp950，測試輸出的中文若變亂碼，先設 `PYTHONIOENCODING=utf-8`。
 - 沒有建置與 lint 步驟。`tests/test_tour_data.py` 會跑資料驗證：錯誤讓測試失敗，警告（如單向出口）列在 pytest 摘要。
 
@@ -64,6 +66,7 @@ python tools/build_panos.py raw/v2 tpe-old-home --prefix v2_ --only-missing     
 ```
 myMetaverse/
 ├─ AGENTS.md  CLAUDE.md
+├─ 編輯.bat                    給人雙擊用：開伺服器＋編輯模式（呼叫 tools/serve.py）
 ├─ site/                       ← 唯一發佈到 GitHub Pages 的資料夾（用 Actions 部署）
 │  ├─ index.html
 │  ├─ css/
@@ -82,7 +85,7 @@ myMetaverse/
 │        ├─ tour.json          格式見 docs/tour-schema.md
 │        ├─ pano/<pano-id>@2k.webp, <pano-id>@4k.webp
 │        └─ models/*.glb       此導覽專屬的 3D 模型（共用模型放 site/assets/models/）
-├─ tools/                      Python 工具：全景圖產生、雜項腳本
+├─ tools/                      Python 工具：serve.py（本機伺服器）、build_panos.py（全景圖產生）
 ├─ tests/                      Python + Playwright 測試
 ├─ docs/
 │  ├─ tour-schema.md           tour.json 規格（資料格式的唯一依據）
