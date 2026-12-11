@@ -1,5 +1,9 @@
 # 門熱區（exits yaw）校準交接說明
 
+> ⚠️ **暫停使用（2026-12-12）**：本文件描述的是舊的世界座標 yaw 校準流程。
+> 專案將改用以全景圖為準的座標（見 `docs/tour-schema.md`），並由編輯模式取代截圖校準，
+> 在此之前**不要依本文件大量校準 yaw**（見 `AGENTS.md`「動手前必知」）。遷移完成後刪除本檔。
+
 > 給接手處理「出口門圖示要對齊全景圖裡實際門位置」的 AI／人。
 > 產生日期：2026-06。環境：Windows、Python 3.12（已裝 opencv-python-headless）、
 > Chrome CDP `http://localhost:9222`、專案伺服器 `python -m http.server 8765`（專案根目錄）。

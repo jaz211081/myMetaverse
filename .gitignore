@@ -1,0 +1,19 @@
+# 原圖永不提交（見 AGENTS.md「圖片與隱私」）
+raw/
+
+# 工具輸出
+_calib_out/
+__pycache__/
+*.pyc
+.pytest_cache/
+test-results/
+
+# 本機設定與機密
+.env
+.env.*
+.claude/settings.local.json
+
+# 系統檔
+Thumbs.db
+.DS_Store
+desktop.ini
