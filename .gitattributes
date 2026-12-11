@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# 第三方函式庫保持原檔，不轉換換行
+site/vendor/** -text

@@ -1,6 +1,6 @@
 # tour.json 規格（schemaVersion 1）
 
-> 狀態：**目標格式，尚未實作**。目前資料仍在 `js/rooms.js`，遷移時依本規格轉換。
+> 狀態：已實作（`objects` 除外，仍是草案）。驗證邏輯在 `site/js/core/validate.js`，改格式要兩邊一起改。
 > 本檔是資料格式的唯一依據；格式變更要先改這裡（見 AGENTS.md「資料」規則）。
 
 ## 檔案位置
@@ -145,16 +145,7 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 - 單向出口：A → B 存在，但 B 沒有回到 A 的出口。
 - 同一個 node 有兩個 `to` 相同的出口。
 
-## 從 js/rooms.js 遷移
+## 遷移紀錄
 
-| rooms.js | tour.json |
-|---|---|
-| `ROOMS.<id>` | `nodes.<id>`（id 保留不變） |
-| `sky` | `pano` |
-| `floor: '1F'` 等字串 | `floor: "1f"`，並在 `floors` 定義 label 與順序（取代程式裡的 `FLOOR_ORDER`） |
-| `rotation` | 刪除；需要的話改設 `initialView.yaw` |
-| `exits[].icon: 'go' / 'stair'` | `exits[].kind: "door" / "stairs"` |
-| `exits[].yaw`（世界座標、佔位值） | **不能直接沿用**，要用編輯模式重新量 image-space 位置 |
-| `infos[].text` | `infos[]` 加上 `"type": "text"`；yaw 同樣要重新量 |
-| `HOUSE_INFO` | 刪除，改由 nodes 自動產生 ＋ `aiNotes` |
-| `AI_CONFIG` | 不放進 tour.json；前端只放 proxy 端點，不放 key |
+2026-12-12 從舊的 `js/rooms.js` 一次性轉換：世界座標 yaw 依實測換算成 image-space（`圖片 yaw = 世界 yaw + 90`），
+`initialView.yaw` 設 90 以保持與舊版相同的進房畫面；舊的 `HOUSE_INFO` 放進 `aiNotes`。這些位置本來就是佔位值，要用編輯模式重新量。

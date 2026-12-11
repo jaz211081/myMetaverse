@@ -7,38 +7,50 @@
 
 ## ⚠️ 動手前必知
 
-- **Repo 是公開的，`main` 就是正式站**：GitHub Pages 直接發佈 `main` 根目錄（https://jaz211081.github.io/myMetaverse/）。
-  一律在分支開發（`feat/…`、`fix/…`、`refactor/…`、`docs/…`），使用者同意後才合併到 `main`。不要 force push `main`，除非使用者明確要求。
-- **專案正在遷移中**：下方「資料夾結構」是**目標**，「遷移狀態」表列出現況。新程式照目標規範寫；不要擴充舊版頁面。
-- **空間資料（出口 yaw、房間↔全景圖對應）目前很多是錯的佔位值**。在改成以全景圖為準的座標（見 `docs/tour-schema.md`）之前，不要在現行 `js/rooms.js` 格式下大量校準 yaw——座標系一改就全部作廢。
+- **Repo 是公開的，推上 `main` 就會上線**（https://jaz211081.github.io/myMetaverse/）。
+  一律在分支開發（`feat/…`、`fix/…`、`refactor/…`、`docs/…`），使用者同意後才合併到 `main`。不要 push 或 force push `main`，除非使用者明確要求。
+- **空間資料（出口位置、房間↔全景圖對應）目前很多是錯的佔位值**，要用編輯模式（`?edit=1`，尚未實作）重新量。不要憑空猜 yaw。
+- 尚未完成的遷移項目見文末「遷移狀態」。
 
 ## 本機執行
 
 ```bash
-python -m http.server 8765          # 在專案根目錄（遷移後改在 site/）
-# http://localhost:8765/scene.html?room=hall1
+cd site && python -m http.server 8765        # http://localhost:8765/?node=hall1
+pip install -r tests/requirements.txt && python -m playwright install chromium   # 第一次
+python -m pytest tests -q                    # 全部測試（會自己開伺服器）
+python -m pytest tests/test_viewer.py::test_exit_and_history -q   # 單一測試
+python tools/build_panos.py raw/v2 tpe-old-home --prefix v2_ --only-missing      # 從原圖產生全景圖
 ```
 
-不能用 `file://` 開：WebGL 會拒絕跨來源的全景貼圖，ES modules 也不能載入。
-目前沒有建置、lint 或自動測試指令（目標見下方 `tests/`）。
+- 不能用 `file://` 開：WebGL 會拒絕跨來源的全景貼圖，ES modules 也不能載入。
+- Windows 主控台是 cp950，測試輸出的中文若變亂碼，先設 `PYTHONIOENCODING=utf-8`。
+- 沒有建置與 lint 步驟。`tests/test_tour_data.py` 會跑資料驗證：錯誤讓測試失敗，警告（如單向出口）列在 pytest 摘要。
 
-## 現行架構（遷移前）
+## 架構
 
-- `scene.html` 依序載入：A-Frame 1.5.0（CDN）→ `js/rooms.js`（全域 `ROOMS` / `HOUSE_INFO` / `AI_CONFIG`）→ `js/scene-app.js`（單一 IIFE）。
-- 換房流程：`enterRoom()`（淡出＋FOV 推進過場、寫入網址 `?room=`）→ `goTo()`（清空 `#world`、預載全景圖、建天空球與熱區、預載相鄰房間）。上一頁／下一頁由 `popstate` → `syncFromURL()` 處理。
-- 天空球不用 `a-sky src=`（A-Frame 會把 `.webp` URL 當成 video）：先用 `Image` 預載，再手動建 `THREE.Texture` 掛到 mesh 上；換房時要 `dispose()` 舊貼圖。
-- 現行座標問題：出口 `yaw` 是**世界座標**，天空球另有 `rotation`。旋轉天空球（`[` `]` 鍵）時圖會轉、門不會轉 → 這正是要遷移成以全景圖為準座標的原因。
-- 根目錄的 `index.html`、`1f_1.html`～`4f_wc.html`、`js/aframeMyJS.js`、`css/aframeMyCSS.CSS`、`images/*.webp` 是**舊版**（每頁寫死一張全景圖），正在被 `scene.html` 取代。
+- `site/index.html` 載入 `vendor/aframe-1.5.0.min.js`（全域 `AFRAME`/`THREE`）後，以 module 載入 `js/main.js`。
+- `main.js` 讀 `tours/index.json` → 依網址 `?tour=&node=` 載入 `tour.json` → 跑 `validateTour()`（結果印在主控台）→ 等 a-scene 載入 → 組裝 viewer 與 ui。
+- **換房只有一條路**：任何模組 `emit('navigate', { to, via })` → `main.js` 的 `navigate()` 寫網址、呼叫 `viewer.show()`、完成後 `emit('nodechange')`。過場中的新要求只保留最後一個，結束後再處理（所以過場中按上一頁也正確）。事件清單在 `core/events.js` 開頭。
+- 進入 node 後 `main.js` 會設 `<html data-node="…">`，測試用它判斷換房完成。
+- 舊網址 `?room=` 仍可用（`router.js` 轉成 `node`）。
+
+### viewer（`site/js/viewer/viewer.js`）
+
+- **座標換算**：資料是以全景圖為準的 image-space；A-Frame 的 a-sky 把圖片 yaw 90° 放在世界正前方（實測），所以 `世界 yaw = 圖片 yaw - 90`（`SKY_YAW_OFFSET`）。不要再加天空球旋轉。
+- 天空球不用 `a-sky src=`（A-Frame 會把 `.webp` URL 當成 video）：先用 `Image` 載入，再手動建 `THREE.Texture` 掛到 mesh；換房或換解析度時 `dispose()` 舊貼圖。
+- 解析度：顯示卡支援 4096 且記憶體不小就用 4k，否則 2k。4k 還沒預載好時先顯示 2k，背景載完再換。相鄰 node 的全景圖會預載（只保留相鄰的）。
+- 進房視角：走出口進來用 `exit.arriveView`，其他（網址、跳轉、上一頁）用目標的 `initialView`。直接寫 look-controls 的 `yawObject`／`pitchObject`。
 
 ### A-Frame 陷阱（都踩過）
 
 - `<a-animation>` 在 A-Frame 0.9 已移除，寫了不會報錯但沒效果 → 用 `animation__xxx` 元件（見 `hoverScale()`）。
-- 內建 `text` 元件的字型沒有中文字，中文會整個不顯示 → 用 `cjk-label` 元件（canvas 畫字貼圖）。
+- 內建 `text` 元件的字型沒有中文字，中文會整個不顯示 → 用 `cjk-label` 元件（`viewer/cjk-label.js`）。
 - 游標的 raycaster 只偵測 `.hotspot`：可點的東西要加 `class="hotspot"`，不然點不到。
-- 放在相機周圍的平面要面向相機：用 `faceCam(yaw, pitch)`，不要用 `180 - yaw`（會左右鏡像）。
-- camera 預設 FOV 是 80；專案統一用 75（`scene.html` 與 `FOV` 常數要一致）。
+- 放在相機周圍的平面要面向相機：用 `faceCam(世界yaw, pitch)`，不要用 `180 - yaw`（會左右鏡像）。
+- camera 預設 FOV 是 80；專案統一用 75（`index.html` 與 viewer 的 `FOV` 常數要一致）。
+- 讀 `scene.renderer` 或 look-controls 之前要等 a-scene 的 `loaded`。
 
-## 資料夾結構（目標）
+## 資料夾結構
 
 ```
 myMetaverse/
@@ -47,11 +59,12 @@ myMetaverse/
 │  ├─ index.html
 │  ├─ css/
 │  ├─ js/
-│  │  ├─ main.js               進入點：載入資料、組裝各模組
+│  │  ├─ main.js               進入點：載入資料、組裝各模組、換房流程
+│  │  ├─ config.js             網站設定（AI proxy 網址；公開檔案，不放金鑰）
 │  │  ├─ core/                 與畫面無關：tour.js（讀取）、validate.js、router.js、events.js
 │  │  ├─ viewer/               唯一可以使用 AFRAME / THREE 的地方
 │  │  ├─ ui/                   HTML 介面：teleport、info、chat
-│  │  └─ editor/               ?edit=1 才載入的編輯模式
+│  │  └─ editor/               ?edit=1 才載入的編輯模式（尚未建立）
 │  ├─ vendor/                  固定版本的第三方函式庫（如 aframe-1.5.0.min.js）
 │  ├─ assets/ui/               圖示等 UI 素材
 │  └─ tours/
@@ -99,23 +112,23 @@ myMetaverse/
 
 ## 完成前檢查
 
-1. 本機開 `?room=`（遷移後是 `?node=`）至少走過 3 個房間：瀏覽器主控台沒有錯誤，上一頁／下一頁正常。
-2. 動到 viewer：來回換房數次，`document.querySelector('a-scene').renderer.info.memory` 的 textures/geometries 不持續增加。
-3. 動到資料格式：`docs/tour-schema.md` 已同步更新。
+1. `python -m pytest tests -q` 全部通過（含資料驗證、換房、上一頁、GPU 資源不累積）。新功能要補測試。
+2. 本機開網站實際點過改到的地方，瀏覽器主控台沒有錯誤。
+3. 動到資料格式：`docs/tour-schema.md` 與 `core/validate.js` 已同步更新。
 4. 沒有提交 `raw/`、原圖、金鑰或本機路徑。
 
 ## 遷移狀態
 
-| 項目 | 現況 | 目標 |
+已完成：`site/` 結構、`tour.json`（image-space）、模組拆分、刪除舊版、2k/4k 全景圖、資料驗證、`tests/`、`.github/workflows/pages.yml`。原圖已移到 `raw/` 並停止追蹤。
+
+| 項目 | 現況 | 待做 |
 |---|---|---|
-| 檔案位置 | 根目錄：`scene.html`、`js/`、`css/`、`images/web/` | `site/` 底下 |
-| 房間資料 | `js/rooms.js`（JS 全域、世界座標 yaw、`rotation`） | `site/tours/<id>/tour.json`（image-space） |
-| 程式 | `js/scene-app.js` 單一 IIFE | `site/js/` 依 core / viewer / ui / editor 拆分 |
-| 舊版 | 25 個 `*f_*.html`、根目錄 `index.html`、`aframeMyJS.js/CSS`、`images/*.webp` | 刪除，`scene.html` 改為 `site/index.html` |
-| 原圖 | `images/v2/`（114MB，已在 git 歷史中） | 移出 repo，並用 `git filter-repo` 清除歷史（需使用者同意，會 force push） |
-| 部署 | Pages 發佈 `main` 根目錄（含工具與文件） | GitHub Actions 只部署 `site/` |
-| 校準工具 | `tools_calibrate_doors.py` + `DOOR_YAW_HANDOFF.md`（世界座標、截圖流程） | 由編輯模式（`?edit=1`）取代後刪除 |
-| 測試 | 無 | `tests/`（Python + Playwright）＋ Actions |
+| 編輯模式 | 無 | `site/js/editor/`（`?edit=1`）：點全景圖取得 image-space 座標、放置／拖曳熱區、設定 `initialView`／`arriveView`、匯出 tour.json |
+| 空間資料 | 出口與資訊點位置是從舊資料換算的佔位值；有單向出口（見測試警告） | 用編輯模式重新量 |
+| git 歷史 | `images/v2/` 原圖（114MB）與舊版圖片仍在歷史中 | 第一次 push 前用 `git filter-repo` 清除，再 force push（使用者已同意） |
+| 部署 | Pages 仍設定為發佈 `main` 根目錄 | push 前把 Settings → Pages → Source 改成「GitHub Actions」 |
+| 未使用的全景圖 | `pano/` 有 57 張，tour.json 只用 24 張 | 空間調整完後刪掉用不到的（網站公開，不留多餘照片） |
+| 3D 物件 | `objects` 只有規格草案 | 依 `docs/tour-schema.md` 實作 |
 
 ## 已決定
 

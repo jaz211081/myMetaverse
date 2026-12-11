@@ -1,0 +1,87 @@
+// 進入點：載入導覽資料、組裝各模組、負責換房流程。
+import { on, emit } from './core/events.js';
+import { loadTourIndex, loadTour } from './core/tour.js';
+import { validateTour } from './core/validate.js';
+import * as router from './core/router.js';
+import { createViewer } from './viewer/viewer.js';
+import { initStatus } from './ui/status.js';
+import { initInfo } from './ui/info.js';
+import { initTeleport } from './ui/teleport.js';
+import { initChat } from './ui/chat.js';
+import { CONFIG } from './config.js';
+
+const $ = id => document.getElementById(id);
+const status = initStatus({ loader: $('loader'), toast: $('toast') });
+
+async function boot() {
+  const index = await loadTourIndex();
+  const loc = router.readLocation();
+  const tourId = index.tours.some(t => t.id === loc.tour) ? loc.tour : index.default;
+  const tour = await loadTour(tourId);
+
+  const { errors, warnings } = validateTour(tour);
+  warnings.forEach(w => console.warn('[tour]', w));
+  errors.forEach(e => console.error('[tour]', e));
+  document.title = tour.title;
+
+  const scene = document.querySelector('a-scene');
+  if (!scene.hasLoaded) await new Promise(r => scene.addEventListener('loaded', r, { once: true }));
+
+  const viewer = createViewer({
+    scene, tour,
+    world: $('world'), camera: $('camera'), fade: $('fade'),
+    onExit: ex => emit('navigate', { to: ex.to, via: 'exit', arriveView: ex.arriveView }),
+    onInfo: info => emit('info:open', { info }),
+    onLoadStart: node => emit('loadstart', { node }),
+    onLoadEnd: node => emit('loadend', { node }),
+  });
+  initInfo({ win: $('infoWindow'), content: $('infoContent'), closeBtn: $('infoClose') });
+  initTeleport({ button: $('teleportBtn'), panel: $('teleportPanel'), body: $('teleportBody'), tour });
+  initChat({
+    button: $('aiBtn'), win: $('aiWindow'), log: $('aiLog'), input: $('aiInput'),
+    send: $('aiSend'), close: $('aiClose'), tour, config: CONFIG,
+  });
+
+  // 換房：過場中又有要求時只記住最後一個，過場結束再處理（例如過場中按了上一頁）
+  let current = null, busy = false, pending = null;
+  async function navigate(req) {
+    const node = tour.nodes[req.to];
+    if (!node) { emit('toast', '找不到 ' + req.to); return; }
+    if (busy) { pending = req; return; }
+    if (req.to === current) return;
+    busy = true;
+    // 點下去就寫網址：過場中按上一頁才不會被新網址蓋掉
+    if (req.via === 'start') router.writeLocation(tour.id, req.to, 'replace');
+    else if (req.via !== 'history') router.writeLocation(tour.id, req.to, 'push');
+    emit('transitionstart', { to: req.to });
+    try {
+      await viewer.show(req.to, {
+        view: req.arriveView || node.initialView,
+        zoom: req.via === 'exit',
+        first: current === null,
+      });
+      current = req.to;
+      document.documentElement.dataset.node = current; // 給測試與除錯看目前位置
+      emit('nodechange', { id: current, node });
+    } catch (e) {
+      console.error(e);
+      emit('toast', '載入失敗：' + node.label);
+    } finally {
+      busy = false;
+    }
+    if (pending) { const p = pending; pending = null; navigate(p); }
+  }
+  on('navigate', navigate);
+
+  router.onHistory(l => {
+    if (l.tour && l.tour !== tour.id) { location.reload(); return; }
+    if (l.node) emit('navigate', { to: l.node, via: 'history' });
+  });
+
+  emit('navigate', { to: tour.nodes[loc.node] ? loc.node : tour.start, via: 'start' });
+}
+
+boot().catch(e => {
+  console.error(e);
+  status.fatal('載入失敗：' + e.message);
+});
