@@ -1,7 +1,10 @@
-"""viewer 冒煙測試：載入、換房、上一頁／下一頁、GPU 資源不累積、中文標籤。"""
+"""viewer 冒煙測試：載入、換房、上一頁／下一頁、GPU 資源不累積、門的名稱、隱藏標示。"""
 from conftest import wait_node
 
-HOTSPOTS = "[...document.querySelectorAll('#world a-image.hotspot')]"
+HOTSPOTS = "[...document.querySelectorAll('#world .hotspot[data-kind=\"exit\"]')]"
+# 每個出口標記後面緊接著它的名稱（cjk-label）
+EXIT_LABELS = f"{HOTSPOTS}.map(m => ({{ value: m.nextElementSibling.getAttribute('cjk-label').value, visible: m.nextElementSibling.object3D.visible }}))"
+
 MEMORY = "(() => { const m = document.querySelector('a-scene').renderer.info.memory; return [m.textures, m.geometries]; })()"
 
 
@@ -16,12 +19,51 @@ def click_exit(page, to):
     page.evaluate(f"{HOTSPOTS}[{idx}].emit('click')")
 
 
+def exit_target_labels(page):
+    """目前 node 每個出口通往的 node 名稱（從 tour.json 算出）。"""
+    return page.evaluate("""(async () => {
+      const q = new URLSearchParams(location.search);
+      const t = await (await fetch(`tours/${q.get('tour')}/tour.json`)).json();
+      return t.nodes[q.get('node')].exits.map(e => t.nodes[e.to].label);
+    })()""")
+
+
 def test_loads_start_node(page, base_url):
     page.goto(base_url)
     wait_node(page, 'outside')
     assert 'node=outside' in page.url and 'tour=tpe-old-home' in page.url
-    labels = page.evaluate("[...document.querySelectorAll('#world [cjk-label]')].map(e => e.getAttribute('cjk-label').value)")
-    assert '戶外／門口' in labels
+    labels = page.evaluate(EXIT_LABELS)
+    assert [l['value'] for l in labels] == exit_target_labels(page)
+    assert page.errors == []
+
+
+def test_exit_label_shows_on_hover(page, base_url):
+    page.goto(base_url + '?node=hall2f')
+    wait_node(page, 'hall2f')
+    assert not any(l['visible'] for l in page.evaluate(EXIT_LABELS)), '門的名稱平常應該隱藏'
+    page.evaluate(f"{HOTSPOTS}[0].emit('mouseenter')")
+    assert [l['visible'] for l in page.evaluate(EXIT_LABELS)][0] is True
+    page.evaluate(f"{HOTSPOTS}[0].emit('mouseleave')")
+    assert not any(l['visible'] for l in page.evaluate(EXIT_LABELS))
+
+
+def test_hide_hotspots_toggle(page, base_url):
+    page.goto(base_url + '?node=hall2f')
+    wait_node(page, 'hall2f')
+    count = page.evaluate(f"{HOTSPOTS}.length")
+    assert count > 0
+    page.keyboard.press('h')
+    assert page.evaluate("document.querySelectorAll('#world .hotspot').length") == 0
+    assert page.text_content('#hideBtn') == '顯示標示'
+    # 隱藏中換房，新房間也不顯示
+    page.click('#teleportBtn')
+    page.click('#teleportPanel .tp-room:not(.here)')
+    page.wait_for_function("document.documentElement.dataset.node !== 'hall2f'")
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.querySelectorAll('#world .hotspot').length") == 0
+    page.click('#hideBtn')
+    assert page.evaluate("document.querySelectorAll('#world .hotspot').length") > 0
+    assert page.text_content('#hideBtn') == '隱藏標示'
     assert page.errors == []
 
 

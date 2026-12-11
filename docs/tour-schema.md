@@ -98,7 +98,7 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 |---|---|---|
 | `to` | ✔ | 目標 node id。 |
 | `kind` | | `door`（預設）或 `stairs`，決定圖示。 |
-| `yaw`、`pitch` | ✔ / | 門圖示**中心**在本張全景圖中的位置（image-space），也就是在編輯模式點的那一點。`pitch` 預設 0。 |
+| `yaw`、`pitch` | ✔ / | 門標記（圓形圖示）**中心**在本張全景圖中的位置（image-space），也就是在編輯模式點的那一點。`pitch` 預設 0。 |
 | `arriveView` | | 走這個出口到目標 node 後的視角（**目標全景圖**的 image-space）。省略時用目標的 `initialView`。 |
 
 ### info

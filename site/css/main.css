@@ -32,6 +32,16 @@ html, body { margin: 0; height: 100%; font-family: "Microsoft JhengHei", system-
 }
 #teleportBtn:hover { outline: 3px solid #e0cd76; }
 
+/* 跳躍按鈕右邊：隱藏／顯示標示 */
+#hideBtn {
+  position: fixed; top: 12px; left: 74px; z-index: 10000;
+  height: 52px; padding: 0 14px; border: none; border-radius: 8px;
+  background: rgba(0,0,0,.55); color: #fff; font-size: 11pt;
+  cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+#hideBtn:hover { outline: 3px solid #e0cd76; }
+#hideBtn[aria-pressed="true"] { background: rgba(20,151,184,.9); }
+
 #teleportPanel {
   position: fixed; top: 74px; left: 12px; z-index: 10000;
   width: 300px; max-height: 75vh; overflow: auto; display: none;

@@ -6,19 +6,17 @@
 // 對外（回傳值、參數）一律用 image-space，世界座標只在本檔內部使用。
 /* global THREE */
 import './cjk-label.js';
+import './hotspot-marker.js';
 import { panoUrl } from '../core/tour.js';
 import { normYaw, round1 } from '../core/angle.js';
 
 const SKY_YAW_OFFSET = -90;
 const FOV = 75;                // 與 index.html 的 camera="fov: 75" 一致
 const D2R = Math.PI / 180;
-const EXIT_DIST = 2.0, INFO_DIST = 2.4, LABEL_DIST = 3.3;
-const EXIT_LABEL_BELOW = 17;   // 出口名稱在門中心下方幾度
-const EXIT_ICON = {            // TODO：樓梯專用圖示
-  door: 'assets/ui/door-icon.png',
-  stairs: 'assets/ui/door-icon.png',
-};
-const SELECTED_TINT = '#ffd54f';
+const EXIT_DIST = 2.0, INFO_DIST = 2.4;
+const EXIT_RADIUS = 0.1, INFO_RADIUS = 0.11;   // 標記半徑（距離 2 公尺時約 5.7° 寬）
+const EXIT_LABEL_BELOW = 6.5;  // 出口名稱在標記中心下方幾度
+const EXIT_LABEL_HEIGHT = 0.12;
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const ease = p => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
@@ -81,11 +79,13 @@ function label(value, attrs, height) {
   return e;
 }
 
-// opts: { scene, world, camera, fade, tour, onExit(exit), onInfo(info), onLoadStart(node), onLoadEnd(node) }
+// opts: { scene, world, camera, fade, tour, labels, onExit(exit), onInfo(info), onLoadStart(node), onLoadEnd(node) }
+//   labels：出口名稱 'hover'（滑鼠移上去才顯示，預設）或 'always'（觸控裝置、編輯模式）
 export function createViewer(opts) {
   const { scene, world, camera, fade, tour } = opts;
+  const alwaysLabels = opts.labels === 'always';
   let skyEl = null, skyTex = null, hotspotsEl = null, token = 0;
-  let currentId = null, entryView = null, selection = null;
+  let currentId = null, selection = null, hotspotsVisible = true;
   let preload = new Map();     // pano id → Image（只保留相鄰 node 的圖）
 
   // 依裝置選解析度：顯示卡上限不到 4096 或記憶體很小的裝置用 2k
@@ -146,50 +146,47 @@ export function createViewer(opts) {
 
   const isSelected = (kind, i) => selection && selection.kind === kind && selection.index === i;
 
-  // 只重建熱區（出口、資訊點、名稱），不動天空球
+  // 只重建熱區（出口、資訊點），不動天空球。隱藏標示時整個不建（也就點不到）
   function buildHotspots() {
-    if (hotspotsEl) hotspotsEl.parentNode.removeChild(hotspotsEl); // cjk-label 會在 remove() 釋放資源
+    if (hotspotsEl) hotspotsEl.parentNode.removeChild(hotspotsEl); // 元件會在 remove() 釋放自己的資源
+    hotspotsEl = null;
+    const node = currentId && tour.nodes[currentId];
+    if (!node || !hotspotsVisible) return;
     hotspotsEl = el('a-entity', {});
-    const node = tour.nodes[currentId];
-
-    // 房間名稱：放在進房視角的正前上方
-    const vYaw = toWorldYaw((entryView && entryView.yaw) || 0);
-    hotspotsEl.appendChild(label(node.label, { position: posAt(vYaw, 25, LABEL_DIST), rotation: faceCam(vYaw, 25) }, 0.26));
 
     (node.exits || []).forEach((ex, i) => {
       const w = toWorldYaw(ex.yaw), p = ex.pitch || 0;
-      const door = el('a-image', {
-        src: EXIT_ICON[ex.kind || 'door'],
-        position: posAt(w, p, EXIT_DIST), rotation: faceCam(w, p),
-        width: 0.5, height: 0.875, class: 'hotspot', 'data-kind': 'exit', 'data-index': i,
-        ...hoverScale(1.5),
-      });
-      if (isSelected('exit', i)) door.setAttribute('color', SELECTED_TINT);
-      door.addEventListener('click', () => opts.onExit && opts.onExit(ex));
-      hotspotsEl.appendChild(door);
       const target = tour.nodes[ex.to];
-      hotspotsEl.appendChild(label(target ? target.label : ex.to,
-        { position: posAt(w, p - EXIT_LABEL_BELOW, EXIT_DIST), rotation: faceCam(w, p) }));
+      const name = label(target ? target.label : ex.to,
+        { position: posAt(w, p - EXIT_LABEL_BELOW, EXIT_DIST), rotation: faceCam(w, p), visible: alwaysLabels },
+        EXIT_LABEL_HEIGHT);
+      const marker = el('a-entity', {
+        position: posAt(w, p, EXIT_DIST), rotation: faceCam(w, p),
+        class: 'hotspot', 'data-kind': 'exit', 'data-index': i, ...hoverScale(1.3),
+      });
+      marker.setAttribute('hotspot-marker', { icon: ex.kind === 'stairs' ? 'stairs' : 'door', radius: EXIT_RADIUS, selected: isSelected('exit', i) });
+      marker.addEventListener('click', () => opts.onExit && opts.onExit(ex));
+      if (!alwaysLabels) {
+        marker.addEventListener('mouseenter', () => name.setAttribute('visible', true));
+        marker.addEventListener('mouseleave', () => name.setAttribute('visible', false));
+      }
+      hotspotsEl.append(marker, name);
     });
 
     (node.infos || []).forEach((info, i) => {
       const w = toWorldYaw(info.yaw);
-      const g = el('a-entity', {
+      const marker = el('a-entity', {
         position: posAt(w, info.pitch, INFO_DIST), rotation: faceCam(w, info.pitch),
-        class: 'hotspot', 'data-kind': 'info', 'data-index': i, ...hoverScale(1.4),
+        class: 'hotspot', 'data-kind': 'info', 'data-index': i, ...hoverScale(1.3),
       });
-      g.appendChild(el('a-circle', {
-        radius: isSelected('info', i) ? 0.12 : 0.09,
-        color: isSelected('info', i) ? '#ef2d5e' : '#1497b8', opacity: 0.9,
-      }));
-      g.appendChild(label('i', { position: '0 0 0.01' }, 0.13));
-      g.addEventListener('click', () => opts.onInfo && opts.onInfo(info));
-      hotspotsEl.appendChild(g);
+      marker.setAttribute('hotspot-marker', { icon: 'info', radius: INFO_RADIUS, selected: isSelected('info', i) });
+      marker.addEventListener('click', () => opts.onInfo && opts.onInfo(info));
+      hotspotsEl.appendChild(marker);
     });
     world.appendChild(hotspotsEl);
   }
 
-  async function build(nodeId, view, myToken) {
+  async function build(nodeId, myToken) {
     const node = tour.nodes[nodeId];
     world.innerHTML = '';
     hotspotsEl = null;
@@ -205,7 +202,6 @@ export function createViewer(opts) {
     setSkyTexture(makeTexture(img));
 
     currentId = nodeId;
-    entryView = view || null;
     buildHotspots();
 
     // 預載相鄰 node 的全景圖（換房無感）
@@ -231,7 +227,7 @@ export function createViewer(opts) {
         fade.classList.add('on');
         await Promise.all([fwd, wait(340)]);
       }
-      await build(nodeId, view, myToken);
+      await build(nodeId, myToken);
       setView(view);
       if (!first) {
         if (zoom) await tween(420, p => camera.setAttribute('camera', 'fov', 33 + (FOV - 33) * ease(p)));
@@ -239,6 +235,13 @@ export function createViewer(opts) {
         fade.classList.remove('on');
       }
     },
+
+    // 顯示／隱藏所有標示（想單純看照片時）
+    setHotspotsVisible(v) {
+      hotspotsVisible = !!v;
+      buildHotspots();
+    },
+    get hotspotsVisible() { return hotspotsVisible; },
 
     // ---- 以下給編輯模式用 ----
 
@@ -249,16 +252,12 @@ export function createViewer(opts) {
     // 資料改了之後重畫熱區；sel = { kind: 'exit'|'info', index } 會以高亮顯示
     refresh(sel) {
       selection = sel || null;
-      if (currentId && tour.nodes[currentId]) buildHotspots();
+      buildHotspots();
     },
 
     // 目前 node 換了全景圖：重新載入，保持目前視角
     async reload() {
-      const view = getView();
-      const keepEntry = entryView;
-      await this.show(currentId, { view, first: true });
-      entryView = keepEntry;
-      buildHotspots();
+      await this.show(currentId, { view: getView(), first: true });
     },
 
     // 螢幕座標 → { yaw, pitch }（image-space）與點到的熱區 { kind, index }

@@ -1,5 +1,6 @@
 /* 編輯模式（?edit=1）：由 js/editor/editor.js 動態載入 */
 
+body.editing #hideBtn,
 body.editing #aiBtn,
 body.editing #aiWindow,
 body.editing #infoWindow { display: none !important; }

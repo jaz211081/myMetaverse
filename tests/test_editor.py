@@ -22,7 +22,7 @@ def test_hotspot_click_selects_instead_of_navigating(page, base_url):
     open_editor(page, base_url)
     # 算出第一個門在螢幕上的位置，點它
     x, y = page.evaluate("""(() => {
-      const door = document.querySelector('#world a-image.hotspot[data-index="0"]');
+      const door = document.querySelector('#world .hotspot[data-kind="exit"][data-index="0"]');
       const v = door.object3D.getWorldPosition(new THREE.Vector3()).project(document.querySelector('a-scene').camera);
       const r = document.querySelector('a-scene').canvas.getBoundingClientRect();
       return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height];

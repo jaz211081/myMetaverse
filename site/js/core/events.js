@@ -7,6 +7,7 @@
 //   loadend         { node }                       全景圖已顯示（之後可能還會背景換成高解析度）
 //   nodechange      { id, node }                   已進入新的 node
 //   info:open       { info }                       點了資訊點
+//   hotspots:visible { visible }                   顯示／隱藏所有標示（門、資訊點）
 //   toast           string                         顯示短訊息
 
 const handlers = new Map();

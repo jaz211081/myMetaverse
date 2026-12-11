@@ -43,6 +43,8 @@ python tools/build_panos.py raw/v2 tpe-old-home --prefix v2_ --only-missing     
 - 天空球不用 `a-sky src=`（A-Frame 會把 `.webp` URL 當成 video）：先用 `Image` 載入，再手動建 `THREE.Texture` 掛到 mesh；換房或換解析度時 `dispose()` 舊貼圖。
 - 解析度：顯示卡支援 4096 且記憶體不小就用 4k，否則 2k。4k 還沒預載好時先顯示 2k，背景載完再換。相鄰 node 的全景圖會預載（只保留相鄰的）。
 - 進房視角：走出口進來用 `exit.arriveView`，其他（網址、跳轉、上一頁）用目標的 `initialView`。直接寫 look-controls 的 `yawObject`／`pitchObject`。
+- 熱區標記：`hotspot-marker` 元件（`viewer/hotspot-marker.js`，canvas 畫的半透明小圓＋門／樓梯／i 圖示，`remove()` 自己釋放）。門的名稱平常隱藏、滑鼠移上去才顯示；觸控裝置（`hover: none`）與編輯模式一直顯示（`main.js` 傳 `labels`）。畫面裡不放房間名稱（換房時 toast 會顯示）。
+- 隱藏標示：左上「隱藏標示」按鈕或 H 鍵（`ui/hotspot-toggle.js`）→ `hotspots:visible` 事件 → `viewer.setHotspotsVisible()`；隱藏時根本不建熱區（換房後也維持）。編輯模式不提供。
 
 ### 編輯模式（`site/js/editor/`，`?edit=1` 才動態載入）
 
@@ -75,7 +77,7 @@ myMetaverse/
 │  │  ├─ config.js             網站設定（AI proxy 網址；公開檔案，不放金鑰）
 │  │  ├─ core/                 與畫面無關：tour.js（讀取）、validate.js、router.js、events.js
 │  │  ├─ viewer/               唯一可以使用 AFRAME / THREE 的地方
-│  │  ├─ ui/                   HTML 介面：teleport、info、chat
+│  │  ├─ ui/                   HTML 介面：teleport、info、chat、hotspot-toggle、status
 │  │  └─ editor/               ?edit=1 才載入的編輯模式
 │  ├─ vendor/                  固定版本的第三方函式庫（如 aframe-1.5.0.min.js）
 │  ├─ assets/ui/               圖示等 UI 素材

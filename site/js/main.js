@@ -7,6 +7,7 @@ import { createViewer } from './viewer/viewer.js';
 import { initStatus } from './ui/status.js';
 import { initInfo } from './ui/info.js';
 import { initTeleport } from './ui/teleport.js';
+import { initHotspotToggle } from './ui/hotspot-toggle.js';
 import { initChat } from './ui/chat.js';
 import { CONFIG } from './config.js';
 
@@ -31,6 +32,8 @@ async function boot() {
   const viewer = createViewer({
     scene, tour,
     world: $('world'), camera: $('camera'), fade: $('fade'),
+    // 門的名稱：有滑鼠的裝置移上去才顯示；觸控裝置沒有 hover、編輯模式要一眼看到，所以一直顯示
+    labels: EDIT_MODE || matchMedia('(hover: none)').matches ? 'always' : 'hover',
     // 編輯模式下點熱區由編輯器自己處理（選取），不換房也不開資訊視窗
     onExit: ex => { if (!EDIT_MODE) emit('navigate', { to: ex.to, via: 'exit', arriveView: ex.arriveView }); },
     onInfo: info => { if (!EDIT_MODE) emit('info:open', { info }); },
@@ -39,6 +42,8 @@ async function boot() {
   });
   initInfo({ win: $('infoWindow'), content: $('infoContent'), closeBtn: $('infoClose') });
   initTeleport({ button: $('teleportBtn'), panel: $('teleportPanel'), body: $('teleportBody'), tour });
+  if (!EDIT_MODE) initHotspotToggle({ button: $('hideBtn') });   // 編輯模式要看得到標示才能選
+  on('hotspots:visible', ({ visible }) => viewer.setHotspotsVisible(visible));
   initChat({
     button: $('aiBtn'), win: $('aiWindow'), log: $('aiLog'), input: $('aiInput'),
     send: $('aiSend'), close: $('aiClose'), tour, config: CONFIG,
