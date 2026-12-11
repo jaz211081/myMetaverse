@@ -14,7 +14,7 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 `index.json`：
 
 ```json
-{ "default": "home", "tours": [{ "id": "home", "title": "榜's World" }] }
+{ "default": "tpe-old-home", "tours": [{ "id": "tpe-old-home", "title": "榜's World" }] }
 ```
 
 網址：`?tour=<tour-id>&node=<node-id>`。省略 `tour` 時用 `default`，省略 `node` 時用該導覽的 `start`。
@@ -37,7 +37,7 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 ```json
 {
   "schemaVersion": 1,
-  "id": "home",
+  "id": "tpe-old-home",
   "title": "榜's World",
   "start": "outside",
   "floors": [
@@ -58,7 +58,8 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
       ],
       "infos": [
         { "type": "text", "yaw": 0, "pitch": 0, "text": "一樓大廳：客廳與餐桌。" }
-      ]
+      ],
+      "objects": []
     }
   }
 }
@@ -89,6 +90,7 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 | `initialView` | | 直接進入（網址、跳轉面板）時的視角，預設 `{yaw:0, pitch:0}`。 |
 | `exits` | | 出口陣列，見下。 |
 | `infos` | | 資訊點陣列，見下。 |
+| `objects` | | 3D 互動物件陣列（草案），見下。 |
 
 ### exit
 
@@ -107,12 +109,35 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 | `yaw`、`pitch` | ✔ / | 位置（image-space）。 |
 | `text` | ✔（type=text） | 純文字，以 `textContent` 顯示。 |
 
+### object（3D 互動物件）— 草案
+
+> 尚未實作；第一次實作時定案並移除「草案」字樣。決策背景見 `docs/decisions/0001-viewer-stays-aframe.md`。
+
+全景圖沒有深度，物件用「方向（image-space）＋與相機的距離」擺放，永遠畫在全景圖前面。
+
+```json
+{ "id": "radio", "model": "tours/tpe-old-home/models/radio.glb",
+  "yaw": 35, "pitch": -12, "distance": 2.2, "scale": 1, "rotation": [0, 0, 0],
+  "interaction": { "type": "info", "text": "爺爺的收音機。" } }
+```
+
+| 欄位 | 必填 | 說明 |
+|---|---|---|
+| `id` | ✔ | 同一個 node 內唯一，發佈後不改名。 |
+| `model` | ✔ | `.glb` 路徑，相對於 `site/`。專屬模型放 `tours/<tour-id>/models/`，共用模型放 `assets/models/`。 |
+| `yaw`、`pitch` | ✔ / | 方向（image-space），`pitch` 預設 0。 |
+| `distance` | | 與相機的距離（公尺），預設 2.5。建議 1.5～5。 |
+| `scale` | | 等比縮放，預設 1。 |
+| `rotation` | | `[x, y, z]` 度，相對於「正面朝向相機」的姿態，預設 `[0, 0, 0]`。 |
+| `interaction` | | 點擊行為：`info`（`text`）、`goto`（`to`：node id）、`link`（`url`）、`animation`（`clip`：模型內動畫名稱）。省略則不可點。 |
+
 ## 驗證規則（`site/js/core/validate.js`）
 
 錯誤（必須修）：
 - `start`、`exits[].to` 指向不存在的 node。
 - `node.floor` 不在 `floors` 裡。
-- 全景圖檔案不存在（`@2k` 與 `@4k` 都要有）。
+- 全景圖檔案不存在（`@2k` 與 `@4k` 都要有）；`objects[].model` 檔案不存在。
+- 同一個 node 內 `objects[].id` 重複。
 - yaw / pitch 超出範圍；`schemaVersion` 不是本程式支援的版本。
 
 警告（要確認）：

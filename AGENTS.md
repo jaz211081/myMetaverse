@@ -2,7 +2,7 @@
 
 給所有 AI agent（Claude Code、Codex…）與人類協作者。改東西前先讀完；規則有衝突時以本檔為準，並回報使用者。
 
-360° 全景虛擬導覽（目前是一棟四層樓透天厝），純靜態網站，無打包工具。
+360° 全景虛擬導覽（目前是一棟四層樓透天厝），之後會在全景中放許多 3D 互動物件。純靜態網站，無打包工具，viewer 用 A-Frame（見 `docs/decisions/0001-viewer-stays-aframe.md`）。
 專案還在早期、會持續長大：**發現「越晚越難改」的結構問題（資料格式、資料夾、依賴、素材流程），主動提出並給建議，不要等使用者問。**
 
 ## ⚠️ 動手前必知
@@ -58,7 +58,8 @@ myMetaverse/
 │     ├─ index.json            導覽清單與預設導覽
 │     └─ <tour-id>/
 │        ├─ tour.json          格式見 docs/tour-schema.md
-│        └─ pano/<pano-id>@2k.webp, <pano-id>@4k.webp
+│        ├─ pano/<pano-id>@2k.webp, <pano-id>@4k.webp
+│        └─ models/*.glb       此導覽專屬的 3D 模型（共用模型放 site/assets/models/）
 ├─ tools/                      Python 工具：全景圖產生、雜項腳本
 ├─ tests/                      Python + Playwright 測試
 ├─ docs/
@@ -72,7 +73,7 @@ myMetaverse/
 
 ### 程式
 - 原生 ES modules（`<script type="module">`），不用全域變數。目前**不引入打包工具或 npm 執行期依賴**；要引入先寫決策紀錄並取得使用者同意。
-- **只有 `viewer/` 可以碰 AFRAME / THREE。** `core/`、`ui/` 不碰 3D。長期方向（A-Frame 或改用專門的全景函式庫）還沒定，換 viewer 時應只動 `viewer/`。
+- **只有 `viewer/` 可以碰 AFRAME / THREE。** `core/`、`ui/` 不碰 3D。萬一以後要從 A-Frame 改成直接用 three.js，應該只動 `viewer/`。
 - 模組間用 `core/events.js` 的事件溝通（如 `nodechange`），不要直接呼叫別的模組的 UI 函式。
 - **不在程式裡寫死房間、樓層、房屋資訊**，全部來自 `tour.json`（包括樓層順序、AI 的房屋知識）。
 - 資料或使用者輸入放進 DOM 一律用 `textContent`；不用 `innerHTML` 塞資料內容。
@@ -88,6 +89,7 @@ myMetaverse/
 
 ### 圖片與隱私
 - **原圖永不提交**（放 `raw/` 或 repo 外）。網頁版用 `tools/` 的腳本從原圖產生：`<pano-id>@2k.webp`（2048×1024）、`<pano-id>@4k.webp`（4096×2048），單檔盡量 ≤ 1MB，去除 EXIF/GPS 等中繼資料。
+- **3D 模型**只用 `.glb`；單檔盡量 ≤ 2MB（用 Draco 或 meshopt 壓縮），貼圖 ≤ 2048。只載入目前 node 的物件，離開時連同模型的 geometry / material / texture 一起 `dispose()`（A-Frame 的 `gltf-model` 移除時不會幫你釋放）。
 - 網站是公開的：新照片上線前確認畫面中沒有不想公開的人臉、證件、文件、門牌、車牌。
 - 前端程式不放任何 API key。AI 聊天要接真的模型，必須經過後端 proxy。
 
@@ -115,8 +117,12 @@ myMetaverse/
 | 校準工具 | `tools_calibrate_doors.py` + `DOOR_YAW_HANDOFF.md`（世界座標、截圖流程） | 由編輯模式（`?edit=1`）取代後刪除 |
 | 測試 | 無 | `tests/`（Python + Playwright）＋ Actions |
 
+## 已決定
+
+- viewer 繼續用 A-Frame（全景導覽＋大量 3D 互動物件）：`docs/decisions/0001-viewer-stays-aframe.md`。
+- 現有房子的導覽 id：`tpe-old-home`。
+- **第一次 push 前**用 `git filter-repo` 從歷史清除 `images/v2/` 原圖（原圖先移到 `raw/`），連同遷移與空間調整完成後一起 force push。在那之前不要 push `main`。
+
 ## 待決定（不要自行決定，先問使用者）
 
-- 長期方向：純全景導覽（可考慮 Photo Sphere Viewer / Marzipano）還是 VR、3D 物件、多人（留在 A-Frame / three.js）。
-- 現有房子的導覽 id（暫定 `home`）。
 - AI 後端 proxy 的平台。
