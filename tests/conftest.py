@@ -1,4 +1,9 @@
-"""測試共用設定：在背景用 http.server 提供 site/，並啟動無頭 Chromium。"""
+"""測試共用設定：在背景用 http.server 提供 site/，並啟動無頭 Chromium。
+
+使用者正在用編輯模式調整空間（node 會改名、刪除），所以測試不寫死 node id，
+一律用 tour() / two_way_pair() 從目前的 tour.json 挑。
+"""
+import json
 import socket
 import subprocess
 import sys
@@ -51,6 +56,24 @@ def page(browser):
     pg.on('console', lambda m: pg.errors.append(m.text) if m.type == 'error' else None)
     yield pg
     ctx.close()
+
+
+def tour():
+    """預設導覽目前的 tour.json（工作目錄裡的版本，也就是測試伺服器提供的版本）。"""
+    tour_id = json.loads((SITE / 'tours' / 'index.json').read_text(encoding='utf-8'))['default']
+    return json.loads((SITE / 'tours' / tour_id / 'tour.json').read_text(encoding='utf-8'))
+
+
+def two_way_pair(t=None):
+    """找一對互相有出口的 node (a, b)：a 有通往 b 的出口，b 也有通往 a 的出口。"""
+    t = t or tour()
+    nodes = t['nodes']
+    for a, n in nodes.items():
+        for ex in n.get('exits', []):
+            b = ex['to']
+            if b != a and b in nodes and any(e['to'] == a for e in nodes[b].get('exits', [])):
+                return a, b
+    pytest.skip('tour.json 裡沒有互相連通的兩個 node')
 
 
 def wait_node(pg, node_id, timeout=20000):

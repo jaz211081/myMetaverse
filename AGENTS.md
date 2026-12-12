@@ -29,6 +29,7 @@ python tools/build_panos.py raw/legacy-2024 tpe-old-home --prefix v1_ --id-from 
 - 用 `tools/serve.py`，不要用 `python -m http.server`：前者只開放本機、不快取（編輯器存檔後重新整理才拿得到新檔）、修正 Windows 上 `.js` 的 MIME、連接埠被占用會自動換。
 - Windows 主控台是 cp950，測試輸出的中文若變亂碼，先設 `PYTHONIOENCODING=utf-8`。
 - 沒有建置與 lint 步驟。`tests/test_tour_data.py` 會跑資料驗證：錯誤讓測試失敗，警告（如單向出口）列在 pytest 摘要。
+- 測試**不寫死 node id**（使用者正在改資料，node 會改名、刪除）：用 `tests/conftest.py` 的 `tour()`、`two_way_pair()` 從目前的 `tour.json` 挑。
 
 ## 架構
 
@@ -54,6 +55,7 @@ python tools/build_panos.py raw/legacy-2024 tpe-old-home --prefix v1_ --id-from 
 - 全景圖清單靠 `http.server` 的目錄清單取得（GitHub Pages 沒有，只會列出已使用的）。
 - 編輯器**不碰 AFRAME / THREE**：螢幕 ↔ 座標只透過 viewer 的 `pick()`、`getView()`、`setView()`、`refresh()`、`reload()`。所有資料修改都走 `commit()`（才有復原、草稿、重畫）。
 - 編輯模式下 `main.js` 不會因為點熱區而換房；改用面板的「走進去」或雙擊門。
+- 新增 node 只問名稱（可用中文）；id 自動取「樓層-編號」（如 `2f-3`），因為 id 會出現在網址、發佈後不能改名。
 
 ### A-Frame 陷阱（都踩過）
 

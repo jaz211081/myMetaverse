@@ -1,5 +1,5 @@
 // 編輯模式（?edit=1）：在全景圖上放置／調整出口與資訊點、設定進房視角、換全景圖、
-// 新增／刪除 node，存回 tour.json。只在本機用 `python -m http.server` 時使用
+// 新增／刪除 node，存回 tour.json。只在本機用 tools/serve.py 時使用
 // （列出可用的全景圖要靠伺服器的目錄清單）。
 //
 // 規則：不碰 AFRAME / THREE；螢幕 ↔ 座標換算一律透過 viewer 的 pick() / getView() / setView()。
@@ -188,25 +188,36 @@ export async function initEditor({ tour, viewer }) {
     emit('toast', `yaw ${p.yaw}° / pitch ${p.pitch}°`);
   }
 
+  // 新 node 的 id 自動取「樓層-編號」（如 2f-3）：id 會出現在網址、發佈後不能改名，
+  // 所以只用英數；給人看的名稱另外輸入，可以用中文、之後也能改。
+  function newNodeId(floor) {
+    const base = ID_RE.test(floor || '') ? floor : 'node';
+    let i = 1;
+    while (tour.nodes[`${base}-${i}`]) i++;
+    return `${base}-${i}`;
+  }
+
   function addNode() {
-    const id = prompt('新 node 的 id（小寫英數、- 或 _；發佈後不能改名）：', '');
-    if (id === null) return;
-    if (!ID_RE.test(id)) { alert('id 只能用小寫英數、- 或 _，且以英數開頭'); return; }
-    if (tour.nodes[id]) { alert(`id「${id}」已經存在`); return; }
-    const label = prompt('顯示名稱：', id);
-    if (label === null) return;
+    const label = (prompt('新 node 的名稱（可以用中文，之後也能改）：', '') || '').trim();
+    if (!label) return;
     const from = st.current, n = node();
+    const id = newNodeId(n.floor);
     const pano = panos.find(p => !usedBy(p).length) || n.pano;
     commit(() => {
       // 先互相連一個出口（位置是佔位，進去後再調整），新 node 才不會走不到
       tour.nodes[id] = {
-        label: label.trim() || id, floor: n.floor, pano,
+        label, floor: n.floor, pano,
         initialView: { yaw: 0, pitch: 0 },
         exits: [{ to: from, kind: 'door', yaw: 180, pitch: 6 }],
       };
       (n.exits = n.exits || []).push({ to: id, kind: 'door', yaw: viewer.getView().yaw, pitch: 6 });
     });
-    emit('toast', '已新增，並與原本的 node 互相連一個出口（位置待調整）');
+    // 換房過場會清掉 toast，所以進到新 node 之後才提示
+    const off = on('nodechange', ({ id: now }) => {
+      if (now !== id) return;
+      off();
+      emit('toast', `已新增「${label}」（id：${id}），並與原本的 node 互相連一個出口（位置待調整）`);
+    });
     emit('navigate', { to: id, via: 'teleport' });
   }
 
