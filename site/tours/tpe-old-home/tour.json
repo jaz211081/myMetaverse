@@ -30,48 +30,58 @@
     "outside": {
       "label": "戶外／門口",
       "floor": "out",
-      "pano": "v2_123",
+      "pano": "v2_124",
       "initialView": {
-        "yaw": 90,
-        "pitch": 0
+        "yaw": -154.1,
+        "pitch": -7.8
       },
       "exits": [
         {
           "to": "foyer",
           "kind": "door",
-          "yaw": 90,
-          "pitch": 6
+          "yaw": -148.3,
+          "pitch": -9.1,
+          "arriveView": {
+            "yaw": -31,
+            "pitch": -11.4
+          }
         }
       ],
       "infos": [
         {
           "type": "text",
-          "yaw": 90,
-          "pitch": 0,
-          "text": "門口停車場。按左上角按鈕可以跳到任何房間。"
+          "yaw": 80,
+          "pitch": -20,
+          "text": "門口可以停車。"
         }
       ]
     },
     "foyer": {
       "label": "一樓玄關",
       "floor": "1f",
-      "pano": "v2_125",
+      "pano": "v1_1f_01",
       "initialView": {
-        "yaw": 90,
-        "pitch": 0
+        "yaw": -176.2,
+        "pitch": -13
       },
       "exits": [
         {
           "to": "hall1",
           "kind": "door",
-          "yaw": 90,
-          "pitch": 6
+          "yaw": -30,
+          "pitch": -20
         },
         {
           "to": "outside",
           "kind": "door",
-          "yaw": -90,
-          "pitch": 6
+          "yaw": 160,
+          "pitch": -20
+        },
+        {
+          "to": "hall2f",
+          "kind": "stairs",
+          "yaw": 1.4,
+          "pitch": 10
         }
       ],
       "infos": [
@@ -86,7 +96,7 @@
     "hall1": {
       "label": "一樓大廳",
       "floor": "1f",
-      "pano": "v2_126",
+      "pano": "v2_117",
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -95,32 +105,22 @@
         {
           "to": "dining",
           "kind": "door",
-          "yaw": 50,
-          "pitch": 6
+          "yaw": 80,
+          "pitch": -17.1,
+          "arriveView": {
+            "yaw": 9.8,
+            "pitch": -9.4
+          }
         },
         {
-          "to": "kitchen",
+          "to": "foyer",
           "kind": "door",
-          "yaw": 110,
-          "pitch": 6
-        },
-        {
-          "to": "wc1",
-          "kind": "door",
-          "yaw": 160,
-          "pitch": 6
-        },
-        {
-          "to": "passage",
-          "kind": "door",
-          "yaw": -150,
-          "pitch": 6
-        },
-        {
-          "to": "hall2f",
-          "kind": "stairs",
-          "yaw": -110,
-          "pitch": 6
+          "yaw": -105.8,
+          "pitch": -13.2,
+          "arriveView": {
+            "yaw": 167.3,
+            "pitch": -12.1
+          }
         }
       ],
       "infos": [
@@ -150,14 +150,14 @@
         {
           "to": "hall1",
           "kind": "door",
-          "yaw": 90,
-          "pitch": 6
+          "yaw": 180,
+          "pitch": -15
         },
         {
-          "to": "kitchen",
+          "to": "1f_kitchen",
           "kind": "door",
-          "yaw": -150,
-          "pitch": 6
+          "yaw": 12.3,
+          "pitch": -10
         }
       ],
       "infos": [
@@ -169,59 +169,14 @@
         }
       ]
     },
-    "kitchen": {
-      "label": "一樓廚房",
-      "floor": "1f",
-      "pano": "v2_119",
-      "initialView": {
-        "yaw": 90,
-        "pitch": 0
-      },
-      "exits": [
-        {
-          "to": "hall1",
-          "kind": "door",
-          "yaw": 90,
-          "pitch": 6
-        },
-        {
-          "to": "dining",
-          "kind": "door",
-          "yaw": 180,
-          "pitch": 6
-        },
-        {
-          "to": "laundry",
-          "kind": "door",
-          "yaw": -90,
-          "pitch": 6
-        }
-      ],
-      "infos": [
-        {
-          "type": "text",
-          "yaw": 90,
-          "pitch": 0,
-          "text": "綠色櫥櫃的廚房。"
-        }
-      ]
-    },
     "laundry": {
-      "label": "一樓洗衣／工作區",
-      "floor": "1f",
+      "label": "二樓陽台",
+      "floor": "2f",
       "pano": "v2_079",
       "initialView": {
         "yaw": 90,
         "pitch": 0
       },
-      "exits": [
-        {
-          "to": "kitchen",
-          "kind": "door",
-          "yaw": 90,
-          "pitch": 6
-        }
-      ],
       "infos": [
         {
           "type": "text",
@@ -231,25 +186,8 @@
         }
       ]
     },
-    "wc1": {
-      "label": "1F 衛生間",
-      "floor": "1f",
-      "pano": "v2_120",
-      "initialView": {
-        "yaw": 90,
-        "pitch": 0
-      },
-      "exits": [
-        {
-          "to": "hall1",
-          "kind": "door",
-          "yaw": 90,
-          "pitch": 6
-        }
-      ]
-    },
     "passage": {
-      "label": "一樓走廊（綠蓋）",
+      "label": "一樓廚房後面",
       "floor": "1f",
       "pano": "v2_121",
       "initialView": {
@@ -258,22 +196,30 @@
       },
       "exits": [
         {
-          "to": "hall1",
-          "kind": "door",
-          "yaw": 90,
-          "pitch": 6
-        },
-        {
           "to": "garden",
           "kind": "door",
           "yaw": -120,
-          "pitch": 6
+          "pitch": 6,
+          "arriveView": {
+            "yaw": 24.2,
+            "pitch": -15.5
+          }
+        },
+        {
+          "to": "1f_kitchen",
+          "kind": "door",
+          "yaw": -175.8,
+          "pitch": -16.2,
+          "arriveView": {
+            "yaw": 179.3,
+            "pitch": -12.5
+          }
         }
       ]
     },
     "garden": {
       "label": "一樓花園",
-      "floor": "out",
+      "floor": "1f",
       "pano": "v2_122",
       "initialView": {
         "yaw": 90,
@@ -283,21 +229,25 @@
         {
           "to": "passage",
           "kind": "door",
-          "yaw": 90,
-          "pitch": 6
+          "yaw": -177.5,
+          "pitch": -10,
+          "arriveView": {
+            "yaw": -176,
+            "pitch": -12.8
+          }
         }
       ],
       "infos": [
         {
           "type": "text",
-          "yaw": 90,
-          "pitch": 0,
+          "yaw": 53.6,
+          "pitch": -22.1,
           "text": "一樓後院花園。"
         }
       ]
     },
     "hall2f": {
-      "label": "二樓樓梯口",
+      "label": "二樓往下",
       "floor": "2f",
       "pano": "v2_071",
       "initialView": {
@@ -306,46 +256,36 @@
       },
       "exits": [
         {
-          "to": "room201",
-          "kind": "door",
-          "yaw": 30,
-          "pitch": 6
-        },
-        {
-          "to": "room202",
-          "kind": "door",
-          "yaw": 70,
-          "pitch": 6
-        },
-        {
           "to": "room203",
           "kind": "door",
           "yaw": 110,
           "pitch": 6
         },
         {
-          "to": "wc2",
-          "kind": "door",
-          "yaw": 150,
-          "pitch": 6
-        },
-        {
-          "to": "hall3f",
-          "kind": "stairs",
-          "yaw": -160,
-          "pitch": 6
-        },
-        {
-          "to": "stairs2",
-          "kind": "stairs",
-          "yaw": -130,
-          "pitch": 6
-        },
-        {
           "to": "foyer",
           "kind": "stairs",
-          "yaw": -100,
-          "pitch": 6
+          "yaw": 0,
+          "pitch": -35,
+          "arriveView": {
+            "yaw": 171.2,
+            "pitch": -14.9
+          }
+        },
+        {
+          "to": "2f-1",
+          "kind": "door",
+          "yaw": 45.8,
+          "pitch": -3.1,
+          "arriveView": {
+            "yaw": 103.6,
+            "pitch": -12.6
+          }
+        },
+        {
+          "to": "room201",
+          "kind": "door",
+          "yaw": 34.3,
+          "pitch": -3.2
         }
       ],
       "infos": [
@@ -358,7 +298,7 @@
       ]
     },
     "stairs2": {
-      "label": "二樓往上看",
+      "label": "二樓往上",
       "floor": "2f",
       "pano": "v2_090",
       "initialView": {
@@ -381,9 +321,9 @@
       ]
     },
     "room201": {
-      "label": "2F 和室一",
+      "label": "2F 走道",
       "floor": "2f",
-      "pano": "v2_073",
+      "pano": "v2_084",
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -392,8 +332,24 @@
         {
           "to": "hall2f",
           "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
+          "yaw": -160,
+          "pitch": -10
+        },
+        {
+          "to": "2f-1",
+          "kind": "door",
+          "yaw": 100.2,
+          "pitch": 0,
+          "arriveView": {
+            "yaw": 161.7,
+            "pitch": -19.3
+          }
+        },
+        {
+          "to": "stairs2",
+          "kind": "door",
+          "yaw": -17.1,
+          "pitch": -7.9
         }
       ]
     },
@@ -662,6 +618,73 @@
           "kind": "stairs",
           "yaw": 90,
           "pitch": 6
+        }
+      ]
+    },
+    "1f_restroom": {
+      "label": "1f_restroom",
+      "floor": "1f",
+      "pano": "v2_120",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      }
+    },
+    "1f_kitchen": {
+      "label": "1f_kitchen",
+      "floor": "1f",
+      "pano": "v2_119",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "dining",
+          "kind": "door",
+          "yaw": 180,
+          "pitch": -15,
+          "arriveView": {
+            "yaw": -175.1,
+            "pitch": -8.8
+          }
+        },
+        {
+          "to": "1f_restroom",
+          "kind": "door",
+          "yaw": -119.1,
+          "pitch": -17
+        },
+        {
+          "to": "passage",
+          "kind": "door",
+          "yaw": -25.2,
+          "pitch": -10,
+          "arriveView": {
+            "yaw": -16.7,
+            "pitch": -6.4
+          }
+        }
+      ]
+    },
+    "2f-1": {
+      "label": "2F和室",
+      "floor": "2f",
+      "pano": "v2_085",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "room201",
+          "kind": "door",
+          "yaw": -100,
+          "pitch": -10,
+          "arriveView": {
+            "yaw": -91,
+            "pitch": -21
+          }
         }
       ]
     }
