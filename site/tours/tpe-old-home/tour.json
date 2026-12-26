@@ -622,7 +622,7 @@
       ]
     },
     "1f_restroom": {
-      "label": "1f_restroom",
+      "label": "一樓廁所",
       "floor": "1f",
       "pano": "v2_120",
       "initialView": {
@@ -631,7 +631,7 @@
       }
     },
     "1f_kitchen": {
-      "label": "1f_kitchen",
+      "label": "一樓廚房",
       "floor": "1f",
       "pano": "v2_119",
       "initialView": {
