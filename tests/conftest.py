@@ -22,11 +22,21 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
+# 等同 python -m http.server，只把等待佇列從預設的 5 加大：瀏覽器同時抓多個 JS 模組、電腦又忙的時候，
+# 佇列滿了 Windows 會直接拒絕連線（ERR_CONNECTION_REFUSED），頁面載不完，測試偶發失敗。
+_SERVER = """
+import sys, http.server as h
+class Server(h.ThreadingHTTPServer):
+    request_queue_size = 128
+Server(('127.0.0.1', int(sys.argv[1])), h.SimpleHTTPRequestHandler).serve_forever()
+"""
+
+
 @pytest.fixture(scope='session')
 def base_url():
     port = _free_port()
     proc = subprocess.Popen(
-        [sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'],
+        [sys.executable, '-c', _SERVER, str(port)],
         cwd=SITE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):
         try:
