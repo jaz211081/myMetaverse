@@ -23,6 +23,10 @@ def view_text(page):
 
 def test_hotspot_click_selects_instead_of_navigating(page, base_url):
     node = open_editor(page, base_url)
+    # data-node 只表示換房流程走完，不保證畫面已經繪製：相機矩陣要到下一次 render 才會套用進房視角。
+    # 進房 yaw 不是 90°（世界正前方）時，太早投影會算出錯的螢幕座標，所以先等真的畫了新的一幀。
+    frame = page.evaluate("document.querySelector('a-scene').renderer.info.render.frame")
+    page.wait_for_function(f"document.querySelector('a-scene').renderer.info.render.frame >= {frame} + 2")
     # 算出第一個門在螢幕上的位置，點它
     x, y = page.evaluate("""(() => {
       const door = document.querySelector('#world .hotspot[data-kind="exit"][data-index="0"]');
