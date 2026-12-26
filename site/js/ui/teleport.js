@@ -17,6 +17,7 @@ export function initTeleport({ button, panel, body, tour }) {
         const b = document.createElement('button');
         b.className = 'tp-room' + (id === current ? ' here' : '');
         b.textContent = node.label;
+        b.dataset.node = id;
         b.addEventListener('click', () => {
           panel.classList.remove('open');
           emit('navigate', { to: id, via: 'teleport' });
