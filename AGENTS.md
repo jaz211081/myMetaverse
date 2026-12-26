@@ -35,19 +35,38 @@ python tools/build_panos.py raw/legacy-2024 tpe-old-home --prefix v1_ --id-from 
 
 不要用 `git pull`／`merge`／`switch`：未提交的 `tour.json` 與未追蹤的 `v1_1f_01` 會擋下它；硬排除後，移出 git 的 34 張 `v2_` 會從硬碟上被刪掉。下面的做法只移動分支與索引，再更新你沒改過的檔案，不刪任何檔案。
 
-做之前：關掉編輯分頁（先存檔），備份 `site/tours/<id>/pano/` 與 `raw/`。用 Git Bash 在 repo 根目錄整段貼上；等阿榜通知才做。
+`tour.json` 只在內容確實等於 `26a82fd` 的版本時才換成新版（不等於就停下，不覆蓋），並在 `.git/info/exclude` 加一行 `site/tours/*/pano/*`。原本的 `tour.json` 與 exclude 會留一份在 `.git/sync-keep/` 供退回用。
+
+做之前：關掉編輯分頁（先存檔），備份 `site/tours/<id>/pano/` 與 `raw/`。用 Git Bash 在 repo 根目錄整段貼上；阿榜同意才做。
 
 <!-- sync:start -->
 ```bash
 (
-set -e
+set -eo pipefail
 git fetch origin
+T=site/tours/tpe-old-home/tour.json
+KEEP="$(git rev-parse --git-dir)/sync-keep"
+EX="$(git rev-parse --git-path info/exclude)"
+LINE='site/tours/*/pano/*'
 # 檢查：任何一項不符就停在這裡，什麼都還沒改
 test "$(git branch --show-current)" = feat/editor
 git diff --cached --quiet
 git merge-base --is-ancestor feat/editor origin/main
 git merge-base --is-ancestor main origin/main
+if [ "$(git hash-object "$T")" != "$(git rev-parse "26a82fd:$T")" ]; then
+  echo "停下：$T 和 26a82fd 的版本不同，不覆蓋"; exit 1
+fi
 echo "同步前的 main：$(git rev-parse main)"
+# 留一份原始內容；沒用到的全景圖改由本機 exclude 排除（已有就不重複加）
+mkdir -p "$KEEP" "$(dirname "$EX")"
+cp -p "$T" "$KEEP/tour.json"
+rm -f "$KEEP/exclude"
+touch "$EX"
+if ! grep -qxF -e "$LINE" -e "$LINE"$'\r' "$EX"; then
+  cp -p "$EX" "$KEEP/exclude"
+  [ -z "$(tail -c1 "$EX")" ] || echo >> "$EX"
+  echo "$LINE" >> "$EX"
+fi
 # 只移動分支指標與索引，不碰工作區
 git branch -f main origin/main
 git symbolic-ref HEAD refs/heads/main
@@ -59,22 +78,33 @@ while IFS= read -r -d '' f; do
     git restore -- "$f"
   fi
 done
+# tour.json 上面檢查過是 26a82fd 的版本：換成新版（直接寫 LF，和編輯器存檔一樣）
+git cat-file blob "main:$T" > "$KEEP/tour.new"
+mv "$KEEP/tour.new" "$T"
 git status --short
 )
 ```
 <!-- sync:end -->
 
-完成後 `git status` 會把沒用到的全景圖列為未追蹤（正常，檔案原地不動，編輯模式照樣選得到）。其他列為已修改的檔案是你自己改過的，保持原樣。`feat/editor` 仍指向舊版。
+完成後 `git status` 應該是乾淨的（沒用到的全景圖被本機 exclude 排除，檔案原地不動，編輯模式照樣選得到）。列為已修改的檔案是你自己改過的，保持原樣。`feat/editor` 仍指向舊版。
 
 中途失敗或想退回：整段貼上下面這段（停在哪一步都可以跑）。最後一行的 `86cba8f` 換成上面印出的「同步前的 main」。
 
 <!-- undo:start -->
 ```bash
 (
-set -e
+set -eo pipefail
+T=site/tours/tpe-old-home/tour.json
+KEEP="$(git rev-parse --git-dir)/sync-keep"
+EX="$(git rev-parse --git-path info/exclude)"
 git symbolic-ref HEAD refs/heads/feat/editor
 git reset -q
-# site/tours 不還原：導覽資料與全景圖維持目前硬碟上的內容
+# tour.json 仍是同步換上的新版才還原成原本的內容（之後自己改過就不動）
+if [ -f "$KEEP/tour.json" ] && [ "$(git hash-object "$T")" = "$(git rev-parse "main:$T")" ]; then
+  cp -p "$KEEP/tour.json" "$T"
+fi
+if [ -f "$KEEP/exclude" ]; then cp -p "$KEEP/exclude" "$EX"; fi
+# 全景圖維持在硬碟上，不還原
 git diff -z --name-only --no-renames --diff-filter=M feat/editor main -- . ':(exclude)site/tours' |
 while IFS= read -r -d '' f; do
   if [ "$(git hash-object "$f")" = "$(git rev-parse "main:$f")" ]; then git restore -- "$f"; fi
@@ -176,7 +206,7 @@ myMetaverse/
 ### 圖片與隱私
 - **原圖永不提交**（放 `raw/` 或 repo 外）。網頁版用 `tools/` 的腳本從原圖產生：`<pano-id>@2k.webp`（2048×1024）、`<pano-id>@4k.webp`（4096×2048），單檔盡量 ≤ 1MB，去除 EXIF/GPS 等中繼資料。
 - 全景圖 id 依拍攝批次加前綴，發佈後不改名：`v1_` = 2024 年（`raw/legacy-2024`，id 取整個檔名，如 `v1_1f_01-1`）；`v2_` = 2025 年（`raw/v2`，id 取相機檔名最後的編號，如 `v2_071`）。新的一批用 `v3_`。
-- **全景圖只提交 `tour.json` 有用到的**：產生出來還沒選用的留在本機（未追蹤），編輯模式照樣選得到；選用後 commit 時連同那張的 `@2k`／`@4k` 一起 `git add`。`tests/test_tour_data.py` 會用警告列出「用到但沒加入 git」與「加入 git 但沒用到」的圖。
+- **全景圖只提交 `tour.json` 有用到的**：產生出來還沒選用的留在本機，靠本機 `.git/info/exclude` 的 `site/tours/*/pano/*` 排除（不在 repo 裡，新 clone 要自己加），編輯模式照樣選得到。選用後 commit 時那張的 `@2k` 和 `@4k` 兩個檔都要 `git add -f`。**不要跑 `git clean -X`（或 `-x`）**：沒用到的圖是靠 exclude 排除的，clean 會把它們從硬碟刪掉。`tests/test_tour_data.py` 會用警告列出「用到但沒加入 git」與「加入 git 但沒用到」的圖。
 - **3D 模型**只用 `.glb`；單檔盡量 ≤ 2MB（用 Draco 或 meshopt 壓縮），貼圖 ≤ 2048。只載入目前 node 的物件，離開時連同模型的 geometry / material / texture 一起 `dispose()`（A-Frame 的 `gltf-model` 移除時不會幫你釋放）。
 - 網站是公開的：新照片上線前確認畫面中沒有不想公開的人臉、證件、文件、門牌、車牌。
 - 前端程式不放任何 API key。AI 聊天要接真的模型，必須經過後端 proxy。
@@ -199,17 +229,17 @@ myMetaverse/
 | 項目 | 現況 | 待做 |
 |---|---|---|
 | 空間資料 | 出口與資訊點位置是從舊資料換算的佔位值；有單向出口（見測試警告） | 用編輯模式（已完成）重新量 |
-| git 歷史 | 2026-12-26 已先上線，**歷史尚未清理**：`images/v2/` 原圖（114MB）與舊版圖片仍在公開的歷史中 | 是否清理待阿榜決定 |
-| 部署 | Pages 仍設定為發佈 `main` 根目錄 | push 前把 Settings → Pages → Source 改成「GitHub Actions」 |
-| 未使用的全景圖 | git 裡有 57 張 `v2_`，tour.json 只用 24 張；`v1_`（2024 舊照片）37 張在本機產生、未加入 git | 空間調整完後 `git rm` 用不到的，只提交用到的 `v1_`（網站公開，不留多餘照片） |
+| git 歷史 | 阿榜決定先不清：`images/v2/` 原圖（114MB）與舊版圖片仍在公開的歷史中 | 無（要清需 force push，先問阿榜） |
+| 部署 | Pages 用 GitHub Actions 部署 `site/`（2026-12-26 起） | 無 |
+| 未使用的全景圖 | git 裡只有 `tour.json` 用到的 24 張（48 個檔）；其他 `v1_`／`v2_` 只在本機，由 `.git/info/exclude` 排除 | 換圖後不再用到的，用 `git rm --cached` 移出（檔案留在本機） |
 | 3D 物件 | `objects` 只有規格草案 | 依 `docs/tour-schema.md` 實作 |
 
 ## 已決定
 
 - viewer 繼續用 A-Frame（全景導覽＋大量 3D 互動物件）：`docs/decisions/0001-viewer-stays-aframe.md`。
 - 現有房子的導覽 id：`tpe-old-home`。
+- 2026-12-26 阿榜決定：照片維持原樣上線（不打碼），git 歷史先不清。
 
 ## 待決定（不要自行決定，先問使用者）
 
 - AI 後端 proxy 的平台。
-- git 歷史要不要清理：原訂第一次 push 前用 `git filter-repo` 清掉 `images/v2/` 原圖，2026-12-26 改為先上線、不清理。要清的話需要 force push，先問阿榜。
