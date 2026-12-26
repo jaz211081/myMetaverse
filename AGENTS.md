@@ -31,6 +31,62 @@ python tools/build_panos.py raw/legacy-2024 tpe-old-home --prefix v1_ --id-from 
 - 沒有建置與 lint 步驟。`tests/test_tour_data.py` 會跑資料驗證：錯誤讓測試失敗，警告（如單向出口）列在 pytest 摘要。
 - 測試**不寫死 node id**（使用者正在改資料，node 會改名、刪除）：用 `tests/conftest.py` 的 `tour()`、`two_way_pair()` 從目前的 `tour.json` 挑。
 
+## 把舊的工作資料夾更新到上線版（停在 feat/editor 的那一份，只做一次）
+
+不要用 `git pull`／`merge`／`switch`：未提交的 `tour.json` 與未追蹤的 `v1_1f_01` 會擋下它；硬排除後，移出 git 的 34 張 `v2_` 會從硬碟上被刪掉。下面的做法只移動分支與索引，再更新你沒改過的檔案，不刪任何檔案。
+
+做之前：關掉編輯分頁（先存檔），備份 `site/tours/<id>/pano/` 與 `raw/`。用 Git Bash 在 repo 根目錄整段貼上；等阿榜通知才做。
+
+<!-- sync:start -->
+```bash
+(
+set -e
+git fetch origin
+# 檢查：任何一項不符就停在這裡，什麼都還沒改
+test "$(git branch --show-current)" = feat/editor
+git diff --cached --quiet
+git merge-base --is-ancestor feat/editor origin/main
+git merge-base --is-ancestor main origin/main
+echo "同步前的 main：$(git rev-parse main)"
+# 只移動分支指標與索引，不碰工作區
+git branch -f main origin/main
+git symbolic-ref HEAD refs/heads/main
+git reset -q
+# 只更新你沒改過的檔案（內容仍等於舊版，或檔案還不存在）
+git diff -z --name-only --no-renames --diff-filter=AM feat/editor main |
+while IFS= read -r -d '' f; do
+  if [ ! -e "$f" ] || [ "$(git hash-object "$f")" = "$(git rev-parse -q --verify "feat/editor:$f")" ]; then
+    git restore -- "$f"
+  fi
+done
+git status --short
+)
+```
+<!-- sync:end -->
+
+完成後 `git status` 會把沒用到的全景圖列為未追蹤（正常，檔案原地不動，編輯模式照樣選得到）。其他列為已修改的檔案是你自己改過的，保持原樣。`feat/editor` 仍指向舊版。
+
+中途失敗或想退回：整段貼上下面這段（停在哪一步都可以跑）。最後一行的 `86cba8f` 換成上面印出的「同步前的 main」。
+
+<!-- undo:start -->
+```bash
+(
+set -e
+git symbolic-ref HEAD refs/heads/feat/editor
+git reset -q
+# site/tours 不還原：導覽資料與全景圖維持目前硬碟上的內容
+git diff -z --name-only --no-renames --diff-filter=M feat/editor main -- . ':(exclude)site/tours' |
+while IFS= read -r -d '' f; do
+  if [ "$(git hash-object "$f")" = "$(git rev-parse "main:$f")" ]; then git restore -- "$f"; fi
+done
+git branch -f main 86cba8f
+git status --short
+)
+```
+<!-- undo:end -->
+
+退回後新版才有的檔案（例如 `tests/test_teleport.py`）會留著、列為未追蹤，不影響舊版。
+
 ## 架構
 
 - `site/index.html` 載入 `vendor/aframe-1.5.0.min.js`（全域 `AFRAME`/`THREE`）後，以 module 載入 `js/main.js`。
@@ -143,7 +199,7 @@ myMetaverse/
 | 項目 | 現況 | 待做 |
 |---|---|---|
 | 空間資料 | 出口與資訊點位置是從舊資料換算的佔位值；有單向出口（見測試警告） | 用編輯模式（已完成）重新量 |
-| git 歷史 | `images/v2/` 原圖（114MB）與舊版圖片仍在歷史中 | 第一次 push 前用 `git filter-repo` 清除，再 force push（使用者已同意） |
+| git 歷史 | 2026-12-26 已先上線，**歷史尚未清理**：`images/v2/` 原圖（114MB）與舊版圖片仍在公開的歷史中 | 是否清理待阿榜決定 |
 | 部署 | Pages 仍設定為發佈 `main` 根目錄 | push 前把 Settings → Pages → Source 改成「GitHub Actions」 |
 | 未使用的全景圖 | git 裡有 57 張 `v2_`，tour.json 只用 24 張；`v1_`（2024 舊照片）37 張在本機產生、未加入 git | 空間調整完後 `git rm` 用不到的，只提交用到的 `v1_`（網站公開，不留多餘照片） |
 | 3D 物件 | `objects` 只有規格草案 | 依 `docs/tour-schema.md` 實作 |
@@ -152,8 +208,8 @@ myMetaverse/
 
 - viewer 繼續用 A-Frame（全景導覽＋大量 3D 互動物件）：`docs/decisions/0001-viewer-stays-aframe.md`。
 - 現有房子的導覽 id：`tpe-old-home`。
-- **第一次 push 前**用 `git filter-repo` 從歷史清除 `images/v2/` 原圖（原圖先移到 `raw/`），連同遷移與空間調整完成後一起 force push。在那之前不要 push `main`。
 
 ## 待決定（不要自行決定，先問使用者）
 
 - AI 後端 proxy 的平台。
+- git 歷史要不要清理：原訂第一次 push 前用 `git filter-repo` 清掉 `images/v2/` 原圖，2026-12-26 改為先上線、不清理。要清的話需要 force push，先問阿榜。
