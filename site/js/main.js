@@ -36,11 +36,17 @@ async function boot() {
     labels: EDIT_MODE || matchMedia('(hover: none)').matches ? 'always' : 'hover',
     // 編輯模式下點熱區由編輯器自己處理（選取），不換房也不開資訊視窗
     onExit: ex => { if (!EDIT_MODE) emit('navigate', { to: ex.to, via: 'exit', arriveView: ex.arriveView }); },
-    onInfo: info => { if (!EDIT_MODE) emit('info:open', { info }); },
+    // VR／全螢幕時看不到 HTML 說明框，所以不打開（圖示才不會消失）
+    onInfo: (info, index) => { if (!EDIT_MODE && !scene.is('vr-mode')) emit('info:open', { info, index }); },
     onLoadStart: node => emit('loadstart', { node }),
     onLoadEnd: node => emit('loadend', { node }),
   });
-  initInfo({ win: $('infoWindow'), content: $('infoContent'), closeBtn: $('infoClose') });
+  initInfo({
+    win: $('infoWindow'), content: $('infoContent'), closeBtn: $('infoClose'), viewer,
+    avoid: ['teleportBtn', 'hideBtn', 'aiBtn'].map($),
+    avoidIfRoom: ['teleportPanel', 'aiWindow'].map($),
+  });
+  scene.addEventListener('enter-vr', () => emit('info:close'));
   initTeleport({ button: $('teleportBtn'), panel: $('teleportPanel'), body: $('teleportBody'), tour });
   if (!EDIT_MODE) initHotspotToggle({ button: $('hideBtn') });   // 編輯模式要看得到標示才能選
   on('hotspots:visible', ({ visible }) => viewer.setHotspotsVisible(visible));
