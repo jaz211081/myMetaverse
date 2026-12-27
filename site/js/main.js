@@ -42,11 +42,11 @@ async function boot() {
     onLoadEnd: node => emit('loadend', { node }),
   });
   initInfo({
-    win: $('infoWindow'), content: $('infoContent'), closeBtn: $('infoClose'), viewer,
+    layer: $('infoLayer'), viewer,
     avoid: ['teleportBtn', 'hideBtn', 'aiBtn'].map($),
     avoidIfRoom: ['teleportPanel', 'aiWindow'].map($),
   });
-  scene.addEventListener('enter-vr', () => emit('info:close'));
+  scene.addEventListener('enter-vr', () => emit('info:closeall'));
   initTeleport({ button: $('teleportBtn'), panel: $('teleportPanel'), body: $('teleportBody'), tour });
   if (!EDIT_MODE) initHotspotToggle({ button: $('hideBtn') });   // 編輯模式要看得到標示才能選
   on('hotspots:visible', ({ visible }) => viewer.setHotspotsVisible(visible));

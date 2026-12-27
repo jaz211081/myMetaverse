@@ -89,7 +89,7 @@ export function createViewer(opts) {
   let skyEl = null, skyTex = null, hotspotsEl = null, token = 0;
   let currentId = null, selection = null, hotspotsVisible = true;
   let preload = new Map();     // pano id → Image（只保留相鄰 node 的圖）
-  let openInfo = null;         // 說明框開著的資訊點（infos 的索引）：圖示藏起來，位置讓給說明框
+  let openInfos = new Set();   // 說明框開著的資訊點（infos 的索引）：圖示藏起來，位置讓給說明框
   let turning = null;          // 進行中的自動轉視角 { yaw, pitch }：還要不要繼續轉該軸
   let addedPitch = 0;          // 自動轉視角累計加了多少俯仰（弧度）
   let lastPointer = '';        // 最後一次在畫面上按下的裝置：'mouse' | 'touch' | 'pen'
@@ -194,10 +194,10 @@ export function createViewer(opts) {
   }
 
   // 說明框開著的資訊點：藏起圖示、拿掉 hotspot（游標就點不到）
-  function applyOpenInfo() {
+  function applyOpenInfos() {
     if (!hotspotsEl) return;
     hotspotsEl.querySelectorAll('[data-kind="info"]').forEach(m => {
-      const open = Number(m.dataset.index) === openInfo;
+      const open = openInfos.has(Number(m.dataset.index));
       m.setAttribute('visible', !open);
       m.classList.toggle('hotspot', !open);
     });
@@ -277,7 +277,7 @@ export function createViewer(opts) {
       marker.addEventListener('click', () => opts.onInfo && opts.onInfo(info, i));
       hotspotsEl.appendChild(marker);
     });
-    applyOpenInfo();
+    applyOpenInfos();
     world.appendChild(hotspotsEl);
   }
 
@@ -285,7 +285,7 @@ export function createViewer(opts) {
     const node = tour.nodes[nodeId];
     world.innerHTML = '';
     hotspotsEl = null;
-    openInfo = null;
+    openInfos = new Set();
     if (skyTex) { skyTex.dispose(); skyTex = null; }
     skyEl = null;
     opts.onLoadStart && opts.onLoadStart(node);
@@ -341,12 +341,13 @@ export function createViewer(opts) {
 
     // ---- 以下給說明框（ui/info.js）用：方向是 { yaw, pitch }，螢幕座標是 CSS px ----
 
-    // 打開第 index 個資訊點（圖示藏起來）；null：全部變回圖示
-    setOpenInfo(index) {
-      openInfo = index;
-      applyOpenInfo();
-      // 觸控拖曳不能上下轉：打開時自動加的俯仰，關閉時還回去，才不會卡在抬頭或低頭
-      if (index === null && lastPointer === 'touch' && addedPitch) turnBy(0, -addedPitch);
+    // 目前打開的資訊點（infos 的索引陣列）：這些藏起圖示，其他都是圖示
+    setOpenInfos(indices) {
+      openInfos = new Set(indices);
+      applyOpenInfos();
+      // 觸控拖曳不能上下轉：打開時自動加的俯仰要還回去，才不會卡在抬頭或低頭。
+      // 還有別的框開著就先不還（畫面會突然轉走），等最後一個關掉再一次還
+      if (!openInfos.size && lastPointer === 'touch' && addedPitch) turnBy(0, -addedPitch);
     },
     project: dir => project(dir),
     planTurn,
