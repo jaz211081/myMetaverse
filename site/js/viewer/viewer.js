@@ -7,6 +7,7 @@
 /* global THREE */
 import './cjk-label.js';
 import './hotspot-marker.js';
+import './after-render.js';
 import { panoUrl } from '../core/tour.js';
 import { normYaw, round1 } from '../core/angle.js';
 
@@ -17,6 +18,7 @@ const EXIT_DIST = 2.0, INFO_DIST = 2.4;
 const EXIT_RADIUS = 0.1, INFO_RADIUS = 0.11;   // 標記半徑（距離 2 公尺時約 5.7° 寬）
 const EXIT_LABEL_BELOW = 6.5;  // 出口名稱在標記中心下方幾度
 const EXIT_LABEL_HEIGHT = 0.12;
+const TURN_MS = 260;           // 為了讓說明框完整入鏡而轉視角的時間
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const ease = p => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
@@ -79,7 +81,7 @@ function label(value, attrs, height) {
   return e;
 }
 
-// opts: { scene, world, camera, fade, tour, labels, onExit(exit), onInfo(info), onLoadStart(node), onLoadEnd(node) }
+// opts: { scene, world, camera, fade, tour, labels, onExit(exit), onInfo(info, index), onLoadStart(node), onLoadEnd(node) }
 //   labels：出口名稱 'hover'（滑鼠移上去才顯示，預設）或 'always'（觸控裝置、編輯模式）
 export function createViewer(opts) {
   const { scene, world, camera, fade, tour } = opts;
@@ -87,6 +89,18 @@ export function createViewer(opts) {
   let skyEl = null, skyTex = null, hotspotsEl = null, token = 0;
   let currentId = null, selection = null, hotspotsVisible = true;
   let preload = new Map();     // pano id → Image（只保留相鄰 node 的圖）
+  let openInfo = null;         // 說明框開著的資訊點（infos 的索引）：圖示藏起來，位置讓給說明框
+  let turning = null;          // 進行中的自動轉視角 { yaw, pitch }：還要不要繼續轉該軸
+  let addedPitch = 0;          // 自動轉視角累計加了多少俯仰（弧度）
+  let lastPointer = '';        // 最後一次在畫面上按下的裝置：'mouse' | 'touch' | 'pen'
+
+  // 使用者自己開始轉視角就讓出控制。A-Frame 的觸控拖曳只能左右轉，所以觸控只停左右，上下仍要轉到定位
+  scene.canvas.addEventListener('pointerdown', e => {
+    lastPointer = e.pointerType;
+    if (!turning) return;
+    turning.yaw = false;
+    if (lastPointer !== 'touch') turning.pitch = false;
+  });
 
   // 依裝置選解析度：顯示卡上限不到 4096 或記憶體很小的裝置用 2k
   function preferredSize() {
@@ -111,7 +125,87 @@ export function createViewer(opts) {
     return lc && lc.yawObject ? lc : null;
   }
 
+  // 平滑轉動視角（弧度）。每步只加增量，可以和使用者的拖曳、手機陀螺儀疊加
+  function turnBy(dYaw, dPitch) {
+    const lc = lookControls();
+    if (turning) turning.yaw = turning.pitch = false;
+    if (!lc) return;
+    const mine = turning = { yaw: true, pitch: true };
+    let done = 0;
+    tween(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : TURN_MS, p => {
+      const k = p >= 1 ? 1 : ease(p), step = k - done;
+      done = k;
+      if (mine.yaw) lc.yawObject.rotation.y += dYaw * step;
+      if (mine.pitch) { lc.pitchObject.rotation.x += dPitch * step; addedPitch += dPitch * step; }
+    });
+  }
+
+  const dirVector = ({ yaw, pitch }) => {
+    const y = toWorldYaw(yaw) * D2R, p = (pitch || 0) * D2R;
+    return new THREE.Vector3(Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p));
+  };
+
+  // 目前（或指定旋轉 euler 時）某方向在螢幕上的位置（CSS px）。front：在鏡頭前方
+  function project(dir, euler) {
+    const cam = scene.camera, rect = scene.canvas.getBoundingClientRect();
+    const v = dirVector(dir);
+    if (euler) v.applyQuaternion(new THREE.Quaternion().setFromEuler(euler).invert());
+    else { cam.updateWorldMatrix(true, false); v.transformDirection(cam.matrixWorldInverse); }
+    const front = v.z < -0.01;
+    v.applyMatrix4(cam.projectionMatrix);
+    return { x: rect.left + (v.x + 1) / 2 * rect.width, y: rect.top + (1 - v.y) / 2 * rect.height, front };
+  }
+
+  // 要讓 dir 落在 points（螢幕座標）其中一點，視角最少要怎麼轉。
+  // 回傳 { dYaw, dPitch, target, lands }：target 是選中的點，lands 是轉完後 dir 實際的位置；
+  // 只有碰到俯仰角限制（±90°）轉不過去時，兩者才會不同。
+  function planTurn(dir, points) {
+    const lc = lookControls();
+    if (!lc) return null;
+    const cam = scene.camera, rect = scene.canvas.getBoundingClientRect();
+    const cur = camera.object3D.rotation;                    // 含手機陀螺儀；順序 YXZ
+    const q0 = new THREE.Quaternion().setFromEuler(cur), d = dirVector(dir);
+    const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+    let best = null;
+    for (const target of points) {
+      // 該螢幕點在相機座標的方向 r；解 Ry(yaw)·Rx(pitch)·r = d
+      const r = new THREE.Vector3(
+        (target.x - rect.left) / rect.width * 2 - 1, 1 - (target.y - rect.top) / rect.height * 2, 0.5)
+        .applyMatrix4(cam.projectionMatrixInverse).normalize().applyEuler(new THREE.Euler(0, 0, cur.z));
+      const len = Math.hypot(r.y, r.z), phi = Math.atan2(r.z, r.y);
+      const reachable = Math.abs(d.y) <= len;
+      const a = Math.acos(Math.max(-1, Math.min(1, d.y / len)));
+      for (const pitch of [a - phi, -a - phi]) {
+        const want = lc.pitchObject.rotation.x + wrap(pitch - cur.x);
+        const px = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, want));
+        const dPitch = px - lc.pitchObject.rotation.x, x = cur.x + dPitch;
+        const yaw = Math.atan2(d.x, d.z) - Math.atan2(r.x, r.y * Math.sin(x) + r.z * Math.cos(x));
+        const euler = new THREE.Euler(x, yaw, cur.z, 'YXZ');
+        const exact = reachable && Math.abs(px - want) < 1e-6;
+        const lands = exact ? target : project(dir, euler);
+        if (!exact && !lands.front) continue;
+        // 轉得到的優先，比轉動角度；都轉不到就挑差最少的
+        const cost = exact ? q0.angleTo(new THREE.Quaternion().setFromEuler(euler))
+          : 1000 + Math.hypot(lands.x - target.x, lands.y - target.y);
+        if (!best || cost < best.cost) best = { cost, dYaw: wrap(yaw - cur.y), dPitch, target, lands };
+      }
+    }
+    return best;
+  }
+
+  // 說明框開著的資訊點：藏起圖示、拿掉 hotspot（游標就點不到）
+  function applyOpenInfo() {
+    if (!hotspotsEl) return;
+    hotspotsEl.querySelectorAll('[data-kind="info"]').forEach(m => {
+      const open = Number(m.dataset.index) === openInfo;
+      m.setAttribute('visible', !open);
+      m.classList.toggle('hotspot', !open);
+    });
+  }
+
   function setView(view) {
+    if (turning) turning.yaw = turning.pitch = false;
+    addedPitch = 0;
     const yaw = toWorldYaw((view && view.yaw) || 0), pitch = (view && view.pitch) || 0;
     const lc = lookControls();
     if (lc) {
@@ -180,9 +274,10 @@ export function createViewer(opts) {
         class: 'hotspot', 'data-kind': 'info', 'data-index': i, ...hoverScale(1.3),
       });
       marker.setAttribute('hotspot-marker', { icon: 'info', radius: INFO_RADIUS, selected: isSelected('info', i) });
-      marker.addEventListener('click', () => opts.onInfo && opts.onInfo(info));
+      marker.addEventListener('click', () => opts.onInfo && opts.onInfo(info, i));
       hotspotsEl.appendChild(marker);
     });
+    applyOpenInfo();
     world.appendChild(hotspotsEl);
   }
 
@@ -190,6 +285,7 @@ export function createViewer(opts) {
     const node = tour.nodes[nodeId];
     world.innerHTML = '';
     hotspotsEl = null;
+    openInfo = null;
     if (skyTex) { skyTex.dispose(); skyTex = null; }
     skyEl = null;
     opts.onLoadStart && opts.onLoadStart(node);
@@ -242,6 +338,21 @@ export function createViewer(opts) {
       buildHotspots();
     },
     get hotspotsVisible() { return hotspotsVisible; },
+
+    // ---- 以下給說明框（ui/info.js）用：方向是 { yaw, pitch }，螢幕座標是 CSS px ----
+
+    // 打開第 index 個資訊點（圖示藏起來）；null：全部變回圖示
+    setOpenInfo(index) {
+      openInfo = index;
+      applyOpenInfo();
+      // 觸控拖曳不能上下轉：打開時自動加的俯仰，關閉時還回去，才不會卡在抬頭或低頭
+      if (index === null && lastPointer === 'touch' && addedPitch) turnBy(0, -addedPitch);
+    },
+    project: dir => project(dir),
+    planTurn,
+    turn: plan => turnBy(plan.dYaw, plan.dPitch),
+    // 每一幀畫完後呼叫 fn（和畫面用同一個相機狀態，跟著走的 HTML 才不會慢一拍）
+    onFrame(fn) { scene.setAttribute('after-render', { fn }); },
 
     // ---- 以下給編輯模式用 ----
 
