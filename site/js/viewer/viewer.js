@@ -92,11 +92,23 @@ export function createViewer(opts) {
   let openInfos = new Set();   // 說明框開著的資訊點（infos 的索引）：圖示藏起來，位置讓給說明框
   let turning = null;          // 進行中的自動轉視角 { yaw, pitch }：還要不要繼續轉該軸
   let addedPitch = 0;          // 自動轉視角累計加了多少俯仰（弧度）
+  let drags = 0;               // 使用者拖曳轉視角的次數（用來判斷視角是不是還停在自動轉到的地方）
   let lastPointer = '';        // 最後一次在畫面上按下的裝置：'mouse' | 'touch' | 'pen'
 
   // 使用者自己開始轉視角就讓出控制。A-Frame 的觸控拖曳只能左右轉，所以觸控只停左右，上下仍要轉到定位
   scene.canvas.addEventListener('pointerdown', e => {
     lastPointer = e.pointerType;
+    const moved = m => {
+      if (Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 4) return;
+      drags++;
+      stop();
+    };
+    const stop = () => {
+      window.removeEventListener('pointermove', moved);
+      for (const t of ['pointerup', 'pointercancel']) window.removeEventListener(t, stop);
+    };
+    window.addEventListener('pointermove', moved);
+    for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, stop);
     if (!turning) return;
     turning.yaw = false;
     if (lastPointer !== 'touch') turning.pitch = false;
@@ -352,6 +364,15 @@ export function createViewer(opts) {
     project: dir => project(dir),
     planTurn,
     turn: plan => turnBy(plan.dYaw, plan.dPitch),
+    // 使用者之後有沒有自己轉視角：先 turnMark()，再用 turnedSince(mark) 問（拖曳，或手機轉動超過約 5°）
+    turnMark() {
+      const g = lookControls() ? lookControls().magicWindowDeltaEuler : { x: 0, y: 0 };
+      return { drags, x: g.x, y: g.y };
+    },
+    turnedSince(mark) {
+      const now = this.turnMark();
+      return now.drags !== mark.drags || Math.hypot(now.x - mark.x, now.y - mark.y) > 5 * D2R;
+    },
     // 每一幀畫完後呼叫 fn（和畫面用同一個相機狀態，跟著走的 HTML 才不會慢一拍）
     onFrame(fn) { scene.setAttribute('after-render', { fn }); },
 

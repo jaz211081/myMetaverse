@@ -30,6 +30,13 @@
     <!-- 資訊點的說明框（在圖示的位置打開，可同時多個，由 ui/info.js 產生） -->
     <div id="infoLayer"></div>
 
+    <!-- 全螢幕圖片（點說明框裡的圖片打開，由 ui/lightbox.js 控制） -->
+    <dialog id="lightbox" aria-label="全螢幕圖片">
+        <img alt="" draggable="false">
+        <p class="lightbox-note"></p>
+        <button class="close-button" type="button" title="關閉（Esc）">X</button>
+    </dialog>
+
     <!-- 右下角：AI 聊天 -->
     <button id="aiBtn" title="與 AI 互動">💬</button>
     <div id="aiWindow">

@@ -42,6 +42,7 @@ body.editing::after { width: 2px; height: 20px; }
 .ed-item:hover { background: #eef7fa; }
 .ed-item.sel { background: #fff3c4; font-weight: bold; }
 .ed-detail { margin: 2px 0 8px 10px; padding-left: 8px; border-left: 3px solid #ffd54f; }
+.ed-image { display: block; max-width: 100%; max-height: 160px; border-radius: 6px; background: #eee; }
 .ed-num { color: #888; font-weight: normal; font-size: 9.5pt; }
 .ed-err { color: #c62828; }
 .ed-warn { color: #b26a00; }

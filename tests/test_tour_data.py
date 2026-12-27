@@ -76,3 +76,44 @@ def test_pano_files_tracked(tour_id):
     unused = sorted(tracked - used)
     if unused:
         warnings.warn(f'{tour_id}：已加入 git 但 tour.json 沒用到的全景圖 {len(unused)} 張（空間調整完要刪掉）')
+
+
+@pytest.mark.parametrize('tour_id', TOURS)
+def test_info_images_tracked(tour_id):
+    """資訊點圖片：用到但還沒加入 git、或沒有資訊點用到的，都列警告（編輯頁移除圖片時不刪檔案）。"""
+    folder = f'site/tours/{tour_id}/images/'
+    try:
+        out = subprocess.run(['git', 'ls-files', '--', folder], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip('沒有 git')
+    tracked = {Path(f).stem for f in out.splitlines() if f.endswith('.webp')}
+    on_disk = {p.stem for p in (ROOT / folder).glob('*.webp')}
+    tour = json.loads((SITE / 'tours' / tour_id / 'tour.json').read_text(encoding='utf-8'))
+    used = {i['image'] for n in tour['nodes'].values() for i in n.get('infos', []) if i.get('image')}
+    if used - tracked:
+        warnings.warn(f'{tour_id}：tour.json 用到但還沒加入 git 的資訊點圖片（commit 時要一起加）：{"、".join(sorted(used - tracked))}')
+    unused = sorted((tracked | on_disk) - used)
+    if unused:
+        warnings.warn(f'{tour_id}：沒有資訊點用到的圖片 {len(unused)} 張（確定不用再刪掉，不要一起 commit）：{"、".join(unused)}')
+
+
+VALIDATE_INFO = """async (info) => {
+  const v = await import('/js/core/validate.js'), m = await import('/js/core/tour.js');
+  const t = { schemaVersion: 1, id: 't', title: 't', start: 'a', floors: [{ id: '1f', label: '1F' }],
+    nodes: { a: { label: 'a', floor: '1f', pano: 'p', infos: [{ type: 'text', yaw: 0, ...info }] } } };
+  const asked = [];
+  const missing = await v.checkAssets(t, async u => { asked.push(u); return { ok: !u.includes('/images/') }; });
+  return { errors: v.validateTour(t).errors, missing, back: JSON.parse(m.serializeTour(t)).nodes.a.infos[0] };
+}"""
+
+
+def test_info_image_validation(page, base_url):
+    page.goto(base_url + 'tours/index.json')
+    for info in ({'text': '字'}, {'text': '字', 'image': 'img_1'}, {'image': 'img_1'}):
+        r = page.evaluate(VALIDATE_INFO, info)
+        assert r['errors'] == []
+        assert r['back'] == {'type': 'text', 'yaw': 0, **info}
+        assert len(r['missing']) == (1 if 'image' in info else 0)      # 檔案不存在會被 checkAssets 抓到
+    for bad in ('', '../x', '..\\x', 'a/b', 'C:x', 'x.webp', '%2e%2e', 'A', None, 5):
+        assert page.evaluate(VALIDATE_INFO, {'text': '字', 'image': bad})['errors'], bad
+    assert page.evaluate(VALIDATE_INFO, {})['errors']

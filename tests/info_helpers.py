@@ -9,6 +9,7 @@ import math
 import pytest
 
 from conftest import tour, two_way_pair, wait_node
+from edit_server import encode, quad_image
 
 SIZES = [(1000, 600), (390, 844), (844, 390)]
 each_size = pytest.mark.parametrize('size', SIZES, ids=['桌面', '手機直向', '手機橫向'])
@@ -140,3 +141,47 @@ def assert_usable(page, size, i=0):
 def assert_closed(page, i=0):
     assert not page.evaluate(f"T.boxShown({i})")
     assert page.evaluate(f"T.iconShown({i})")
+
+
+# ---- 圖片（程式產生的假圖） ----
+
+IMAGE = 'test_image'
+WITH_TEXT = {'text': SHORT, 'image': IMAGE}
+ONLY_IMAGE = {'image': IMAGE}
+LOADED = "i => { const m = document.querySelector(`.info-box[data-index=\"${i}\"] img`); return m && m.naturalWidth > 0 && m.offsetWidth > 0; }"
+OPEN = "document.querySelector('#lightbox').open"
+
+
+def serve_image(page, body=None):
+    """body=None：找不到圖。回傳 release()：呼叫前圖片一直載不完。"""
+    held, state = [], {'open': False}
+
+    def handler(route):
+        if state['open']:
+            answer(route)
+        else:
+            held.append(route)
+
+    def answer(route):
+        if body is None:
+            route.fulfill(status=404, body='')
+        else:
+            route.fulfill(content_type='image/webp', body=body)
+
+    def release():
+        state['open'] = True
+        for r in held:
+            answer(r)
+        held.clear()
+    page.unroute('**/images/*.webp')
+    page.route('**/images/*.webp', handler)
+    return release
+
+
+def photo(w=1600, h=900):
+    return encode(quad_image(w, h), 'WEBP')
+
+
+def wait_loaded(page, i=0):
+    page.wait_for_function(LOADED, arg=i)
+    settle(page)

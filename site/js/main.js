@@ -6,6 +6,7 @@ import * as router from './core/router.js';
 import { createViewer } from './viewer/viewer.js';
 import { initStatus } from './ui/status.js';
 import { initInfo } from './ui/info.js';
+import { initLightbox } from './ui/lightbox.js';
 import { initTeleport } from './ui/teleport.js';
 import { initHotspotToggle } from './ui/hotspot-toggle.js';
 import { initChat } from './ui/chat.js';
@@ -42,10 +43,11 @@ async function boot() {
     onLoadEnd: node => emit('loadend', { node }),
   });
   initInfo({
-    layer: $('infoLayer'), viewer,
+    layer: $('infoLayer'), viewer, tour,
     avoid: ['teleportBtn', 'hideBtn', 'aiBtn'].map($),
     avoidIfRoom: ['teleportPanel', 'aiWindow'].map($),
   });
+  initLightbox({ dialog: $('lightbox') });
   scene.addEventListener('enter-vr', () => emit('info:closeall'));
   initTeleport({ button: $('teleportBtn'), panel: $('teleportPanel'), body: $('teleportBody'), tour });
   if (!EDIT_MODE) initHotspotToggle({ button: $('hideBtn') });   // 編輯模式要看得到標示才能選
