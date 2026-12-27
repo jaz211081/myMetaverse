@@ -6,7 +6,8 @@ import pytest
 
 from conftest import tour, wait_node
 
-# 這幾個 node 從起點走門到不了（或沒有出口），只能靠選單，所以點名檢查。
+# 這幾個 node 以前從起點走門到不了（或沒有出口），點名檢查選單能進也能出。
+# 走門的連通性由 test_tour_data.py 的 test_every_node_walkable 檢查。
 # node id 發佈後不改名；如果這裡失敗是因為刻意刪掉了某個 node，再改這份清單。
 MENU_ONLY = ['laundry', '1f_restroom']
 
@@ -53,7 +54,5 @@ def test_menu_only_rooms_in_and_out(page, base_url, viewport):
     assert not missing, f'tour.json 裡沒有 {missing}'
     for node_id in MENU_ONLY:
         jump(page, node_id)
-    # 停在沒有出口的 1f_restroom：畫面上沒有門，仍能用選單離開
-    assert page.evaluate("document.querySelectorAll('#world .hotspot[data-kind=\"exit\"]').length") == 0
     jump(page, start)
     assert page.errors == []

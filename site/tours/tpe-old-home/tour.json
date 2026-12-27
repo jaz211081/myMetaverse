@@ -53,8 +53,8 @@
       "floor": "1f",
       "pano": "v1_1f_01",
       "initialView": {
-        "yaw": -176.2,
-        "pitch": -13
+        "yaw": -15,
+        "pitch": -5
       },
       "exits": [
         {
@@ -67,7 +67,11 @@
           "to": "outside",
           "kind": "door",
           "yaw": 160,
-          "pitch": -20
+          "pitch": -20,
+          "arriveView": {
+            "yaw": 10,
+            "pitch": -5
+          }
         },
         {
           "to": "hall2f",
@@ -153,7 +157,11 @@
           "to": "hall1",
           "kind": "door",
           "yaw": 180,
-          "pitch": -15
+          "pitch": -15,
+          "arriveView": {
+            "yaw": -85,
+            "pitch": -8
+          }
         },
         {
           "to": "1f_kitchen",
@@ -272,8 +280,8 @@
         {
           "to": "2f-2",
           "kind": "door",
-          "yaw": 110,
-          "pitch": 6
+          "yaw": 112,
+          "pitch": -4
         },
         {
           "to": "foyer",
@@ -298,8 +306,8 @@
         {
           "to": "room201",
           "kind": "door",
-          "yaw": 34.3,
-          "pitch": -3.2,
+          "yaw": 40,
+          "pitch": -30,
           "arriveView": {
             "yaw": -1.2,
             "pitch": -6.5
@@ -318,7 +326,7 @@
       "exits": [
         {
           "to": "2f-3",
-          "kind": "stairs",
+          "kind": "door",
           "yaw": -155,
           "pitch": -5
         },
@@ -355,7 +363,7 @@
       "exits": [
         {
           "to": "hall2f",
-          "kind": "stairs",
+          "kind": "door",
           "yaw": -160,
           "pitch": -10,
           "arriveView": {
@@ -376,8 +384,8 @@
         {
           "to": "stairs2",
           "kind": "door",
-          "yaw": -17.1,
-          "pitch": -5,
+          "yaw": -14,
+          "pitch": -20,
           "arriveView": {
             "yaw": -1.9,
             "pitch": 13.8
@@ -386,8 +394,8 @@
         {
           "to": "2f-2",
           "kind": "door",
-          "yaw": 150.3,
-          "pitch": 6,
+          "yaw": 164,
+          "pitch": -4,
           "arriveView": {
             "yaw": 15.6,
             "pitch": -9.2
@@ -397,7 +405,7 @@
           "to": "2f-3",
           "kind": "door",
           "yaw": -5,
-          "pitch": -5,
+          "pitch": 4,
           "arriveView": {
             "yaw": 14.8,
             "pitch": -4.9
@@ -410,8 +418,8 @@
       "floor": "3f",
       "pano": "v2_104",
       "initialView": {
-        "yaw": 90,
-        "pitch": 0
+        "yaw": 0,
+        "pitch": -5
       },
       "exits": [
         {
@@ -462,6 +470,16 @@
           "kind": "door",
           "yaw": 145.1,
           "pitch": -2.3
+        },
+        {
+          "to": "4f-1",
+          "kind": "stairs",
+          "yaw": 171,
+          "pitch": 20,
+          "arriveView": {
+            "yaw": 95,
+            "pitch": -8
+          }
         }
       ]
     },
@@ -497,8 +515,8 @@
         {
           "to": "3f-1",
           "kind": "door",
-          "yaw": -179.5,
-          "pitch": 6,
+          "yaw": 150,
+          "pitch": 2,
           "arriveView": {
             "yaw": -175.2,
             "pitch": 13.1
@@ -511,6 +529,16 @@
           "pitch": 6,
           "arriveView": {
             "yaw": 0.5,
+            "pitch": -10
+          }
+        },
+        {
+          "to": "hall4f",
+          "kind": "door",
+          "yaw": 70,
+          "pitch": 39,
+          "arriveView": {
+            "yaw": -110,
             "pitch": -10
           }
         }
@@ -550,15 +578,15 @@
       "floor": "3f",
       "pano": "v2_108",
       "initialView": {
-        "yaw": 90,
-        "pitch": 0
+        "yaw": 10,
+        "pitch": -8
       },
       "exits": [
         {
           "to": "room302",
           "kind": "door",
-          "yaw": 71.1,
-          "pitch": -21.1,
+          "yaw": 62,
+          "pitch": -14,
           "arriveView": {
             "yaw": -52.2,
             "pitch": -7.3
@@ -623,7 +651,19 @@
       "initialView": {
         "yaw": 0,
         "pitch": 0
-      }
+      },
+      "exits": [
+        {
+          "to": "1f_kitchen",
+          "kind": "door",
+          "yaw": 162,
+          "pitch": -8,
+          "arriveView": {
+            "yaw": 0,
+            "pitch": -8
+          }
+        }
+      ]
     },
     "1f_kitchen": {
       "label": "1F廚房",
@@ -667,8 +707,8 @@
       "floor": "2f",
       "pano": "v2_085",
       "initialView": {
-        "yaw": 0,
-        "pitch": 0
+        "yaw": -95,
+        "pitch": -8
       },
       "exits": [
         {
@@ -677,8 +717,8 @@
           "yaw": -100,
           "pitch": -10,
           "arriveView": {
-            "yaw": -91,
-            "pitch": -21
+            "yaw": -30,
+            "pitch": -8
           }
         }
       ]
@@ -756,8 +796,8 @@
         {
           "to": "room201",
           "kind": "door",
-          "yaw": -175,
-          "pitch": -2,
+          "yaw": -176,
+          "pitch": 2,
           "arriveView": {
             "yaw": 172.8,
             "pitch": -4.7
@@ -766,8 +806,8 @@
         {
           "to": "stairs2",
           "kind": "door",
-          "yaw": -160,
-          "pitch": -2,
+          "yaw": -166,
+          "pitch": -24,
           "arriveView": {
             "yaw": -18.4,
             "pitch": 12.8
@@ -840,7 +880,11 @@
           "to": "stairs2",
           "kind": "stairs",
           "yaw": -140,
-          "pitch": -30
+          "pitch": -30,
+          "arriveView": {
+            "yaw": -130,
+            "pitch": -6
+          }
         },
         {
           "to": "room302",
@@ -876,8 +920,8 @@
         {
           "to": "room302",
           "kind": "door",
-          "yaw": -12,
-          "pitch": 10,
+          "yaw": -4,
+          "pitch": 4,
           "arriveView": {
             "yaw": 9.5,
             "pitch": 0
@@ -887,13 +931,11 @@
           "to": "2f-6",
           "kind": "door",
           "yaw": 16.4,
-          "pitch": 11.5
-        },
-        {
-          "to": "terrace",
-          "kind": "door",
-          "yaw": -2.1,
-          "pitch": 7.4
+          "pitch": 11.5,
+          "arriveView": {
+            "yaw": -150.2,
+            "pitch": -23.9
+          }
         },
         {
           "to": "hall3f",
@@ -963,8 +1005,8 @@
           "yaw": 160,
           "pitch": 0,
           "arriveView": {
-            "yaw": 16,
-            "pitch": -29.6
+            "yaw": 140,
+            "pitch": 5
           }
         }
       ]

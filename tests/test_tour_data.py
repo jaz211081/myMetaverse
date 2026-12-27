@@ -40,6 +40,22 @@ def test_tour_json_is_canonical(page, base_url, tour_id):
 
 
 @pytest.mark.parametrize('tour_id', TOURS)
+def test_every_node_walkable(tour_id):
+    """只走門：從起點到得了每個 node，每個 node 也都走得回起點。"""
+    tour = json.loads((SITE / 'tours' / tour_id / 'tour.json').read_text(encoding='utf-8'))
+    out = {k: [e['to'] for e in n.get('exits', [])] for k, n in tour['nodes'].items()}
+    back = {k: [a for a in out if k in out[a]] for k in out}
+    for name, graph in (('從起點走不到', out), ('走不回起點', back)):
+        seen, queue = {tour['start']}, [tour['start']]
+        while queue:
+            for to in graph[queue.pop()]:
+                if to not in seen:
+                    seen.add(to)
+                    queue.append(to)
+        assert set(out) - seen == set(), name
+
+
+@pytest.mark.parametrize('tour_id', TOURS)
 def test_pano_files_tracked(tour_id):
     """全景圖只提交 tour.json 有用到的（網站公開，不留多餘照片）。
 
