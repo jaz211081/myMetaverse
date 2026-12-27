@@ -8,7 +8,7 @@ from conftest import tour, wait_node
 
 # 這幾個 node 從起點走門到不了（或沒有出口），只能靠選單，所以點名檢查。
 # node id 發佈後不改名；如果這裡失敗是因為刻意刪掉了某個 node，再改這份清單。
-MENU_ONLY = ['laundry', 'room202', 'wc2', '1f_restroom']
+MENU_ONLY = ['laundry', '1f_restroom']
 
 SKY_SRC = """(() => {
   const mesh = document.querySelector('#world a-sky')?.getObject3D('mesh');

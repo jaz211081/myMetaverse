@@ -46,14 +46,6 @@
             "pitch": -11.4
           }
         }
-      ],
-      "infos": [
-        {
-          "type": "text",
-          "yaw": 80,
-          "pitch": -20,
-          "text": "門口可以停車。"
-        }
       ]
     },
     "foyer": {
@@ -69,7 +61,7 @@
           "to": "hall1",
           "kind": "door",
           "yaw": -30,
-          "pitch": -20
+          "pitch": -12
         },
         {
           "to": "outside",
@@ -106,7 +98,7 @@
           "to": "dining",
           "kind": "door",
           "yaw": 80,
-          "pitch": -17.1,
+          "pitch": -15,
           "arriveView": {
             "yaw": 9.8,
             "pitch": -9.4
@@ -135,6 +127,12 @@
           "yaw": -150,
           "pitch": 10,
           "text": "樓梯往二樓。"
+        },
+        {
+          "type": "text",
+          "yaw": 32,
+          "pitch": -16.9,
+          "text": "看電視的爸爸(陳信立)"
         }
       ]
     },
@@ -170,19 +168,31 @@
       ]
     },
     "laundry": {
-      "label": "二樓陽台",
+      "label": "2F陽台",
       "floor": "2f",
       "pano": "v2_079",
       "initialView": {
         "yaw": 90,
         "pitch": 0
       },
+      "exits": [
+        {
+          "to": "2f-5",
+          "kind": "door",
+          "yaw": -127.7,
+          "pitch": 0.9,
+          "arriveView": {
+            "yaw": 150.5,
+            "pitch": -2.5
+          }
+        }
+      ],
       "infos": [
         {
           "type": "text",
-          "yaw": 90,
-          "pitch": 0,
-          "text": "洗衣與雜物工作區（旁邊有洗衣機特寫：按 [ ] 轉方向看看）。"
+          "yaw": -82,
+          "pitch": -28,
+          "text": "洗衣機"
         }
       ]
     },
@@ -247,7 +257,7 @@
       ]
     },
     "hall2f": {
-      "label": "二樓往下",
+      "label": "2F往下",
       "floor": "2f",
       "pano": "v2_071",
       "initialView": {
@@ -285,7 +295,11 @@
           "to": "room201",
           "kind": "door",
           "yaw": 34.3,
-          "pitch": -3.2
+          "pitch": -3.2,
+          "arriveView": {
+            "yaw": -1.2,
+            "pitch": -6.5
+          }
         }
       ],
       "infos": [
@@ -298,25 +312,39 @@
       ]
     },
     "stairs2": {
-      "label": "二樓往上",
+      "label": "2F往上",
       "floor": "2f",
       "pano": "v2_090",
       "initialView": {
-        "yaw": 90,
-        "pitch": 0
+        "yaw": -19.3,
+        "pitch": 18.5
       },
       "exits": [
         {
-          "to": "hall3f",
+          "to": "2f-3",
           "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
+          "yaw": -155,
+          "pitch": -5
         },
         {
-          "to": "hall2f",
+          "to": "room201",
+          "kind": "door",
+          "yaw": -90.6,
+          "pitch": -13.3,
+          "arriveView": {
+            "yaw": -177.3,
+            "pitch": -12.4
+          }
+        },
+        {
+          "to": "2f-6",
           "kind": "stairs",
-          "yaw": -90,
-          "pitch": 6
+          "yaw": -10,
+          "pitch": 30,
+          "arriveView": {
+            "yaw": 17.4,
+            "pitch": -6.4
+          }
         }
       ]
     },
@@ -349,30 +377,37 @@
           "to": "stairs2",
           "kind": "door",
           "yaw": -17.1,
-          "pitch": -7.9
-        }
-      ]
-    },
-    "room202": {
-      "label": "2F 房間（粉窗簾）",
-      "floor": "2f",
-      "pano": "v2_089",
-      "initialView": {
-        "yaw": 90,
-        "pitch": 0
-      },
-      "exits": [
+          "pitch": -5,
+          "arriveView": {
+            "yaw": -1.9,
+            "pitch": 13.8
+          }
+        },
         {
-          "to": "hall2f",
-          "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
+          "to": "2f-2",
+          "kind": "door",
+          "yaw": 150.3,
+          "pitch": 6,
+          "arriveView": {
+            "yaw": 15.6,
+            "pitch": -9.2
+          }
+        },
+        {
+          "to": "2f-3",
+          "kind": "door",
+          "yaw": -5,
+          "pitch": -5,
+          "arriveView": {
+            "yaw": 14.8,
+            "pitch": -4.9
+          }
         }
       ]
     },
     "room203": {
-      "label": "2F 房間（陽臺窗）",
-      "floor": "2f",
+      "label": "3F 房間（陽臺窗）",
+      "floor": "3f",
       "pano": "v2_104",
       "initialView": {
         "yaw": 90,
@@ -380,32 +415,25 @@
       },
       "exits": [
         {
-          "to": "hall2f",
-          "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
-        }
-      ]
-    },
-    "wc2": {
-      "label": "2F 衛生間",
-      "floor": "2f",
-      "pano": "v2_082",
-      "initialView": {
-        "yaw": 90,
-        "pitch": 0
-      },
-      "exits": [
+          "to": "3f-2",
+          "kind": "door",
+          "yaw": -112,
+          "pitch": -1.8,
+          "arriveView": {
+            "yaw": 87.2,
+            "pitch": -14.6
+          }
+        },
         {
-          "to": "hall2f",
-          "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
+          "to": "hall3f",
+          "kind": "door",
+          "yaw": -127.8,
+          "pitch": -6.5
         }
       ]
     },
     "hall3f": {
-      "label": "三樓樓梯口",
+      "label": "三樓往上",
       "floor": "3f",
       "pano": "v2_106",
       "initialView": {
@@ -414,87 +442,31 @@
       },
       "exits": [
         {
-          "to": "tatami",
+          "to": "3f-2",
           "kind": "door",
-          "yaw": 30,
-          "pitch": 6
+          "yaw": 33.4,
+          "pitch": 10,
+          "arriveView": {
+            "yaw": -31.2,
+            "pitch": -18.4
+          }
         },
         {
-          "to": "room301",
+          "to": "3f-3",
           "kind": "door",
-          "yaw": 70,
+          "yaw": 95,
           "pitch": 6
         },
         {
-          "to": "room302",
+          "to": "3f-1",
           "kind": "door",
-          "yaw": 110,
-          "pitch": 6
-        },
-        {
-          "to": "terrace",
-          "kind": "door",
-          "yaw": 160,
-          "pitch": 6
-        },
-        {
-          "to": "hall4f",
-          "kind": "stairs",
-          "yaw": -150,
-          "pitch": 6
-        },
-        {
-          "to": "hall2f",
-          "kind": "stairs",
-          "yaw": -95,
-          "pitch": 6
-        }
-      ]
-    },
-    "tatami": {
-      "label": "3F 和室",
-      "floor": "3f",
-      "pano": "v2_085",
-      "initialView": {
-        "yaw": 90,
-        "pitch": 0
-      },
-      "exits": [
-        {
-          "to": "hall3f",
-          "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
-        }
-      ],
-      "infos": [
-        {
-          "type": "text",
-          "yaw": 90,
-          "pitch": 0,
-          "text": "三樓和室，木柱與花磚天花板。"
-        }
-      ]
-    },
-    "room301": {
-      "label": "3F 房間（圓窗）",
-      "floor": "3f",
-      "pano": "v2_093",
-      "initialView": {
-        "yaw": 90,
-        "pitch": 0
-      },
-      "exits": [
-        {
-          "to": "hall3f",
-          "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
+          "yaw": 145.1,
+          "pitch": -2.3
         }
       ]
     },
     "room302": {
-      "label": "3F 房間（棋盤格）",
+      "label": "3F大桌",
       "floor": "3f",
       "pano": "v2_092",
       "initialView": {
@@ -503,16 +475,50 @@
       },
       "exits": [
         {
-          "to": "hall3f",
-          "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
+          "to": "terrace",
+          "kind": "door",
+          "yaw": 11.8,
+          "pitch": -1.5,
+          "arriveView": {
+            "yaw": -0.6,
+            "pitch": -11.9
+          }
+        },
+        {
+          "to": "2f-6",
+          "kind": "door",
+          "yaw": 121,
+          "pitch": -13.1,
+          "arriveView": {
+            "yaw": -150.2,
+            "pitch": -23.9
+          }
+        },
+        {
+          "to": "3f-1",
+          "kind": "door",
+          "yaw": -179.5,
+          "pitch": 6,
+          "arriveView": {
+            "yaw": -175.2,
+            "pitch": 13.1
+          }
+        },
+        {
+          "to": "3f-4",
+          "kind": "door",
+          "yaw": 77.3,
+          "pitch": 6,
+          "arriveView": {
+            "yaw": 0.5,
+            "pitch": -10
+          }
         }
       ]
     },
     "terrace": {
       "label": "3F 露臺",
-      "floor": "out",
+      "floor": "3f",
       "pano": "v2_094",
       "initialView": {
         "yaw": 90,
@@ -520,24 +526,28 @@
       },
       "exits": [
         {
-          "to": "hall3f",
-          "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
+          "to": "room302",
+          "kind": "door",
+          "yaw": -177.5,
+          "pitch": -8.6,
+          "arriveView": {
+            "yaw": 145.7,
+            "pitch": -3.1
+          }
         }
       ],
       "infos": [
         {
           "type": "text",
-          "yaw": 90,
-          "pitch": 0,
-          "text": "三樓綠色人工草皮露臺，可以晾衣。"
+          "yaw": 15,
+          "pitch": -15,
+          "text": "陳柏亘20年沒洗的臭床"
         }
       ]
     },
     "hall4f": {
-      "label": "四樓閣樓入口",
-      "floor": "4f",
+      "label": "3F儲物間",
+      "floor": "3f",
       "pano": "v2_108",
       "initialView": {
         "yaw": 90,
@@ -545,50 +555,19 @@
       },
       "exits": [
         {
-          "to": "room401",
+          "to": "room302",
           "kind": "door",
-          "yaw": 45,
-          "pitch": 6
-        },
-        {
-          "to": "room402",
-          "kind": "door",
-          "yaw": 105,
-          "pitch": 6
-        },
-        {
-          "to": "wc4",
-          "kind": "door",
-          "yaw": 165,
-          "pitch": 6
-        },
-        {
-          "to": "hall3f",
-          "kind": "stairs",
-          "yaw": -100,
-          "pitch": 6
-        }
-      ]
-    },
-    "room401": {
-      "label": "4F 房間一",
-      "floor": "4f",
-      "pano": "v2_101",
-      "initialView": {
-        "yaw": 90,
-        "pitch": 0
-      },
-      "exits": [
-        {
-          "to": "hall4f",
-          "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
+          "yaw": 71.1,
+          "pitch": -21.1,
+          "arriveView": {
+            "yaw": -52.2,
+            "pitch": -7.3
+          }
         }
       ]
     },
     "room402": {
-      "label": "4F 房間二",
+      "label": "4F.書房",
       "floor": "4f",
       "pano": "v2_110",
       "initialView": {
@@ -597,10 +576,22 @@
       },
       "exits": [
         {
-          "to": "hall4f",
-          "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
+          "to": "4f-2",
+          "kind": "door",
+          "yaw": 171.4,
+          "pitch": -4.2,
+          "arriveView": {
+            "yaw": 128,
+            "pitch": -0.3
+          }
+        }
+      ],
+      "infos": [
+        {
+          "type": "text",
+          "yaw": 140.5,
+          "pitch": -8.3,
+          "text": "都不整理的雜物"
         }
       ]
     },
@@ -614,15 +605,19 @@
       },
       "exits": [
         {
-          "to": "hall4f",
-          "kind": "stairs",
-          "yaw": 90,
-          "pitch": 6
+          "to": "4f-1",
+          "kind": "door",
+          "yaw": -135,
+          "pitch": -15,
+          "arriveView": {
+            "yaw": -103.4,
+            "pitch": -18.2
+          }
         }
       ]
     },
     "1f_restroom": {
-      "label": "一樓廁所",
+      "label": "1F廁所",
       "floor": "1f",
       "pano": "v2_120",
       "initialView": {
@@ -631,7 +626,7 @@
       }
     },
     "1f_kitchen": {
-      "label": "一樓廚房",
+      "label": "1F廚房",
       "floor": "1f",
       "pano": "v2_119",
       "initialView": {
@@ -684,6 +679,422 @@
           "arriveView": {
             "yaw": -91,
             "pitch": -21
+          }
+        }
+      ]
+    },
+    "2f-2": {
+      "label": "2F舊餐廳",
+      "floor": "2f",
+      "pano": "v2_073",
+      "initialView": {
+        "yaw": -18.8,
+        "pitch": 0.5
+      },
+      "exits": [
+        {
+          "to": "room201",
+          "kind": "door",
+          "yaw": 170,
+          "pitch": -5,
+          "arriveView": {
+            "yaw": -8.2,
+            "pitch": -4.2
+          }
+        },
+        {
+          "to": "laundry",
+          "kind": "door",
+          "yaw": 18,
+          "pitch": 0,
+          "arriveView": {
+            "yaw": 72.2,
+            "pitch": -5.6
+          }
+        },
+        {
+          "to": "2f-4",
+          "kind": "door",
+          "yaw": 94.5,
+          "pitch": 6,
+          "arriveView": {
+            "yaw": 29.6,
+            "pitch": 4.9
+          }
+        },
+        {
+          "to": "2f-5",
+          "kind": "door",
+          "yaw": -10.4,
+          "pitch": 6,
+          "arriveView": {
+            "yaw": -29.1,
+            "pitch": -4.9
+          }
+        }
+      ]
+    },
+    "2f-3": {
+      "label": "阿嬤房間",
+      "floor": "2f",
+      "pano": "v2_127",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "room201",
+          "kind": "door",
+          "yaw": -175,
+          "pitch": -2,
+          "arriveView": {
+            "yaw": 172.8,
+            "pitch": -4.7
+          }
+        },
+        {
+          "to": "stairs2",
+          "kind": "door",
+          "yaw": -160,
+          "pitch": -2,
+          "arriveView": {
+            "yaw": -18.4,
+            "pitch": 12.8
+          }
+        }
+      ]
+    },
+    "2f-4": {
+      "label": "2F廁所",
+      "floor": "2f",
+      "pano": "v2_075",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "2f-2",
+          "kind": "door",
+          "yaw": -161,
+          "pitch": -3,
+          "arriveView": {
+            "yaw": -18.8,
+            "pitch": 0.5
+          }
+        }
+      ]
+    },
+    "2f-5": {
+      "label": "2F舊廚房",
+      "floor": "2f",
+      "pano": "v2_077",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "2f-2",
+          "kind": "door",
+          "yaw": 135,
+          "pitch": -2,
+          "arriveView": {
+            "yaw": 178.4,
+            "pitch": -0.8
+          }
+        },
+        {
+          "to": "laundry",
+          "kind": "door",
+          "yaw": -23.7,
+          "pitch": 3.2,
+          "arriveView": {
+            "yaw": 72.2,
+            "pitch": -5.6
+          }
+        }
+      ]
+    },
+    "2f-6": {
+      "label": "三樓往下",
+      "floor": "3f",
+      "pano": "v2_091",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "stairs2",
+          "kind": "stairs",
+          "yaw": -140,
+          "pitch": -30
+        },
+        {
+          "to": "room302",
+          "kind": "door",
+          "yaw": 12.7,
+          "pitch": -10,
+          "arriveView": {
+            "yaw": -50.2,
+            "pitch": -0.3
+          }
+        },
+        {
+          "to": "3f-1",
+          "kind": "door",
+          "yaw": -100.2,
+          "pitch": -24.5,
+          "arriveView": {
+            "yaw": -175.2,
+            "pitch": 13.1
+          }
+        }
+      ]
+    },
+    "3f-1": {
+      "label": "3F走道",
+      "floor": "3f",
+      "pano": "v1_3f_04",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "room302",
+          "kind": "door",
+          "yaw": -12,
+          "pitch": 10,
+          "arriveView": {
+            "yaw": 9.5,
+            "pitch": 0
+          }
+        },
+        {
+          "to": "2f-6",
+          "kind": "door",
+          "yaw": 16.4,
+          "pitch": 11.5
+        },
+        {
+          "to": "terrace",
+          "kind": "door",
+          "yaw": -2.1,
+          "pitch": 7.4
+        },
+        {
+          "to": "hall3f",
+          "kind": "door",
+          "yaw": 164.3,
+          "pitch": 17.3
+        },
+        {
+          "to": "3f-2",
+          "kind": "door",
+          "yaw": -175.2,
+          "pitch": 6,
+          "arriveView": {
+            "yaw": -10.5,
+            "pitch": -25.3
+          }
+        }
+      ]
+    },
+    "3f-2": {
+      "label": "3F.大房間",
+      "floor": "3f",
+      "pano": "v1_3f_r1-2",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "hall3f",
+          "kind": "door",
+          "yaw": 90,
+          "pitch": -15,
+          "arriveView": {
+            "yaw": 171.8,
+            "pitch": 21.8
+          }
+        },
+        {
+          "to": "room203",
+          "kind": "door",
+          "yaw": -48.1,
+          "pitch": -12.2
+        }
+      ],
+      "infos": [
+        {
+          "type": "text",
+          "yaw": 5,
+          "pitch": -19.2,
+          "text": "睡覺的陳柏亘"
+        }
+      ]
+    },
+    "3f-3": {
+      "label": "3F.小房間",
+      "floor": "3f",
+      "pano": "v2_105",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "hall3f",
+          "kind": "door",
+          "yaw": 160,
+          "pitch": 0,
+          "arriveView": {
+            "yaw": 16,
+            "pitch": -29.6
+          }
+        }
+      ]
+    },
+    "4f-1": {
+      "label": "4F.小房間",
+      "floor": "4f",
+      "pano": "v2_111",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "wc4",
+          "kind": "door",
+          "yaw": 120,
+          "pitch": -10
+        },
+        {
+          "to": "hall3f",
+          "kind": "stairs",
+          "yaw": -135.4,
+          "pitch": -16.6
+        },
+        {
+          "to": "4f-2",
+          "kind": "door",
+          "yaw": -110,
+          "pitch": -15,
+          "arriveView": {
+            "yaw": -65.7,
+            "pitch": -0.1
+          }
+        }
+      ]
+    },
+    "4f-2": {
+      "label": "4F.大房間",
+      "floor": "4f",
+      "pano": "v2_109",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "4f-1",
+          "kind": "door",
+          "yaw": 145,
+          "pitch": -2,
+          "arriveView": {
+            "yaw": 126.7,
+            "pitch": -13.8
+          }
+        },
+        {
+          "to": "room402",
+          "kind": "door",
+          "yaw": -85.9,
+          "pitch": -3.6,
+          "arriveView": {
+            "yaw": 74.1,
+            "pitch": -6.4
+          }
+        }
+      ],
+      "infos": [
+        {
+          "type": "text",
+          "yaw": 168.7,
+          "pitch": 20,
+          "text": "偷拍媽媽睡覺的陳柏亘"
+        },
+        {
+          "type": "text",
+          "yaw": 8.7,
+          "pitch": -32.1,
+          "text": "睡覺的媽媽(張夏萍)"
+        }
+      ]
+    },
+    "3f-4": {
+      "label": "3F廁所",
+      "floor": "3f",
+      "pano": "v2_099",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "room302",
+          "kind": "door",
+          "yaw": 150,
+          "pitch": 0,
+          "arriveView": {
+            "yaw": -134.4,
+            "pitch": -3.1
+          }
+        },
+        {
+          "to": "3f-5",
+          "kind": "door",
+          "yaw": -90,
+          "pitch": 0,
+          "arriveView": {
+            "yaw": -37.5,
+            "pitch": 5.8
+          }
+        }
+      ]
+    },
+    "3f-5": {
+      "label": "3F浴室",
+      "floor": "3f",
+      "pano": "v2_100",
+      "initialView": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "exits": [
+        {
+          "to": "3f-4",
+          "kind": "door",
+          "yaw": 80,
+          "pitch": 0,
+          "arriveView": {
+            "yaw": 139.3,
+            "pitch": -9.7
+          }
+        },
+        {
+          "to": "room302",
+          "kind": "door",
+          "yaw": 113.3,
+          "pitch": -7.5,
+          "arriveView": {
+            "yaw": -134.4,
+            "pitch": -3.1
           }
         }
       ]
