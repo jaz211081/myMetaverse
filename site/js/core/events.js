@@ -8,6 +8,8 @@
 //   nodechange      { id, node }                   已進入新的 node
 //   info:open       { info, index }                點了資訊點（index：在 node.infos 的順序），說明框在圖示位置打開（可同時開多個）
 //   info:closeall   （無）                         關閉所有說明框，變回圖示
+//   image:open      { url, alt }                   把圖片展開到全螢幕
+//   image:close     （無）                         全螢幕圖片已關閉
 //   hotspots:visible { visible }                   顯示／隱藏所有標示（門、資訊點）
 //   toast           string                         顯示短訊息
 

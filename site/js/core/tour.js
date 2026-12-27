@@ -16,6 +16,13 @@ export function panoUrl(tour, panoId, size) {
   return `tours/${encodeURIComponent(tour.id)}/pano/${encodeURIComponent(panoId)}@${size}.webp`;
 }
 
+// 資訊點圖片 id：檔名不含副檔名，只允許這些字元（所以不可能跳出 images/ 資料夾）
+export const IMAGE_ID_RE = /^[a-z0-9][a-z0-9_-]*$/;
+
+export function imageUrl(tour, imageId) {
+  return `tours/${encodeURIComponent(tour.id)}/images/${encodeURIComponent(imageId)}.webp`;
+}
+
 export function floorLabel(tour, floorId) {
   const f = tour.floors.find(x => x.id === floorId);
   return f ? f.label : floorId;
@@ -34,7 +41,7 @@ const KEY_ORDER = {
   tour: ['schemaVersion', 'id', 'title', 'start', 'floors', 'aiNotes', 'nodes'],
   node: ['label', 'floor', 'room', 'pano', 'initialView', 'exits', 'infos', 'objects'],
   exit: ['to', 'kind', 'yaw', 'pitch', 'arriveView'],
-  info: ['type', 'yaw', 'pitch', 'text'],
+  info: ['type', 'yaw', 'pitch', 'text', 'image'],
   view: ['yaw', 'pitch'],
 };
 function ordered(o, keys) {

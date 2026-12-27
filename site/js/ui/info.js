@@ -8,7 +8,8 @@
 //
 // 重疊：最後點開或點到的在最上層。X 是獨立的元素、疊在所有框上面；自己的位置被別的框蓋住時，
 // 就帶著名稱移到旁邊的空位，所以整個被蓋住的框也關得掉（點名稱可以把它叫到最上層）。
-import { on } from '../core/events.js';
+import { on, emit } from '../core/events.js';
+import { imageUrl } from '../core/tour.js';
 
 const MARGIN = 8;          // 框與畫面邊緣、按鈕的最小距離（px）
 const SAMPLES = 16;        // 找最小轉動時，每個方向的取樣數
@@ -25,12 +26,14 @@ const make = (tag, cls, text) => {
 };
 
 // avoid：不能壓到的按鈕；avoidIfRoom：打開中的面板，有空間才避開
-export function initInfo({ layer, viewer, avoid = [], avoidIfRoom = [] }) {
+export function initInfo({ layer, viewer, tour, avoid = [], avoidIfRoom = [] }) {
   // 打開中的框，陣列順序 = 疊放順序（最後一個在最上層）。每個框：
   //   index、dir { yaw, pitch }；offset：框中心與資訊點的距離（只有情況 3 不是 0）；
   //   rect：目前位置；inView：是否完整在畫面內；seat：X 移出來時選的位置
   let boxes = [];
   let refit = null, resizeTimer = 0;
+  let latest = null;               // 最後打開的框：只為它轉視角
+  let zoomed = false;              // 全螢幕看圖中
 
   const screenSize = () => [document.documentElement.clientWidth, window.innerHeight];
   const shownRects = els => els.map(e => e.getBoundingClientRect()).filter(r => r.width && r.height)
@@ -121,6 +124,7 @@ export function initInfo({ layer, viewer, avoid = [], avoidIfRoom = [] }) {
 
   function fit(box) {
     box.offset = { x: 0, y: 0 };
+    box.mark = viewer.turnMark();
     const now = viewer.project(box.dir);
     // 太小的畫面避不開全部東西時，依序放棄：面板 → 按鈕
     for (const obstacles of [[...avoid, ...avoidIfRoom], avoid, []]) {
@@ -134,6 +138,39 @@ export function initInfo({ layer, viewer, avoid = [], avoidIfRoom = [] }) {
       break;
     }
     place();
+  }
+
+  // 圖片載入（或載不到）後框的大小變了。剛點開、使用者還沒自己轉視角：重新入鏡；
+  // 其他情況不動視角，只在原本整個看得到、變大後會超出畫面時把框往內推
+  function resized(box, change) {
+    const wasInView = box.inView;
+    change();
+    if (!boxes.includes(box)) return;
+    if (box === latest && !zoomed && !viewer.turnedSince(box.mark)) { fit(box); return; }
+    if (wasInView) {
+      const p = viewer.project(box.dir), area = freeArea(box.panel, avoid);
+      const at = { x: p.x + box.offset.x, y: p.y + box.offset.y };
+      const to = area.free(at) ? at : area.points(at)
+        .reduce((m, s) => (!m || Math.hypot(s.x - at.x, s.y - at.y) < Math.hypot(m.x - at.x, m.y - at.y) ? s : m), null);
+      if (to) box.offset = { x: to.x - p.x, y: to.y - p.y };
+    }
+    place();
+  }
+
+  function addImage(box, content, url, alt) {
+    const note = make('div', 'info-note', '圖片載入中…');
+    const button = make('button', 'info-image'), img = document.createElement('img');
+    button.type = 'button';
+    button.title = '點一下放大到全螢幕';
+    button.hidden = true;
+    img.alt = alt;
+    img.draggable = false;
+    button.append(img);
+    content.append(note, button);
+    button.addEventListener('click', () => emit('image:open', { url, alt }));
+    img.addEventListener('load', () => resized(box, () => { note.remove(); button.hidden = false; }));
+    img.addEventListener('error', () => resized(box, () => { note.textContent = '圖片載不到'; button.remove(); }));
+    img.src = url;
   }
 
   const sync = () => viewer.setOpenInfos(boxes.map(b => b.index));
@@ -150,13 +187,14 @@ export function initInfo({ layer, viewer, avoid = [], avoidIfRoom = [] }) {
     const text = info.type === 'text' ? info.text || '' : '';
     const panel = make('div', 'info-box'), content = make('div', 'info-content');
     const tab = make('div', 'info-tab');
-    const label = make('button', 'info-label', text), closeBtn = make('button', 'close-button', 'X');
+    const label = make('button', 'info-label', text || '圖片'), closeBtn = make('button', 'close-button', 'X');
     const box = { index, dir: { yaw: info.yaw, pitch: info.pitch || 0 }, offset: { x: 0, y: 0 }, panel, tab, rect: null, inView: false, seat: null };
     panel.dataset.index = tab.dataset.index = index;
     label.type = closeBtn.type = 'button';
     label.title = '移到最上層';
     closeBtn.title = '關閉';
-    content.append(make('div', 'info-text', text));
+    if (text) content.append(make('div', 'info-text', text));
+    if (info.image) addImage(box, content, imageUrl(tour, info.image), text || '資訊點圖片');
     panel.append(content);
     tab.append(label, closeBtn);
     panel.addEventListener('pointerdown', () => toFront(box));
@@ -164,6 +202,7 @@ export function initInfo({ layer, viewer, avoid = [], avoidIfRoom = [] }) {
     closeBtn.addEventListener('click', () => close(box));
 
     boxes.push(box);
+    latest = box;
     layer.append(panel, tab);
     sync();
     fit(box);
@@ -182,6 +221,8 @@ export function initInfo({ layer, viewer, avoid = [], avoidIfRoom = [] }) {
   viewer.onFrame(place);
   on('info:open', open);
   on('info:closeall', closeAll);
+  on('image:open', () => { zoomed = true; });
+  on('image:close', () => { zoomed = false; });
   on('hotspots:visible', closeAll);
   on('transitionstart', closeAll);
   on('loadstart', closeAll);       // 過場中還點得到舊房間的圖示：真的換掉時再關一次

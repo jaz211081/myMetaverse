@@ -19,7 +19,7 @@
 python tools/serve.py                        # 本機伺服器＋自動開瀏覽器（--edit 開編輯模式；--no-browser）
                                              # 給人用的捷徑：雙擊根目錄的「編輯.bat」
 pip install -r tests/requirements.txt && python -m playwright install chromium   # 第一次
-python -m pytest tests -q                    # 全部測試（會自己開伺服器）
+python -m pytest tests -q                    # 全部測試（會自己開伺服器；各檔互不相依，可以分開同時跑）
 python -m pytest tests/test_viewer.py::test_exit_and_history -q   # 單一測試
 python tools/build_panos.py raw/v2 tpe-old-home --prefix v2_ --only-missing      # 從原圖產生全景圖（2025 拍的）
 python tools/build_panos.py raw/legacy-2024 tpe-old-home --prefix v1_ --id-from name --only-missing   # 2024 舊照片
@@ -133,6 +133,7 @@ git status --short
 - 進房視角：走出口進來用 `exit.arriveView`，其他（網址、跳轉、上一頁）用目標的 `initialView`。直接寫 look-controls 的 `yawObject`／`pitchObject`。
 - 熱區標記：`hotspot-marker` 元件（`viewer/hotspot-marker.js`，canvas 畫的半透明小圓＋門／樓梯／i 圖示，`remove()` 自己釋放）。門的名稱平常隱藏、滑鼠移上去才顯示；觸控裝置（`hover: none`）與編輯模式一直顯示（`main.js` 傳 `labels`）。畫面裡不放房間名稱（換房時 toast 會顯示）。
 - 說明框（`ui/info.js`）：點資訊點後圖示隱藏，HTML 說明框在同一位置打開，可同時開多個、各自按 X 關。viewer 的 `after-render` 元件每畫完一幀就回呼，用 `viewer.project()` 重算位置，所以轉視角、縮放、改視窗大小都跟著走。剛點開的框放不下時用 `planTurn()` 算最小轉動讓它完整入鏡；碰到俯仰限制才把框往內推。最後點開或點到的在最上層；X 是疊在所有框上面的獨立元素（`.info-tab`），被別的框蓋住時帶著名稱移到旁邊，所以一定按得到。A-Frame 的觸控拖曳只能左右轉，所以觸控時自動加的俯仰會在最後一個框關閉時還回去。
+- 資訊點圖片：`infos[].image` → 說明框裡的縮圖；圖片晚載入時只有剛點開、使用者還沒自己轉視角的框會重新入鏡。點圖片 `emit('image:open')` → `ui/lightbox.js` 用 `<dialog>` 全螢幕顯示，開著時在 window 先攔下所有鍵盤事件，後面的場景不會動。
 - 隱藏標示：左上「隱藏標示」按鈕或 H 鍵（`ui/hotspot-toggle.js`）→ `hotspots:visible` 事件 → `viewer.setHotspotsVisible()`；隱藏時根本不建熱區（換房後也維持）。編輯模式不提供。
 
 ### 編輯模式（`site/js/editor/`，`?edit=1` 才動態載入）
@@ -140,6 +141,7 @@ git status --short
 - 用途：在全景圖上點選放置／移動出口與資訊點、設定 `initialView`／`arriveView`、換 node 的全景圖、新增／刪除 node，存回 `tour.json`。面板裡的「操作說明」有快捷鍵。
 - 存檔：Chromium 的 File System Access API 直接寫檔（第一次選 `site/tours/<id>/tour.json`），否則下載。輸出一律經過 `serializeTour()`（固定欄位順序），`tests/test_tour_data.py` 會檢查 `tour.json` 是這個格式。未儲存的修改自動存成 localStorage 草稿，重新整理時詢問是否恢復。
 - 全景圖清單靠 `http.server` 的目錄清單取得（GitHub Pages 沒有，只會列出已使用的）。
+- 資訊點圖片上傳：只有 `tools/serve.py --edit`（編輯.bat）有接口 `POST /__edit/images?tour=<id>`，編輯器靠回應標頭 `X-Edit-Upload` 判斷，沒有就不顯示上傳按鈕。伺服器檢查 Host／Origin／大小／導覽 id，用 Pillow 解碼、轉正、縮到長邊 2048、重新編碼（`tools/image_upload.py`）；沒有 Pillow 時其他功能照常，上傳處會說明怎麼安裝。改這裡要跑 `tests/test_upload_api.py`。
 - 編輯器**不碰 AFRAME / THREE**：螢幕 ↔ 座標只透過 viewer 的 `pick()`、`getView()`、`setView()`、`refresh()`、`reload()`。所有資料修改都走 `commit()`（才有復原、草稿、重畫）。
 - 編輯模式下 `main.js` 不會因為點熱區而換房；改用面板的「走進去」或雙擊門。
 - 新增 node 只問名稱（可用中文）；id 自動取「樓層-編號」（如 `2f-3`），因為 id 會出現在網址、發佈後不能改名。
@@ -167,7 +169,7 @@ myMetaverse/
 │  │  ├─ config.js             網站設定（AI proxy 網址；公開檔案，不放金鑰）
 │  │  ├─ core/                 與畫面無關：tour.js（讀取）、validate.js、router.js、events.js
 │  │  ├─ viewer/               唯一可以使用 AFRAME / THREE 的地方
-│  │  ├─ ui/                   HTML 介面：teleport、info、chat、hotspot-toggle、status
+│  │  ├─ ui/                   HTML 介面：teleport、info、lightbox、chat、hotspot-toggle、status
 │  │  └─ editor/               ?edit=1 才載入的編輯模式
 │  ├─ vendor/                  固定版本的第三方函式庫（如 aframe-1.5.0.min.js）
 │  ├─ assets/ui/               圖示等 UI 素材
@@ -176,8 +178,9 @@ myMetaverse/
 │     └─ <tour-id>/
 │        ├─ tour.json          格式見 docs/tour-schema.md
 │        ├─ pano/<pano-id>@2k.webp, <pano-id>@4k.webp
+│        ├─ images/<image-id>.webp   資訊點圖片（編輯模式上傳產生）
 │        └─ models/*.glb       此導覽專屬的 3D 模型（共用模型放 site/assets/models/）
-├─ tools/                      Python 工具：serve.py（本機伺服器）、build_panos.py（全景圖產生）
+├─ tools/                      Python 工具：serve.py（本機伺服器）、image_upload.py（圖片上傳處理）、build_panos.py（全景圖產生）
 ├─ tests/                      Python + Playwright 測試
 ├─ docs/
 │  ├─ tour-schema.md           tour.json 規格（資料格式的唯一依據）
@@ -208,6 +211,7 @@ myMetaverse/
 - **原圖永不提交**（放 `raw/` 或 repo 外）。網頁版用 `tools/` 的腳本從原圖產生：`<pano-id>@2k.webp`（2048×1024）、`<pano-id>@4k.webp`（4096×2048），單檔盡量 ≤ 1MB，去除 EXIF/GPS 等中繼資料。
 - 全景圖 id 依拍攝批次加前綴，發佈後不改名：`v1_` = 2024 年（`raw/legacy-2024`，id 取整個檔名，如 `v1_1f_01-1`）；`v2_` = 2025 年（`raw/v2`，id 取相機檔名最後的編號，如 `v2_071`）。新的一批用 `v3_`。
 - **全景圖只提交 `tour.json` 有用到的**：產生出來還沒選用的留在本機，靠本機 `.git/info/exclude` 的 `site/tours/*/pano/*` 排除（不在 repo 裡，新 clone 要自己加），編輯模式照樣選得到。選用後 commit 時那張的 `@2k` 和 `@4k` 兩個檔都要 `git add -f`。**不要跑 `git clean -X`（或 `-x`）**：沒用到的圖是靠 exclude 排除的，clean 會把它們從硬碟刪掉。`tests/test_tour_data.py` 會用警告列出「用到但沒加入 git」與「加入 git 但沒用到」的圖。
+- **資訊點圖片**（`site/tours/<id>/images/`）由編輯模式上傳產生，檔名自動、不覆蓋。更換或移除時不刪硬碟上的檔案；沒用到的由 `tests/test_tour_data.py` 警告列出。這個資料夾**沒有**被 git 排除，commit 時只加 `tour.json` 有用到的（公開網站，不留多餘照片）。
 - **3D 模型**只用 `.glb`；單檔盡量 ≤ 2MB（用 Draco 或 meshopt 壓縮），貼圖 ≤ 2048。只載入目前 node 的物件，離開時連同模型的 geometry / material / texture 一起 `dispose()`（A-Frame 的 `gltf-model` 移除時不會幫你釋放）。
 - 網站是公開的：新照片上線前確認畫面中沒有不想公開的人臉、證件、文件、門牌、車牌。
 - 前端程式不放任何 API key。AI 聊天要接真的模型，必須經過後端 proxy。

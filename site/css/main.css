@@ -71,6 +71,12 @@ html, body { margin: 0; height: 100%; font-family: "Microsoft JhengHei", system-
 .info-content { flex: 1; min-height: 32px; overflow: auto; overscroll-behavior: contain; }
 .info-text { padding: 10px 14px; margin-right: 40px; overflow-wrap: anywhere; }
 
+/* 說明框裡的圖片：尺寸用固定長度限制（不用 %），框寬才會跟著圖片縮小 */
+.info-image { display: block; margin: 0 auto; padding: 0; border: none; background: none; cursor: zoom-in; }
+.info-image img { display: block; max-width: min(354px, 90vw - 6px); max-height: min(38vh, 320px); }
+.info-image[hidden] { display: none; }
+.info-note { padding: 10px 14px; margin-right: 40px; color: #777; }
+
 /* X：平常貼在自己框的右上角；被別的框蓋住時移到旁邊，並帶上名稱（.detached） */
 .info-tab { z-index: 1000000; display: flex; align-items: center; }
 .info-tab .close-button { position: static; flex: none; width: 32px; height: 32px; }
@@ -84,6 +90,24 @@ html, body { margin: 0; height: 100%; font-family: "Microsoft JhengHei", system-
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: inherit; font-size: 10.5pt; color: #333; cursor: pointer;
 }
+
+/* 全螢幕圖片：<dialog> 的 showModal() 讓後面整個不能操作 */
+#lightbox {
+  width: 100%; height: 100%; max-width: none; max-height: none; box-sizing: border-box;
+  margin: 0; padding: 0; border: none; background: rgba(0,0,0,.92); color: #fff;
+  overflow: hidden; touch-action: none; overscroll-behavior: contain; cursor: zoom-out;
+}
+#lightbox[open] { display: flex; align-items: center; justify-content: center; }
+#lightbox::backdrop { background: none; }
+/* 完整顯示不裁切，盡量放大；--ratio 是圖片寬高比，四周留 12px 空白可以點 */
+#lightbox img { width: min(100vw - 24px, (100vh - 24px) * var(--ratio, 1)); height: auto; cursor: default; }
+@supports (height: 100dvh) {
+  #lightbox img { width: min(100vw - 24px, (100dvh - 24px) * var(--ratio, 1)); }
+}
+#lightbox img[hidden], .lightbox-note:empty { display: none; }
+.lightbox-note { padding: 0 24px; font-size: 13pt; text-align: center; }
+#lightbox .close-button { position: fixed; top: 12px; right: 12px; width: 44px; height: 44px; font-size: 14pt; box-shadow: 0 0 0 2px rgba(255,255,255,.8); }
+
 #aiWindow.open, #teleportPanel.open { display: block; }
 
 .close-button {

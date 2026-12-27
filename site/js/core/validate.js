@@ -1,7 +1,7 @@
 // 導覽資料驗證：規則見 docs/tour-schema.md「驗證規則」。
 // 這是唯一一份驗證邏輯：瀏覽器載入時與 tests/ 都用這個模組，不要在別處另寫一份。
 
-import { PANO_SIZES, panoUrl } from './tour.js';
+import { IMAGE_ID_RE, PANO_SIZES, imageUrl, panoUrl } from './tour.js';
 
 export const SCHEMA_VERSION = 1;
 const EXIT_KINDS = ['door', 'stairs'];
@@ -57,7 +57,8 @@ export function validateTour(t) {
     (n.infos || []).forEach((info, i) => {
       const w = `${at}.infos[${i}]`;
       if (!INFO_TYPES.includes(info.type)) err(`${w}：type「${info.type}」不認得`);
-      if (info.type === 'text' && !isStr(info.text)) err(`${w}：缺少 text`);
+      if (info.type === 'text' && !isStr(info.text) && info.image === undefined) err(`${w}：缺少 text（或 image）`);
+      if (info.image !== undefined && !(isStr(info.image) && IMAGE_ID_RE.test(info.image))) err(`${w}：image 必須是圖片 id（小寫英數、_、-），不能是路徑`);
       checkDir(w, info);
     });
 
@@ -99,6 +100,7 @@ export async function checkAssets(t, fetchFn = fetch) {
   const urls = new Map();
   for (const [id, n] of Object.entries(t.nodes || {})) {
     for (const size of PANO_SIZES) urls.set(panoUrl(t, n.pano, size), `nodes.${id}.pano`);
+    (n.infos || []).forEach((info, i) => { if (info.image) urls.set(imageUrl(t, info.image), `nodes.${id}.infos[${i}].image`); });
     for (const o of n.objects || []) urls.set(o.model, `nodes.${id}.objects.${o.id}.model`);
   }
   const missing = [];

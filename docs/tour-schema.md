@@ -9,6 +9,7 @@
 site/tours/index.json            導覽清單
 site/tours/<tour-id>/tour.json   單一導覽
 site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.webp
+site/tours/<tour-id>/images/     資訊點圖片：<image-id>.webp
 ```
 
 `index.json`：
@@ -57,7 +58,7 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
         { "to": "hall2f", "kind": "stairs", "yaw": 160, "pitch": 0 }
       ],
       "infos": [
-        { "type": "text", "yaw": 0, "pitch": 0, "text": "一樓大廳：客廳與餐桌。" }
+        { "type": "text", "yaw": 0, "pitch": 0, "text": "一樓大廳：客廳與餐桌。", "image": "img_20261228-101500_a1b2c3" }
       ],
       "objects": []
     }
@@ -105,9 +106,13 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 
 | 欄位 | 必填 | 說明 |
 |---|---|---|
-| `type` | ✔ | 目前只有 `text`。之後可擴充 `image`、`video`、`link`（各自定義欄位，不接受原始 HTML）。 |
+| `type` | ✔ | 目前只有 `text`（文字，可附一張圖片）。之後可擴充 `video`、`link`（各自定義欄位，不接受原始 HTML）。 |
 | `yaw`、`pitch` | ✔ / | 資訊點圓圈中心的位置（image-space）。 |
-| `text` | ✔（type=text） | 純文字，以 `textContent` 顯示。 |
+| `text` | ✔（沒有 `image` 時） | 純文字，以 `textContent` 顯示。只有圖片時省略。 |
+| `image` | | 圖片 id，即 `images/` 下不含 `.webp` 的檔名，只能用小寫英數、`_`、`-`（不是路徑）。和 `text` 可並存；點圖片會展開到全螢幕。 |
+
+圖片由編輯模式上傳（`tools/serve.py --edit`）：轉成長邊 ≤ 2048 的 WebP、去除 EXIF／GPS，檔名自動產生、不覆蓋既有檔。
+`image` 是選用欄位，只有 `text` 的舊資料不用改，所以 `schemaVersion` 不變。
 
 ### object（3D 互動物件）— 草案
 
@@ -136,9 +141,13 @@ site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.we
 錯誤（必須修）：
 - `start`、`exits[].to` 指向不存在的 node。
 - `node.floor` 不在 `floors` 裡。
-- 全景圖檔案不存在（`@2k` 與 `@4k` 都要有）；`objects[].model` 檔案不存在。
+- 全景圖檔案不存在（`@2k` 與 `@4k` 都要有）；`objects[].model`、`infos[].image` 檔案不存在。
+- 資訊點沒有 `text` 也沒有 `image`；`image` 不是合法的圖片 id。
 - 同一個 node 內 `objects[].id` 重複。
 - yaw / pitch 超出範圍；`schemaVersion` 不是本程式支援的版本。
+
+檔案是否存在要發網路請求，由同檔的 `checkAssets()` 檢查：測試（`tests/test_tour_data.py`）會跑，瀏覽網站時不跑。
+網站上遇到載不到的圖，說明框、編輯頁預覽與全螢幕都改顯示文字提示。
 
 警告（要確認）：
 - 從 `start` 走不到的 node。
