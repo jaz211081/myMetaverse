@@ -132,7 +132,7 @@ git status --short
 - 解析度：顯示卡支援 4096 且記憶體不小就用 4k，否則 2k。4k 還沒預載好時先顯示 2k，背景載完再換。相鄰 node 的全景圖會預載（只保留相鄰的）。
 - 進房視角：走出口進來用 `exit.arriveView`，其他（網址、跳轉、上一頁）用目標的 `initialView`。直接寫 look-controls 的 `yawObject`／`pitchObject`。
 - 熱區標記：`hotspot-marker` 元件（`viewer/hotspot-marker.js`，canvas 畫的半透明小圓＋門／樓梯／i 圖示，`remove()` 自己釋放）。門的名稱平常隱藏、滑鼠移上去才顯示；觸控裝置（`hover: none`）與編輯模式一直顯示（`main.js` 傳 `labels`）。畫面裡不放房間名稱（換房時 toast 會顯示）。
-- 說明框（`ui/info.js`）：點資訊點後圖示隱藏，HTML 說明框在同一位置打開。viewer 的 `after-render` 元件每畫完一幀就回呼，用 `viewer.project()` 重算位置，所以轉視角、縮放、改視窗大小都跟著走。放不下時用 `planTurn()` 算最小轉動讓框完整入鏡；碰到俯仰限制才把框往內推。A-Frame 的觸控拖曳只能左右轉，所以觸控時自動加的俯仰會在關閉時還回去。
+- 說明框（`ui/info.js`）：點資訊點後圖示隱藏，HTML 說明框在同一位置打開，可同時開多個、各自按 X 關。viewer 的 `after-render` 元件每畫完一幀就回呼，用 `viewer.project()` 重算位置，所以轉視角、縮放、改視窗大小都跟著走。剛點開的框放不下時用 `planTurn()` 算最小轉動讓它完整入鏡；碰到俯仰限制才把框往內推。最後點開或點到的在最上層；X 是疊在所有框上面的獨立元素（`.info-tab`），被別的框蓋住時帶著名稱移到旁邊，所以一定按得到。A-Frame 的觸控拖曳只能左右轉，所以觸控時自動加的俯仰會在最後一個框關閉時還回去。
 - 隱藏標示：左上「隱藏標示」按鈕或 H 鍵（`ui/hotspot-toggle.js`）→ `hotspots:visible` 事件 → `viewer.setHotspotsVisible()`；隱藏時根本不建熱區（換房後也維持）。編輯模式不提供。
 
 ### 編輯模式（`site/js/editor/`，`?edit=1` 才動態載入）

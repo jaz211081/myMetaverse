@@ -6,8 +6,8 @@
 //   loadstart       { node }                       開始載入全景圖
 //   loadend         { node }                       全景圖已顯示（之後可能還會背景換成高解析度）
 //   nodechange      { id, node }                   已進入新的 node
-//   info:open       { info, index }                點了資訊點（index：在 node.infos 的順序），說明框在圖示位置打開
-//   info:close      （無）                         關閉說明框，變回圖示
+//   info:open       { info, index }                點了資訊點（index：在 node.infos 的順序），說明框在圖示位置打開（可同時開多個）
+//   info:closeall   （無）                         關閉所有說明框，變回圖示
 //   hotspots:visible { visible }                   顯示／隱藏所有標示（門、資訊點）
 //   toast           string                         顯示短訊息
 

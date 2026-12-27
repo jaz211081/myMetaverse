@@ -3,7 +3,7 @@
 body.editing #hideBtn,
 body.editing #aiBtn,
 body.editing #aiWindow,
-body.editing #infoWindow { display: none !important; }
+body.editing #infoLayer { display: none !important; }
 
 /* 畫面中央準心：「設為目前視角」記錄的就是這個方向 */
 body.editing::before,
