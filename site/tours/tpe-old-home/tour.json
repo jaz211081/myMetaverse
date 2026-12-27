@@ -73,7 +73,11 @@
           "to": "hall2f",
           "kind": "stairs",
           "yaw": 1.4,
-          "pitch": 10
+          "pitch": 10,
+          "arriveView": {
+            "yaw": 89.8,
+            "pitch": 3.6
+          }
         }
       ],
       "infos": [
@@ -201,15 +205,15 @@
       "floor": "1f",
       "pano": "v2_121",
       "initialView": {
-        "yaw": 90,
-        "pitch": 0
+        "yaw": -9.7,
+        "pitch": -0.1
       },
       "exits": [
         {
           "to": "garden",
           "kind": "door",
-          "yaw": -120,
-          "pitch": 6,
+          "yaw": 0,
+          "pitch": 0,
           "arriveView": {
             "yaw": 24.2,
             "pitch": -15.5
@@ -266,7 +270,7 @@
       },
       "exits": [
         {
-          "to": "room203",
+          "to": "2f-2",
           "kind": "door",
           "yaw": 110,
           "pitch": 6
@@ -300,14 +304,6 @@
             "yaw": -1.2,
             "pitch": -6.5
           }
-        }
-      ],
-      "infos": [
-        {
-          "type": "text",
-          "yaw": 90,
-          "pitch": 0,
-          "text": "二樓魚骨磁磚走廊。"
         }
       ]
     },
@@ -361,7 +357,11 @@
           "to": "hall2f",
           "kind": "stairs",
           "yaw": -160,
-          "pitch": -10
+          "pitch": -10,
+          "arriveView": {
+            "yaw": 5.1,
+            "pitch": -20.2
+          }
         },
         {
           "to": "2f-1",
@@ -730,6 +730,16 @@
           "arriveView": {
             "yaw": -29.1,
             "pitch": -4.9
+          }
+        },
+        {
+          "to": "hall2f",
+          "kind": "door",
+          "yaw": 137.3,
+          "pitch": -10.5,
+          "arriveView": {
+            "yaw": 7.6,
+            "pitch": -25.3
           }
         }
       ]
