@@ -1,0 +1,106 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@2k.ktx2"
+    ],
+    "closed": [
+      "lm_closed@low.ktx2",
+      "lm_closed@2k.ktx2"
+    ]
+  },
+  "door": "2f-washitsu/door_shoji",
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      -1.12,
+      5.673,
+      -4.211
+    ],
+    [
+      -0.453,
+      5.708,
+      -1.139
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.01,
+        4.73,
+        -2.33
+      ],
+      "min": [
+        -2.07,
+        3.23,
+        -3.97
+      ],
+      "max": [
+        0.51,
+        5.82,
+        -0.7
+      ]
+    },
+    {
+      "file": "probe_1.ktx2",
+      "center": [
+        -1.66,
+        4.73,
+        -6.78
+      ],
+      "min": [
+        -2.07,
+        3.23,
+        -7.23
+      ],
+      "max": [
+        0.51,
+        5.82,
+        -3.97
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -2.07,
+      3.2,
+      -7.42
+    ],
+    "max": [
+      0.51,
+      5.83,
+      -0.7
+    ]
+  },
+  "bytes": {
+    "first": 364033,
+    "shape": 35635,
+    "detail": 1494454
+  },
+  "materials": {
+    "shell": [
+      "M_ceiling_emboss_lit",
+      "M_floor_herringbone_calm",
+      "M_floor_plank",
+      "M_plank_nose_corridor",
+      "M_wall_gloss",
+      "M_wood_panel_calm",
+      "M_wood_ply",
+      "M_wood_trim"
+    ],
+    "props": [
+      "M_door_flower_red_2f",
+      "M_door_octagon_2f",
+      "M_fabric_sheer_rust",
+      "M_keep_2f_corridor",
+      "M_lamp_glass",
+      "M_plastic_white",
+      "M_stool_coffee",
+      "M_trim_3f",
+      "M_wood_ply",
+      "M_wood_trim"
+    ]
+  }
+}

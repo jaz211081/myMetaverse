@@ -1,0 +1,87 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@2k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      -2.268,
+      8.78,
+      -7.148
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -2.3,
+        7.82,
+        -7.4
+      ],
+      "min": [
+        -4.2,
+        6.32,
+        -9.47
+      ],
+      "max": [
+        0.51,
+        8.93,
+        -5.53
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.2,
+      6.32,
+      -9.47
+    ],
+    "max": [
+      0.51,
+      9.12,
+      -5.52
+    ]
+  },
+  "bytes": {
+    "first": 367771,
+    "shape": 858368,
+    "detail": 2556327
+  },
+  "materials": {
+    "shell": [
+      "M_ceiling_emboss_scroll",
+      "M_floor_tile_marble",
+      "M_stair_step",
+      "M_trim_3f",
+      "M_wallpaper_grain",
+      "M_wallpaper_green",
+      "M_wallpaper_rib",
+      "M_wallpaper_stripe",
+      "M_wallpaper_vine"
+    ],
+    "props": [
+      "M_alu_beige",
+      "M_alu_taupe",
+      "M_art_3f",
+      "M_bag_clear",
+      "M_cardboard",
+      "M_cloth_leaf",
+      "M_door_gauze",
+      "M_glass_door_stair",
+      "M_glass_frosted",
+      "M_glass_window",
+      "M_goods",
+      "M_hose_dark",
+      "M_keep_3f_table",
+      "M_lamp_glass",
+      "M_tile_checker",
+      "M_trim_3f",
+      "M_wicker",
+      "M_wood_door_red"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      0.447,
+      10.753,
+      -4.75
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        0,
+        8.6,
+        -3.4
+      ],
+      "min": [
+        -0.53,
+        6.32,
+        -6.01
+      ],
+      "max": [
+        0.55,
+        11.69,
+        -1.86
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.53,
+      6.32,
+      -5.98
+    ],
+    "max": [
+      0.51,
+      11.69,
+      -1.98
+    ]
+  },
+  "bytes": {
+    "first": 250591,
+    "shape": 53436,
+    "detail": 472564
+  },
+  "materials": {
+    "shell": [
+      "M_ceiling_emboss_scroll",
+      "M_terrazzo_stair",
+      "M_trim_3f",
+      "M_wallpaper_grain",
+      "M_wallpaper_stripe",
+      "M_wallpaper_vine"
+    ],
+    "props": [
+      "M_cardboard",
+      "M_goods",
+      "M_keep_3f_corridor",
+      "M_lamp_glass",
+      "M_trim_3f"
+    ]
+  }
+}

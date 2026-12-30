@@ -1,0 +1,56 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -0.3,
+        8.82,
+        -8.3
+      ],
+      "min": [
+        -1.05,
+        8.44,
+        -9.47
+      ],
+      "max": [
+        0.51,
+        9.21,
+        -7.19
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -1.1,
+      8.44,
+      -9.55
+    ],
+    "max": [
+      0.51,
+      9.21,
+      -7.19
+    ]
+  },
+  "bytes": {
+    "first": 316494,
+    "shape": 224,
+    "detail": 711117,
+    "photo": 1041529
+  },
+  "materials": {
+    "shell": [
+      "M_keep_3f_loft_floor",
+      "M_plaster_stain",
+      "M_plaster_stain_top"
+    ],
+    "props": []
+  }
+}

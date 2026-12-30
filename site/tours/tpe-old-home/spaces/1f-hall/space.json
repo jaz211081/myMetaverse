@@ -1,0 +1,90 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@2k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.6,
+        1.5,
+        -3.6
+      ],
+      "min": [
+        -4.2,
+        0,
+        -6.38
+      ],
+      "max": [
+        0.51,
+        2.82,
+        -0.06
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.2,
+      0,
+      -6.39
+    ],
+    "max": [
+      0.51,
+      3,
+      0
+    ]
+  },
+  "bytes": {
+    "first": 343366,
+    "shape": 893173,
+    "detail": 2378615
+  },
+  "materials": {
+    "shell": [
+      "M_glass_day_top_1f",
+      "M_glass_door",
+      "M_steel_warm_1f",
+      "M_tile_polished",
+      "M_trim_1f",
+      "M_trim_3f",
+      "M_wall_plaster"
+    ],
+    "props": [
+      "M_alu_front",
+      "M_cardboard",
+      "M_cloth_cover_009ef479_b698fa",
+      "M_cloth_cover_2af442c3_83dcf1",
+      "M_cloth_cover_7feb81d8_cf8a42",
+      "M_cloth_cover_f19c4076_721b00",
+      "M_cloth_pillow_02512c3b_3a3872",
+      "M_cloth_pillow_68b4d815_6eab8c",
+      "M_cloth_pillow_d2960999_c75677",
+      "M_cloth_wine_1f",
+      "M_film_clear",
+      "M_glass",
+      "M_glass_day_1f",
+      "M_glass_day_dim_1f",
+      "M_glass_door",
+      "M_glass_shade",
+      "M_keep_1f",
+      "M_keep_1f_hall_2",
+      "M_knit_1f",
+      "M_lace_trim",
+      "M_leather_green",
+      "M_mat_green",
+      "M_mesh_out",
+      "M_salt_lamp",
+      "M_steel_door",
+      "M_steel_warm_1f",
+      "M_trim_3f",
+      "M_wood_brown",
+      "M_wood_root",
+      "M_wood_rose"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      0.419,
+      8.045,
+      -4.99
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        0.04,
+        5.4,
+        -3.6
+      ],
+      "min": [
+        -0.45,
+        3.23,
+        -5.82
+      ],
+      "max": [
+        0.51,
+        9.09,
+        -1.98
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.43,
+      3.22,
+      -5.82
+    ],
+    "max": [
+      0.51,
+      9.09,
+      -1.98
+    ]
+  },
+  "bytes": {
+    "first": 269130,
+    "shape": 30128,
+    "detail": 497027
+  },
+  "materials": {
+    "shell": [
+      "M_floor_mouth_soft_2f",
+      "M_stain_scuff",
+      "M_terrazzo_stair",
+      "M_wall_plaster",
+      "M_wood_panel_calm",
+      "M_wood_ply",
+      "M_wood_rose"
+    ],
+    "props": [
+      "M_brass",
+      "M_iron_black",
+      "M_lamp_glass",
+      "M_paint_red_rail"
+    ]
+  }
+}

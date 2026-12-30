@@ -1,0 +1,74 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      -3.632,
+      2.156,
+      -11.508
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -3.4,
+        1.5,
+        -11.4
+      ],
+      "min": [
+        -4.2,
+        0.03,
+        -13.43
+      ],
+      "max": [
+        -2.89,
+        2.33,
+        -9.88
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.2,
+      0.03,
+      -13.5
+    ],
+    "max": [
+      -2.89,
+      2.33,
+      -9.88
+    ]
+  },
+  "bytes": {
+    "first": 324373,
+    "shape": 208187,
+    "detail": 731231
+  },
+  "materials": {
+    "shell": [
+      "M_paint_beige_restroom",
+      "M_tile20_green_wc",
+      "M_tile_restroom_green_mix",
+      "M_tile_restroom_pale",
+      "M_trim_1f",
+      "M_trim_3f"
+    ],
+    "props": [
+      "M_ceramic_gloss_restroom",
+      "M_glass",
+      "M_glass_shower_1f_restroom",
+      "M_keep_1f",
+      "M_lamp_glass",
+      "M_mirror",
+      "M_trim_3f",
+      "M_wood_rose"
+    ]
+  }
+}

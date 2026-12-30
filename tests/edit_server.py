@@ -11,7 +11,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from conftest import SITE, _free_port, two_way_pair
+from conftest import EXIT_WITH_PARENT, SITE, _free_port, two_way_pair
 
 ROOT = SITE.parent
 
@@ -28,6 +28,16 @@ def copy_site(dst: Path) -> Path:
     return dst / 'site'
 
 
+# 跑真正的 serve.py，但測試被強制中斷時跟著結束
+RUN_SERVE = EXIT_WITH_PARENT + """
+import runpy, sys
+from pathlib import Path
+sys.argv = sys.argv[1:]
+sys.path.insert(0, str(Path(sys.argv[0]).parent))
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+
+
 class EditServer:
     def __init__(self, folder: Path, *args, env=None):
         self.site = copy_site(folder)
@@ -37,8 +47,8 @@ class EditServer:
         self.port = _free_port()
         self.url = f'http://localhost:{self.port}/'
         self.proc = subprocess.Popen(
-            [sys.executable, str(folder / 'tools' / 'serve.py'), '--no-browser', '--port', str(self.port), *args],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={**os.environ, **(env or {})})
+            [sys.executable, '-c', RUN_SERVE, str(folder / 'tools' / 'serve.py'), '--no-browser', '--port', str(self.port), *args],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={**os.environ, **(env or {})})
         for _ in range(100):
             try:
                 urllib.request.urlopen(self.url + 'tours/index.json', timeout=1).close()
@@ -56,6 +66,7 @@ class EditServer:
     def close(self):
         self.proc.terminate()
         self.proc.wait(10)
+        self.proc.stdin.close()
 
 
 QUADS = {'tl': (220, 30, 30), 'tr': (30, 180, 30), 'bl': (30, 30, 220), 'br': (230, 210, 30)}

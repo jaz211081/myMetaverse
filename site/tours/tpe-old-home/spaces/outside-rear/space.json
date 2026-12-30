@@ -1,0 +1,71 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.7,
+        6,
+        -17.2
+      ],
+      "min": [
+        -9.1,
+        0,
+        -31
+      ],
+      "max": [
+        10.2,
+        16.03,
+        -13.58
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -9.1,
+      0,
+      -31
+    ],
+    "max": [
+      10.2,
+      16.03,
+      -13.58
+    ]
+  },
+  "bytes": {
+    "first": 332180,
+    "shape": 66959,
+    "detail": 690446
+  },
+  "materials": {
+    "shell": [
+      "M_canopy_jade",
+      "M_concrete_stained",
+      "M_concrete_white",
+      "M_house_pale",
+      "M_iron_green",
+      "M_rear_facade",
+      "M_roof_teal",
+      "M_roof_tile",
+      "M_sheet_red",
+      "M_tile_yellow_2f",
+      "M_trim_3f",
+      "M_wall_drip",
+      "M_wall_form_1f"
+    ],
+    "props": [
+      "M_concrete_stained",
+      "M_motor_grey",
+      "M_net_1f",
+      "M_tank_1f",
+      "M_tank_label",
+      "M_trim_3f"
+    ]
+  }
+}

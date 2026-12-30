@@ -6,3 +6,6 @@ site/vendor/** -text
 
 # Windows 批次檔必須是 CRLF
 *.bat text eol=crlf
+
+# Git Bash 的反斜線續行需要 LF
+tools/accept_v2.sh text eol=lf

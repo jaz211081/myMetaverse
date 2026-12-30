@@ -1,0 +1,80 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.5,
+        10.73,
+        -7.7
+      ],
+      "min": [
+        -4.2,
+        9.23,
+        -9.31
+      ],
+      "max": [
+        0.51,
+        11.69,
+        -6.07
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.2,
+      9.23,
+      -9.4
+    ],
+    "max": [
+      0.51,
+      11.67,
+      -5.94
+    ]
+  },
+  "bytes": {
+    "first": 333185,
+    "shape": 533770,
+    "detail": 648848
+  },
+  "materials": {
+    "shell": [
+      "M_ceiling_relief_4f",
+      "M_floor_tile_marble",
+      "M_molding_cream",
+      "M_palette_4fc",
+      "M_wallpaper_border",
+      "M_wallpaper_pinstripe_4f",
+      "M_wallpaper_plain_4f",
+      "M_wood_orange"
+    ],
+    "props": [
+      "M_cloth_cover_3dc405c6_1e921b",
+      "M_cloth_folded_2b04296f_7f727b",
+      "M_cloth_folded_5658d1d8_c9751f",
+      "M_cloth_folded_6a6b4eef_d87746",
+      "M_cloth_folded_723d5e3f_660611",
+      "M_cloth_folded_89284937_996bbf",
+      "M_cloth_folded_949e21c1_f51bfe",
+      "M_cloth_folded_95dc0c54_c18fe6",
+      "M_cloth_folded_b024f327_997ee2",
+      "M_cloth_night",
+      "M_film_clear",
+      "M_keep_4f_smallroom",
+      "M_lace_trim",
+      "M_net_haze_c",
+      "M_palette_4fc",
+      "M_shoji_floral_4f",
+      "M_tub_clear",
+      "M_wood_orange",
+      "M_wood_trim"
+    ]
+  }
+}

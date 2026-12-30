@@ -1,0 +1,72 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.6,
+        4.71,
+        -12.9
+      ],
+      "min": [
+        -4.2,
+        3.21,
+        -14.29
+      ],
+      "max": [
+        0.51,
+        6.28,
+        -11.69
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.3,
+      3.21,
+      -14.4
+    ],
+    "max": [
+      0.64,
+      6.3,
+      -11.61
+    ]
+  },
+  "bytes": {
+    "first": 357395,
+    "shape": 411825,
+    "detail": 765968
+  },
+  "materials": {
+    "shell": [
+      "M_plaster_old",
+      "M_tile_lime_lay",
+      "M_tile_yellow_fine_2f"
+    ],
+    "props": [
+      "M_bal_lens",
+      "M_bal_maroon",
+      "M_bal_pink",
+      "M_bal_purple",
+      "M_bal_silver",
+      "M_bal_steel",
+      "M_brass",
+      "M_canopy_rust",
+      "M_cloth_pinkish",
+      "M_iron_grey_2f",
+      "M_keep_2f_balcony",
+      "M_plastic_white",
+      "M_rubber_grey",
+      "M_tile_yellow_fine_2f",
+      "M_trim_3f",
+      "M_wood_rose"
+    ]
+  }
+}

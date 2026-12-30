@@ -1,0 +1,76 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      0.31,
+      5.066,
+      -5.254
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        0.07,
+        3.2,
+        -3.6
+      ],
+      "min": [
+        -0.47,
+        0,
+        -6.04
+      ],
+      "max": [
+        0.51,
+        5.91,
+        -1.7
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.47,
+      0,
+      -6.04
+    ],
+    "max": [
+      0.51,
+      5.91,
+      -1.8
+    ]
+  },
+  "bytes": {
+    "first": 237679,
+    "shape": 34261,
+    "detail": 466371
+  },
+  "materials": {
+    "shell": [
+      "M_board_mouth_1f",
+      "M_cement_block_1f",
+      "M_floor_mouth_soft_2f",
+      "M_terrazzo_1f",
+      "M_trim_3f",
+      "M_wall_chip_1f",
+      "M_wall_plaster",
+      "M_wall_white_1f",
+      "M_wood_panel",
+      "M_wood_stair_1f",
+      "M_wrap_stair_tread",
+      "M_wrap_stair_wall"
+    ],
+    "props": [
+      "M_cement_block_1f",
+      "M_lamp_glass",
+      "M_rail_fade_1f",
+      "M_trim_3f"
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      -1.213,
+      8.728,
+      -3.59
+    ],
+    [
+      -1.213,
+      8.728,
+      -2.45
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -0.89,
+        7.82,
+        -3.1
+      ],
+      "min": [
+        -1.29,
+        6.32,
+        -5.53
+      ],
+      "max": [
+        0.51,
+        8.93,
+        -0.68
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -1.45,
+      6.32,
+      -5.6
+    ],
+    "max": [
+      0.51,
+      8.93,
+      -0.58
+    ]
+  },
+  "bytes": {
+    "first": 344934,
+    "shape": 104899,
+    "detail": 647410
+  },
+  "materials": {
+    "shell": [
+      "M_ceiling_emboss_scroll",
+      "M_floor_tile_marble",
+      "M_stair_step",
+      "M_trim_3f",
+      "M_wallpaper_green",
+      "M_wallpaper_rib",
+      "M_wallpaper_stripe",
+      "M_wallpaper_vine"
+    ],
+    "props": [
+      "M_cardboard",
+      "M_cloth_hearts",
+      "M_cloth_sheer",
+      "M_glass_pebble",
+      "M_goods",
+      "M_keep_3f_corridor",
+      "M_keep_3f_corridor_high",
+      "M_keep_3f_smallroom",
+      "M_lamp_glass",
+      "M_paint_white",
+      "M_pink_plastic",
+      "M_trim_3f"
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@2k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      -1.824,
+      5.829,
+      1.126
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.85,
+        4.73,
+        0.74
+      ],
+      "min": [
+        -4.2,
+        3.23,
+        -2.07
+      ],
+      "max": [
+        0.51,
+        5.9,
+        3.55
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.22,
+      3.23,
+      -2.07
+    ],
+    "max": [
+      0.51,
+      5.9,
+      3.65
+    ]
+  },
+  "bytes": {
+    "first": 346861,
+    "shape": 799966,
+    "detail": 2156577
+  },
+  "materials": {
+    "shell": [
+      "M_alu_silver",
+      "M_ceiling_tan",
+      "M_floor_herringbone_soft",
+      "M_floor_strip_2f",
+      "M_glass_daylit",
+      "M_wall_plaster",
+      "M_wood_maple",
+      "M_wood_trim"
+    ],
+    "props": [
+      "M_blanket_scroll",
+      "M_brass",
+      "M_carton",
+      "M_cloth_bed_2f",
+      "M_cloth_bow_2f",
+      "M_cloth_check_2f",
+      "M_cloth_cover_3f4fa9a6_6027e6",
+      "M_cloth_cover_ef2ab53f_982878",
+      "M_cloth_dusty",
+      "M_cloth_floral_1f",
+      "M_cloth_folded_148b2659_363a54",
+      "M_cloth_lemon",
+      "M_cloth_maroon",
+      "M_cloth_olive",
+      "M_cloth_pink",
+      "M_cloth_stripe_2f",
+      "M_cloth_swatch_2i",
+      "M_cloth_tartan_2f",
+      "M_coat_quilt",
+      "M_curtain_lily_c",
+      "M_fabric_white",
+      "M_film_pillow",
+      "M_glass_dark",
+      "M_glass_frosted",
+      "M_keep_2f_grandma",
+      "M_lace_poodle",
+      "M_lace_trim",
+      "M_lamp_glass",
+      "M_leather_brown",
+      "M_leather_dark",
+      "M_mirror",
+      "M_pillow_marl",
+      "M_pillow_teal",
+      "M_piping",
+      "M_plastic_beige",
+      "M_plastic_pink",
+      "M_plastic_sky",
+      "M_plastic_white",
+      "M_rattan",
+      "M_rattan_weave",
+      "M_shawl_sequin",
+      "M_trim_3f",
+      "M_wicker",
+      "M_wood_maple",
+      "M_wood_oak",
+      "M_wood_rose",
+      "M_wood_trim",
+      "M_wood_walnut_2f"
+    ]
+  }
+}

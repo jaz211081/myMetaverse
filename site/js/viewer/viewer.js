@@ -4,12 +4,17 @@
 // A-Frame 的 a-sky（rotation 0）把圖片 yaw 90° 放在世界正前方（實測），
 // 所以 世界 yaw = 圖片 yaw + SKY_YAW_OFFSET。世界 yaw 也是「向右為正」。
 // 對外（回傳值、參數）一律用 image-space，世界座標只在本檔內部使用。
+//
+// 3D 空間（space3d/）：node 有 space 而且可以顯示時，用模型取代天空球。世界座標改成全屋座標，
+// 世界 yaw = 圖片 yaw - node.panoYaw，其餘換算與標記、說明框的程式兩種模式共用。
 /* global THREE */
+import './phone-look.js';
 import './cjk-label.js';
 import './hotspot-marker.js';
 import './after-render.js';
 import { panoUrl } from '../core/tour.js';
 import { normYaw, round1 } from '../core/angle.js';
+import { sameDirection } from '../core/photo-spots.js';
 
 const SKY_YAW_OFFSET = -90;
 const FOV = 75;                // 與 index.html 的 camera="fov: 75" 一致
@@ -18,6 +23,10 @@ const EXIT_DIST = 2.0, INFO_DIST = 2.4;
 const EXIT_RADIUS = 0.1, INFO_RADIUS = 0.11;   // 標記半徑（距離 2 公尺時約 5.7° 寬）
 const EXIT_LABEL_BELOW = 6.5;  // 出口名稱在標記中心下方幾度
 const EXIT_LABEL_HEIGHT = 0.12;
+const WALK_NEAR = 0.05, WALK_FAR = 200;   // 3D 空間的相機近遠平面（公尺）；環景用 A-Frame 預設
+const PANO_NEAR = 0.005, PANO_FAR = 10000;
+const RESTORE_MS = 5000;       // 顯示卡重設後最多等多久；再久就改用環景
+const SIGHT_MS = 150;          // 3D：多久檢查一次標記有沒有被牆擋住
 const TURN_MS = 260;           // 為了讓說明框完整入鏡而轉視角的時間
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -43,10 +52,42 @@ function el(tag, attrs, children) {
 function loadImage(url) {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => img.decode().catch(() => {}).then(() => resolve(img));
+    img.onload = async () => {
+      // load 後已可交給瀏覽器繪製。decode 只用來提前解碼，計時包裝拋錯或卡住也不能擋住進房。
+      let timer;
+      try {
+        const deadline = new Promise(done => {
+          timer = setTimeout(() => {
+            console.warn('[viewer] 全景圖解碼等待超過 8 秒，直接使用已載入的圖片');
+            done();
+          }, 8000);
+        });
+        await Promise.race([img.decode(), deadline]);
+      } catch (e) {
+        console.warn('[viewer] 全景圖預先解碼失敗', e);
+      } finally {
+        clearTimeout(timer);
+        resolve(img);
+      }
+    };
     img.onerror = () => reject(new Error('載入失敗：' + url));
     img.src = url;
   });
+}
+
+// 有進度的圖片下載，給切換前的預載用
+async function fetchImage(url, onProgress) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`載入失敗：${url}（HTTP ${r.status}）`);
+  const total = Number(r.headers.get('content-length')) || 0, parts = [], reader = r.body.getReader();
+  let got = 0;
+  for (let part; !(part = await reader.read()).done;) {
+    parts.push(part.value);
+    got += part.value.length;
+    if (total) onProgress(Math.min(1, got / total));
+  }
+  const blob = URL.createObjectURL(new Blob(parts, { type: 'image/webp' }));
+  try { return await loadImage(blob); } finally { URL.revokeObjectURL(blob); }
 }
 
 function makeTexture(img) {
@@ -55,10 +96,6 @@ function makeTexture(img) {
   t.needsUpdate = true;
   return t;
 }
-
-// image-space ↔ 世界座標
-const toWorldYaw = imageYaw => imageYaw + SKY_YAW_OFFSET;
-const toImageYaw = worldYaw => normYaw(worldYaw - SKY_YAW_OFFSET);
 
 function posAt(wYaw, pitch, d) {
   const y = wYaw * D2R, p = (pitch || 0) * D2R;
@@ -81,8 +118,15 @@ function label(value, attrs, height) {
   return e;
 }
 
-// opts: { scene, world, camera, fade, tour, labels, onExit(exit), onInfo(info, index), onLoadStart(node), onLoadEnd(node) }
+// opts: { scene, world, camera, fade, tour, labels, viewMode, onExit(exit), onInfo(info, index), onLoadStart(node), onLoadEnd(node),
+//         onStation(nodeId), onFallback(node), onNotice(text), quality }
 //   labels：出口名稱 'hover'（滑鼠移上去才顯示，預設）或 'always'（觸控裝置、編輯模式）
+//   viewMode：'3d' 能用 3D 的空間就用 3D，其他值一律環景（之後可以用 show() 的 mode 切換）
+//   drafts：draft 空間也可以用 3D 顯示；省略＝只有 ready 的
+//   onPhoto(nodeId)：點了 3D 地上的拍照點記號
+//   onStation：在 3D 裡走到另一個站點；onFallback：3D 載不到，已改用環景；onNotice：短訊息
+//   loadAll：3D 一進來就載入全部隔壁（驗收用）
+//   quality：3D 的畫質 'high' | 'low' 固定，其他值＝自動
 export function createViewer(opts) {
   const { scene, world, camera, fade, tour } = opts;
   const alwaysLabels = opts.labels === 'always';
@@ -94,6 +138,44 @@ export function createViewer(opts) {
   let addedPitch = 0;          // 自動轉視角累計加了多少俯仰（弧度）
   let drags = 0;               // 使用者拖曳轉視角的次數（用來判斷視角是不是還停在自動轉到的地方）
   let lastPointer = '';        // 最後一次在畫面上按下的裝置：'mouse' | 'touch' | 'pen'
+  let in3d = false;            // 目前這個 node 是用 3D 空間顯示
+  let space3d = null;          // 第一次進 3D 才載入（見 loadSpace3d）
+  let no3d = false;            // 顯示卡重設過：這次瀏覽都改用環景
+  let stale3d = false;         // 沒在顯示 3D 時顯示卡重設過：載好的空間要重做
+  let yawOffset = SKY_YAW_OFFSET;
+  let mode = opts.viewMode === '3d' ? '3d' : 'pano';
+  let sightAt = 0;
+  let walkable = false;        // 3D：可以走動（過場中不行）
+  const setWalkable = on => { walkable = on; if (space3d) space3d.setEnabled(on); };
+
+  // image-space ↔ 世界座標
+  const toWorldYaw = imageYaw => imageYaw + yawOffset;
+  const toImageYaw = worldYaw => normYaw(worldYaw - yawOffset);
+
+  // 這個 node 能不能用 3D 顯示。沒有 space 的 node 一律是環景
+  const usable3d = id => mode === '3d' && has3d(id);
+  const usableSpace = id => mode === '3d' && hasSpace(id);
+  // 同上，但不管現在選的是照片還是 3D
+  function has3d(id) {
+    const n = tour.nodes[id];
+    return !!(n && n.space && n.eye) && hasSpace(n.space);
+  }
+  function hasSpace(id) {
+    const s = tour.spaces && tour.spaces[id];
+    return !!s && !no3d && (s.status === 'ready' || !!opts.drafts);
+  }
+
+  // A-Frame 1.8 在 touchstart 會立即檢查命中，滑鼠則沿用上一幀。
+  // 在它記下按下／放開的目標之前，依當下座標重算，避免兩幀之間點不到或拖離仍觸發。
+  const mouseCursor = scene.querySelector('[cursor]');
+  function updateMouseTarget(event) {
+    const { cursor, raycaster } = mouseCursor.components;
+    if (cursor.data.rayOrigin !== 'mouse' || !raycaster.data.enabled) return;
+    cursor.onMouseMove(event);
+    raycaster.checkIntersections();
+  }
+  scene.canvas.addEventListener('mousedown', updateMouseTarget, true);
+  scene.canvas.addEventListener('mouseup', updateMouseTarget, true);
 
   // 使用者自己開始轉視角就讓出控制。A-Frame 的觸控拖曳只能左右轉，所以觸控只停左右，上下仍要轉到定位
   scene.canvas.addEventListener('pointerdown', e => {
@@ -111,7 +193,7 @@ export function createViewer(opts) {
     for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, stop);
     if (!turning) return;
     turning.yaw = false;
-    if (lastPointer !== 'touch') turning.pitch = false;
+    if (lastPointer !== 'touch' || in3d) turning.pitch = false;
   });
 
   // 依裝置選解析度：顯示卡上限不到 4096 或記憶體很小的裝置用 2k
@@ -157,13 +239,21 @@ export function createViewer(opts) {
     return new THREE.Vector3(Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p));
   };
 
-  // 目前（或指定旋轉 euler 時）某方向在螢幕上的位置（CSS px）。front：在鏡頭前方
+  // 3D：標記或說明框的位置（全屋座標）。有量過 at 就用它，否則從站點的眼睛沿著環景的方向放在 dist 公尺外
+  function pointOf(item, dist) {
+    if (item.at) return new THREE.Vector3(...item.at);
+    return dirVector(item).multiplyScalar(dist).add(new THREE.Vector3(...tour.nodes[currentId].eye));
+  }
+  // 從鏡頭看過去的方向（單位向量）。環景：固定方向；3D：會隨著走動改變
+  const sightVector = dir => (in3d ? pointOf(dir, INFO_DIST).sub(camera.object3D.position).normalize() : dirVector(dir));
+
+  // 目前（或指定旋轉 euler 時）某方向在螢幕上的位置（CSS px）。front：在鏡頭前方（3D 時還要沒被牆擋住）
   function project(dir, euler) {
     const cam = scene.camera, rect = scene.canvas.getBoundingClientRect();
-    const v = dirVector(dir);
+    const v = sightVector(dir);
     if (euler) v.applyQuaternion(new THREE.Quaternion().setFromEuler(euler).invert());
     else { cam.updateWorldMatrix(true, false); v.transformDirection(cam.matrixWorldInverse); }
-    const front = v.z < -0.01;
+    const front = v.z < -0.01 && (!!euler || !in3d || !space3d.blocked(pointOf(dir, INFO_DIST)));
     v.applyMatrix4(cam.projectionMatrix);
     return { x: rect.left + (v.x + 1) / 2 * rect.width, y: rect.top + (1 - v.y) / 2 * rect.height, front };
   }
@@ -176,7 +266,7 @@ export function createViewer(opts) {
     if (!lc) return null;
     const cam = scene.camera, rect = scene.canvas.getBoundingClientRect();
     const cur = camera.object3D.rotation;                    // 含手機陀螺儀；順序 YXZ
-    const q0 = new THREE.Quaternion().setFromEuler(cur), d = dirVector(dir);
+    const q0 = new THREE.Quaternion().setFromEuler(cur), d = sightVector(dir);
     const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
     let best = null;
     for (const target of points) {
@@ -215,6 +305,85 @@ export function createViewer(opts) {
     });
   }
 
+  // 3D：標記永遠面向鏡頭；被牆擋住的藏起來，也點不到
+  function updateSight() {
+    if (!hotspotsEl) return;
+    const eye = camera.object3D.position, check = performance.now() - sightAt > SIGHT_MS;
+    if (check) sightAt = performance.now();
+    for (const m of hotspotsEl.children) {
+      const o = m.object3D, dx = o.position.x - eye.x, dy = o.position.y - eye.y, dz = o.position.z - eye.z;
+      o.rotation.set(Math.atan2(dy, Math.hypot(dx, dz)), Math.atan2(-dx, -dz), 0);
+      const mesh = o.children[0];
+      if (!check || !mesh) continue;
+      mesh.visible = !space3d.blocked(o.position);          // 只動 mesh：外層的 visible 給說明框與門名稱用
+      if (m.dataset.kind) {
+        const open = m.dataset.kind === 'info' && openInfos.has(Number(m.dataset.index));
+        m.classList.toggle('hotspot', mesh.visible && !open);
+      }
+    }
+  }
+
+  // 第一次要顯示 3D 時才下載程式
+  async function loadSpace3d() {
+    if (space3d) return space3d;
+    const { createSpace3d } = await import('./space3d/index.js');
+    const lc = lookControls();
+    if (!lc) throw new Error('look-controls 還沒準備好');
+    space3d = createSpace3d({
+      THREE, tour,
+      renderer: scene.renderer, scene: scene.object3D, canvas: scene.canvas,
+      camera: () => scene.camera, rig: camera.object3D,
+      look: { yaw: lc.yawObject, pitch: lc.pitchObject },
+      usable: usable3d, usableSpace, quality: opts.quality, loadAll: opts.loadAll, onNotice: opts.onNotice,
+      phone: matchMedia('(pointer: coarse)').matches,
+      tapHotspot: (x, y) => !!pick(x, y).hit,
+      onPhoto: opts.onPhoto,
+      onStation(id) {
+        currentId = id;
+        yawOffset = -(tour.nodes[id].panoYaw || 0);
+        opts.onStation && opts.onStation(id);
+        buildHotspots();
+      },
+    });
+    space3d.showMarks(hotspotsVisible);
+    scene.setAttribute('after-render', {
+      before(ms) {
+        if (!in3d) return;
+        const vr = scene.is('vr-mode');
+        space3d.setVR(vr);
+        if (vr) return;
+        space3d.update(ms / 1000, walkable);
+        updateSight();
+      },
+    });
+    // 顯示卡重設（手機記憶體不足常見）：模型不重載，改用環景回到同一個 node
+    scene.canvas.addEventListener('webglcontextlost', () => {
+      if (!in3d) { stale3d = true; return; }              // 還沒顯示 3D：之後重做就好，見 prepare3d
+      no3d = true;
+      walkable = false;
+      space3d.setEnabled(false);
+    });
+    scene.canvas.addEventListener('webglcontextrestored', () => {
+      if (!in3d || !no3d) return;
+      opts.onFallback && opts.onFallback(tour.nodes[currentId]);
+      reload().catch(e => console.error(e));
+    });
+    return space3d;
+  }
+
+  // 切換 3D 與環景：A-Frame 的視角控制、相機遠近平面、鏡頭位置、色調
+  function setMode(to3d) {
+    if (to3d === in3d) return;
+    in3d = to3d;
+    camera.setAttribute('look-controls', 'enabled', !to3d);
+    camera.setAttribute('camera', to3d ? { near: WALK_NEAR, far: WALK_FAR } : { near: PANO_NEAR, far: PANO_FAR });
+    // 3D 用和 Blender 相同的 AgX（space3d/tonemap.js）；環景照片維持原色（標記與名稱的材質設了 toneMapped: false，兩種都不變）
+    scene.renderer.toneMapping = to3d ? space3d.toneMapping : THREE.NoToneMapping;
+    if (to3d) return;
+    if (no3d) space3d.dispose(); else space3d.leave();       // 顯示卡重設過就全部釋放
+    camera.object3D.position.set(0, 0, 0);
+  }
+
   function setView(view) {
     if (turning) turning.yaw = turning.pitch = false;
     addedPitch = 0;
@@ -234,6 +403,36 @@ export function createViewer(opts) {
     return { yaw: toImageYaw(-r.y / D2R), pitch: round1(r.x / D2R) };
   }
 
+  // 視角在房子裡的方向：照片和 3D 共用，切換時保持不變。不四捨五入，來回切才不會越來越偏
+  function rawView() {
+    const lc = lookControls(), r = lc ? { y: lc.yawObject.rotation.y, x: lc.pitchObject.rotation.x } : camera.object3D.rotation;
+    return { yaw: -r.y / D2R - yawOffset, pitch: r.x / D2R };
+  }
+
+  // 切換前先在背景載好另一邊，畫面留在原地；失敗會丟錯。onProgress(0～1)
+  async function preloadView(nodeId, to, onProgress) {
+    if (to === 'pano') {
+      const { pano } = tour.nodes[nodeId], size = preferredSize();
+      const ready = preload.get(pano);
+      if (ready && ready.complete && ready.naturalWidth) return;
+      const img = await fetchImage(panoUrl(tour, pano, size), onProgress)
+        .catch(e => { if (size === '2k') throw e; return fetchImage(panoUrl(tour, pano, '2k'), onProgress); });
+      preload.set(pano, img);
+      return;
+    }
+    // three.js 的檔案都經過這個管理員。總數會邊載邊增加，所以只往前不倒退
+    const files = THREE.DefaultLoadingManager, before = files.onProgress;
+    let done = 0;
+    files.onProgress = (url, loaded, total) => { done = Math.max(done, Math.min(0.95, loaded / Math.max(total, 8))); onProgress(done); };
+    try {
+      await prepare3d(await loadSpace3d(), nodeId);
+    } finally {
+      files.onProgress = before;
+    }
+  }
+  // 切換沒有成功或中途改去別間：放掉先載好的 3D
+  function dropPreloaded() { if (space3d && !in3d) space3d.drop(); }
+
   // 先顯示得出來的版本（已預載的高解析度，或先用 2k），之後背景換成高解析度
   async function loadPano(node, myToken) {
     const size = preferredSize();
@@ -250,6 +449,25 @@ export function createViewer(opts) {
     return img;
   }
 
+  // 標記的位置與面向（A-Frame 屬性字串）
+  function placeAt(item, dist) {
+    if (!in3d) {
+      const w = toWorldYaw(item.yaw);
+      return { position: posAt(w, item.pitch, dist), rotation: faceCam(w, item.pitch) };
+    }
+    return { position: pointOf(item, dist).toArray().map(v => v.toFixed(3)).join(' ') };   // 面向由 updateSight 每幀更新
+  }
+  function placeLabel(ex) {
+    const p = ex.pitch || 0;
+    if (!in3d) {
+      const w = toWorldYaw(ex.yaw);
+      return { position: posAt(w, p - EXIT_LABEL_BELOW, EXIT_DIST), rotation: faceCam(w, p) };
+    }
+    const v = pointOf(ex, EXIT_DIST);
+    v.y -= EXIT_DIST * Math.tan(EXIT_LABEL_BELOW * D2R);
+    return { position: v.toArray().map(n => n.toFixed(3)).join(' ') };
+  }
+
   const isSelected = (kind, i) => selection && selection.kind === kind && selection.index === i;
 
   // 只重建熱區（出口、資訊點），不動天空球。隱藏標示時整個不建（也就點不到）
@@ -261,13 +479,12 @@ export function createViewer(opts) {
     hotspotsEl = el('a-entity', {});
 
     (node.exits || []).forEach((ex, i) => {
-      const w = toWorldYaw(ex.yaw), p = ex.pitch || 0;
       const target = tour.nodes[ex.to];
       const name = label(target ? target.label : ex.to,
-        { position: posAt(w, p - EXIT_LABEL_BELOW, EXIT_DIST), rotation: faceCam(w, p), visible: alwaysLabels },
+        { ...placeLabel(ex), visible: alwaysLabels },
         EXIT_LABEL_HEIGHT);
       const marker = el('a-entity', {
-        position: posAt(w, p, EXIT_DIST), rotation: faceCam(w, p),
+        ...placeAt(ex, EXIT_DIST),
         class: 'hotspot', 'data-kind': 'exit', 'data-index': i, ...hoverScale(1.3),
       });
       marker.setAttribute('hotspot-marker', { icon: ex.kind === 'stairs' ? 'stairs' : 'door', radius: EXIT_RADIUS, selected: isSelected('exit', i) });
@@ -280,9 +497,8 @@ export function createViewer(opts) {
     });
 
     (node.infos || []).forEach((info, i) => {
-      const w = toWorldYaw(info.yaw);
       const marker = el('a-entity', {
-        position: posAt(w, info.pitch, INFO_DIST), rotation: faceCam(w, info.pitch),
+        ...placeAt(info, INFO_DIST),
         class: 'hotspot', 'data-kind': 'info', 'data-index': i, ...hoverScale(1.3),
       });
       marker.setAttribute('hotspot-marker', { icon: 'info', radius: INFO_RADIUS, selected: isSelected('info', i) });
@@ -291,6 +507,41 @@ export function createViewer(opts) {
     });
     applyOpenInfos();
     world.appendChild(hotspotsEl);
+    sightAt = 0;
+  }
+
+  // 載入 nodeId 的空間。反射圖是在顯示卡上算出來的，重設後 three.js 不會補回，畫面會偏灰：
+  // 所以等顯示卡恢復才載；載入途中或看環景時重設過，就全部重做一次
+  async function prepare3d(s, nodeId) {
+    const gl = scene.renderer.getContext();
+    for (let i = 0; i < 2; i++) {
+      for (const end = performance.now() + RESTORE_MS; gl.isContextLost();) {
+        if (performance.now() > end) throw new Error('顯示卡重設後沒有恢復');
+        await new Promise(done => setTimeout(done, 50));
+      }
+      if (stale3d) { stale3d = false; s.dispose(); }
+      await s.prepare(nodeId);
+      if (!stale3d && !gl.isContextLost()) return;
+    }
+    throw new Error('載入途中顯示卡一直重設');
+  }
+
+  // 用 3D 顯示 nodeId。回傳 false：載不到，改用環景；null：載入途中又換房了
+  async function build3d(nodeId, myToken) {
+    try {
+      const s = await loadSpace3d();
+      await prepare3d(s, nodeId);
+      if (myToken !== token) return null;
+      yawOffset = -(tour.nodes[nodeId].panoYaw || 0);
+      setMode(true);
+      s.enter(nodeId);
+      return true;
+    } catch (e) {
+      if (myToken !== token) return null;
+      console.warn('[viewer] 3D 空間載入失敗，改用環景：', e);
+      opts.onFallback && opts.onFallback(tour.nodes[nodeId]);
+      return false;
+    }
   }
 
   async function build(nodeId, myToken) {
@@ -302,21 +553,24 @@ export function createViewer(opts) {
     skyEl = null;
     opts.onLoadStart && opts.onLoadStart(node);
 
-    const img = await loadPano(node, myToken);
-    if (myToken !== token) return;
-    // a-sky 直接給 .webp URL 會被 A-Frame 當成 video，所以自己建 texture 掛上去
-    skyEl = el('a-sky', {});
-    world.appendChild(skyEl);
-    setSkyTexture(makeTexture(img));
+    const shown = usable3d(nodeId) && await build3d(nodeId, myToken);
+    if (shown === null) return;
+    if (!shown) {
+      setMode(false);
+      if (space3d && !no3d && mode === 'pano') space3d.park(node.space);      // 照片和 3D 不要一起占記憶體；還在同一個空間才留著
+      yawOffset = SKY_YAW_OFFSET;
+      await buildSky(node, myToken);
+      if (myToken !== token) return;
+    }
 
     currentId = nodeId;
     buildHotspots();
 
-    // 預載相鄰 node 的全景圖（換房無感）
+    // 預載相鄰 node 的全景圖（換房無感）。用 3D 顯示的不需要；人在 3D 裡也先不載，網路留給這間的家具與隔壁
     const size = preferredSize(), next = new Map();
-    for (const ex of node.exits || []) {
+    for (const ex of (!shown && node.exits) || []) {
       const t = tour.nodes[ex.to];
-      if (!t || next.has(t.pano)) continue;
+      if (!t || next.has(t.pano) || usable3d(ex.to)) continue;
       let im = preload.get(t.pano);
       if (!im) { im = new Image(); im.src = panoUrl(tour, t.pano, size); }
       next.set(t.pano, im);
@@ -325,28 +579,73 @@ export function createViewer(opts) {
     opts.onLoadEnd && opts.onLoadEnd(node);
   }
 
+  async function buildSky(node, myToken) {
+    const img = await loadPano(node, myToken);
+    if (myToken !== token) return;
+    // a-sky 直接給 .webp URL 會被 A-Frame 當成 video，所以自己建 texture 掛上去
+    skyEl = el('a-sky', {});
+    world.appendChild(skyEl);
+    setSkyTexture(makeTexture(img));
+  }
+
+  // 螢幕座標 → { yaw, pitch }（image-space）與點到的熱區 { kind, index }
+  function pick(clientX, clientY) {
+    const rect = scene.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1);
+    const rc = new THREE.Raycaster();
+    rc.setFromCamera(ndc, scene.camera);
+    let hit = null;
+    if (hotspotsEl) {
+      const objs = [...hotspotsEl.querySelectorAll('.hotspot')].map(e => e.object3D);
+      const hits = rc.intersectObjects(objs, true);
+      let o = hits.length ? hits[0].object : null;
+      while (o && !(o.el && o.el.classList.contains('hotspot'))) o = o.parent;
+      if (o) hit = { kind: o.el.dataset.kind, index: Number(o.el.dataset.index) };
+    }
+    const d = rc.ray.direction;
+    return {
+      yaw: toImageYaw(Math.atan2(d.x, -d.z) / D2R),
+      pitch: round1(Math.asin(Math.max(-1, Math.min(1, d.y))) / D2R),
+      hit,
+    };
+  }
+
+  // 換到 nodeId。zoom：穿門推進；first：不做過場（第一次顯示、編輯模式重新載入）
+  // to：'pano' | '3d' 換成照片或 3D；keep：保持現在看的方向（不用 view）；level：到了以後把視線轉回水平
+  async function show(nodeId, { view, zoom, first, to, keep, level } = {}) {
+    const myToken = ++token;
+    selection = null;
+    setWalkable(false);
+    if (!first) {
+      const fwd = zoom ? tween(560, p => camera.setAttribute('camera', 'fov', FOV - 42 * ease(p))) : wait(360);
+      fade.classList.add('on');
+      await Promise.all([fwd, wait(340)]);
+    }
+    if (to) mode = to;
+    const seen = keep && currentId ? rawView() : null, from = tour.nodes[currentId];
+    await build(nodeId, myToken);
+    setView(seen ? { yaw: sameDirection(seen.yaw, from, tour.nodes[nodeId]), pitch: seen.pitch } : view);
+    if (!first) {
+      if (zoom) await tween(420, p => camera.setAttribute('camera', 'fov', 33 + (FOV - 33) * ease(p)));
+      else camera.setAttribute('camera', 'fov', FOV);
+      fade.classList.remove('on');
+    }
+    setWalkable(in3d);
+    if (level && !in3d) turnBy(0, -rawView().pitch * D2R);
+  }
+
+  // 目前 node 換了全景圖（或 3D 退回環景）：重新載入，保持目前視角
+  const reload = () => show(currentId, { view: getView(), first: true });
+
   return {
-    // 換到 nodeId。zoom：穿門推進；first：不做過場（第一次顯示、編輯模式重新載入）
-    async show(nodeId, { view, zoom, first } = {}) {
-      const myToken = ++token;
-      selection = null;
-      if (!first) {
-        const fwd = zoom ? tween(560, p => camera.setAttribute('camera', 'fov', FOV - 42 * ease(p))) : wait(360);
-        fade.classList.add('on');
-        await Promise.all([fwd, wait(340)]);
-      }
-      await build(nodeId, myToken);
-      setView(view);
-      if (!first) {
-        if (zoom) await tween(420, p => camera.setAttribute('camera', 'fov', 33 + (FOV - 33) * ease(p)));
-        else camera.setAttribute('camera', 'fov', FOV);
-        fade.classList.remove('on');
-      }
-    },
+    show,
 
     // 顯示／隱藏所有標示（想單純看照片時）
     setHotspotsVisible(v) {
       hotspotsVisible = !!v;
+      if (space3d) space3d.showMarks(hotspotsVisible);
       buildHotspots();
     },
     get hotspotsVisible() { return hotspotsVisible; },
@@ -359,7 +658,7 @@ export function createViewer(opts) {
       applyOpenInfos();
       // 觸控拖曳不能上下轉：打開時自動加的俯仰要還回去，才不會卡在抬頭或低頭。
       // 還有別的框開著就先不還（畫面會突然轉走），等最後一個關掉再一次還
-      if (!openInfos.size && lastPointer === 'touch' && addedPitch) turnBy(0, -addedPitch);
+      if (!openInfos.size && lastPointer === 'touch' && !in3d && addedPitch) turnBy(0, -addedPitch);
     },
     project: dir => project(dir),
     planTurn,
@@ -376,6 +675,22 @@ export function createViewer(opts) {
     // 每一幀畫完後呼叫 fn（和畫面用同一個相機狀態，跟著走的 HTML 才不會慢一拍）
     onFrame(fn) { scene.setAttribute('after-render', { fn }); },
 
+    // 3D：立刻停下來（打開全螢幕圖片時，放開按鍵的事件收不到）
+    halt() { if (space3d) space3d.halt(); },
+    // 3D：搖桿（x 向右、y 向前，各 -1～1）
+    steer(x, y) { if (space3d) space3d.steer(x, y); },
+    get in3d() { return in3d; },
+
+    // ---- 以下給照片／3D 切換用（ui/view-switch.js） ----
+
+    get mode() { return mode; },                 // 選的是 'pano' 還是 '3d'；選 3D 時沒有 3D 的地方仍是照片，見 in3d
+    has3d,
+    get lost3d() { return no3d; },               // 顯示卡重設過，這次瀏覽不能再用 3D
+    get here() { return in3d ? space3d.here : null; },   // 3D：{ space, eye }
+    get touch() { return lastPointer === 'touch'; },
+    preloadView,
+    dropPreloaded,
+
     // ---- 以下給編輯模式用 ----
 
     get canvas() { return scene.canvas; },
@@ -388,33 +703,8 @@ export function createViewer(opts) {
       buildHotspots();
     },
 
-    // 目前 node 換了全景圖：重新載入，保持目前視角
-    async reload() {
-      await this.show(currentId, { view: getView(), first: true });
-    },
+    reload,
 
-    // 螢幕座標 → { yaw, pitch }（image-space）與點到的熱區 { kind, index }
-    pick(clientX, clientY) {
-      const rect = scene.canvas.getBoundingClientRect();
-      const ndc = new THREE.Vector2(
-        ((clientX - rect.left) / rect.width) * 2 - 1,
-        -((clientY - rect.top) / rect.height) * 2 + 1);
-      const rc = new THREE.Raycaster();
-      rc.setFromCamera(ndc, scene.camera);
-      let hit = null;
-      if (hotspotsEl) {
-        const objs = [...hotspotsEl.querySelectorAll('.hotspot')].map(e => e.object3D);
-        const hits = rc.intersectObjects(objs, true);
-        let o = hits.length ? hits[0].object : null;
-        while (o && !(o.el && o.el.classList.contains('hotspot'))) o = o.parent;
-        if (o) hit = { kind: o.el.dataset.kind, index: Number(o.el.dataset.index) };
-      }
-      const d = rc.ray.direction;
-      return {
-        yaw: toImageYaw(Math.atan2(d.x, -d.z) / D2R),
-        pitch: round1(Math.asin(Math.max(-1, Math.min(1, d.y))) / D2R),
-        hit,
-      };
-    },
+    pick,
   };
 }

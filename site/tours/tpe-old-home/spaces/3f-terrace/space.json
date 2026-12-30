@@ -1,0 +1,81 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.8,
+        7.75,
+        -11.4
+      ],
+      "min": [
+        -4.2,
+        6.25,
+        -13.63
+      ],
+      "max": [
+        0.51,
+        8.85,
+        -9.63
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.2,
+      6.25,
+      -13.64
+    ],
+    "max": [
+      0.61,
+      10.9,
+      -9.47
+    ]
+  },
+  "bytes": {
+    "first": 381980,
+    "shape": 652094,
+    "detail": 812037
+  },
+  "materials": {
+    "shell": [
+      "M_cement_terrace",
+      "M_floor_tile_green",
+      "M_plaster_worn"
+    ],
+    "props": [
+      "M_alu_beige",
+      "M_alu_champagne",
+      "M_cement_terrace",
+      "M_glass_teal",
+      "M_goods",
+      "M_keep_3f_cans",
+      "M_keep_3f_hose",
+      "M_keep_3f_terrace",
+      "M_keep_3f_washer",
+      "M_keep_3f_washer_drum",
+      "M_keep_3f_washer_glass",
+      "M_leaf_deep",
+      "M_leaf_light",
+      "M_pail_red",
+      "M_plastic_brick",
+      "M_plastic_mauve",
+      "M_plastic_slate",
+      "M_rack_blue",
+      "M_sheet_clear",
+      "M_sheet_milky",
+      "M_sheet_vein",
+      "M_steel_dark",
+      "M_steel_tray",
+      "M_tile_bath_white",
+      "M_trim_3f"
+    ]
+  }
+}

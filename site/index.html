@@ -3,28 +3,72 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 只給家人看，不讓搜尋引擎收錄 -->
+    <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
     <title>榜's World</title>
+    <!-- 在外部程式和樣式之前開始計時，下載沒有回應時也能顯示提示。不取消仍在進行的載入。 -->
+    <script>
+        setTimeout(() => {
+            const root = document.documentElement;
+            const box = document.getElementById('loadSlow');
+            if (!box || root.dataset.node || document.querySelector('#loadError:not([hidden])')) return;
+            const stage = root.dataset.startup || '網站程式';
+            box.hidden = false;
+            console.warn('[startup] 等待超過 30 秒', stage, document.readyState, document.visibilityState);
+        }, 30000);
+    </script>
     <link rel="stylesheet" href="css/main.css">
-    <script src="vendor/aframe-1.5.0.min.js"></script>
+    <link rel="stylesheet" href="css/view-switch.css">
+    <!-- A-Frame 的 module 版從外部載入 three，對應到 vendor/ 裡同一份（版本與授權見 vendor/README.md） -->
+    <script type="importmap">{ "imports": {
+        "three": "./vendor/three-0.184.0/three.module.min.js",
+        "three/addons/": "./vendor/three-0.184.0/addons/",
+        "three-mesh-bvh": "./vendor/three-mesh-bvh-0.10.1/index.module.js"
+    } }</script>
+    <script type="module" src="vendor/aframe-1.8.0/aframe-v1.8.0.module.min.js"></script>
     <script type="module" src="js/main.js"></script>
 </head>
 <body>
     <div id="loader"></div>
+
+    <!-- 啟動失敗的提示。寫在頁面裡、不靠任何程式檔：程式檔（或它引用的檔案）抓不到時才顯示得出來。
+         只提示，不自動重試 -->
+    <div id="loadSlow" role="status" hidden>
+        <p>網站仍在載入，可以繼續等候或重新載入。</p>
+        <button type="button" onclick="location.reload()">重新載入</button>
+    </div>
+    <div id="loadError" role="alert" hidden>
+        <p>網站沒有載入完成，可能是網路不穩。<br>請按「重新載入」再試一次。</p>
+        <p class="load-error-detail"></p>
+        <button type="button" onclick="location.reload()">重新載入</button>
+    </div>
+    <script>
+        window.addEventListener('error', e => {
+            if (e.target instanceof HTMLScriptElement) {
+                document.getElementById('loadSlow').hidden = true;
+                document.getElementById('loadError').hidden = false;
+            }
+        }, true);
+    </script>
     <div id="fade"></div>
     <div id="toast"></div>
 
-    <a-scene loading-screen="enabled: false">
+    <!-- maxCanvas：A-Frame 1.8 預設不限制繪圖尺寸，這裡維持 1.5 的上限（4K 螢幕才不會突然多畫四倍像素） -->
+    <a-scene loading-screen="enabled: false" renderer="sortTransparentObjects: true; maxCanvasWidth: 1920; maxCanvasHeight: 1920">
         <a-entity id="world"></a-entity>
-        <a-entity id="camera" camera="fov: 75" look-controls="touchEnabled: true"></a-entity>
+        <a-entity id="camera" camera="fov: 75" look-controls="touchEnabled: true; magicWindowTrackingEnabled: false"></a-entity>
         <a-entity cursor="rayOrigin: mouse" raycaster="objects: .hotspot"></a-entity>
     </a-scene>
 
     <!-- 左上角：跳轉面板 -->
     <button id="teleportBtn" title="跳轉到房間"></button>
     <button id="hideBtn" type="button">隱藏標示</button>
+    <!-- 照片和 3D 場景互相切換（ui/view-switch.js）。這個導覽沒有 3D 時不出現 -->
+    <button id="viewBtn" type="button" hidden><b></b><small></small><i></i></button>
     <div id="teleportPanel">
         <div class="tp-floor" style="margin-top:0">📍 跳到哪裡？</div>
         <div id="teleportBody"></div>
+        <label id="stickToggle"><input type="checkbox"> 顯示走路搖桿</label>
     </div>
 
     <!-- 資訊點的說明框（在圖示的位置打開，可同時多個，由 ui/info.js 產生） -->

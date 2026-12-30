@@ -1,0 +1,92 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      -2.79,
+      5.639,
+      -8.92
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -2.6,
+        4.79,
+        -8.7
+      ],
+      "min": [
+        -4.2,
+        3.29,
+        -9.7
+      ],
+      "max": [
+        -1.28,
+        5.7,
+        -7.42
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.2,
+      3.3,
+      -9.7
+    ],
+    "max": [
+      -1.24,
+      5.7,
+      -7.36
+    ]
+  },
+  "bytes": {
+    "first": 324417,
+    "shape": 493889,
+    "detail": 651246
+  },
+  "materials": {
+    "shell": [
+      "M_ceiling_panel_2f",
+      "M_hatch_dark",
+      "M_tile_tan_20",
+      "M_tile_white_2f",
+      "M_wood_ply",
+      "M_wood_rose",
+      "M_wood_trim"
+    ],
+    "props": [
+      "M_bag_white",
+      "M_carton",
+      "M_cloth_brown",
+      "M_cloth_cover_f1bfaed0_de0edb",
+      "M_cloth_dark",
+      "M_cloth_dusty",
+      "M_cloth_floral_1f",
+      "M_cloth_maroon",
+      "M_cloth_purple",
+      "M_film_clear",
+      "M_frame_old",
+      "M_glass_smoke",
+      "M_hatch_dark",
+      "M_keep_2f_dining",
+      "M_lamp_glass",
+      "M_leather_black",
+      "M_mat_tan",
+      "M_mirror",
+      "M_plastic_white",
+      "M_sill_stone",
+      "M_slipper_green",
+      "M_trim_3f",
+      "M_wicker",
+      "M_wood_oak",
+      "M_wood_rose"
+    ]
+  }
+}

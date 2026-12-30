@@ -1,0 +1,72 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1024x512.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        0,
+        1.5,
+        -1
+      ],
+      "min": [
+        -0.46,
+        0,
+        -1.81
+      ],
+      "max": [
+        0.51,
+        2.82,
+        -0.06
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.51,
+      0,
+      -1.81
+    ],
+    "max": [
+      0.51,
+      2.82,
+      0.01
+    ]
+  },
+  "bytes": {
+    "first": 214223,
+    "shape": 96402,
+    "detail": 332087
+  },
+  "materials": {
+    "shell": [
+      "M_glass_day_top_1f",
+      "M_glass_frosted_out",
+      "M_steel_warm_1f",
+      "M_tile_polished",
+      "M_trim_3f",
+      "M_wall_plaster"
+    ],
+    "props": [
+      "M_carpet_green",
+      "M_cloth_brick",
+      "M_cloth_taupe",
+      "M_glass_door",
+      "M_glass_front",
+      "M_keep_1f",
+      "M_mesh_out",
+      "M_steel_brushed",
+      "M_steel_door",
+      "M_steel_warm_1f",
+      "M_trim_3f",
+      "M_umbrella_yellow",
+      "M_wood_rose"
+    ]
+  }
+}

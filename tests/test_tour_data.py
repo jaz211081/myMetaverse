@@ -117,3 +117,80 @@ def test_info_image_validation(page, base_url):
     for bad in ('', '../x', '..\\x', 'a/b', 'C:x', 'x.webp', '%2e%2e', 'A', None, 5):
         assert page.evaluate(VALIDATE_INFO, {'text': '字', 'image': bad})['errors'], bad
     assert page.evaluate(VALIDATE_INFO, {})['errors']
+
+
+VALIDATE_SPACE = """async ([space, node]) => {
+  const v = await import('/js/core/validate.js'), m = await import('/js/core/tour.js');
+  const t = { schemaVersion: 1, id: 't', title: 't', start: 'a', floors: [{ id: '1f', label: '1F' }],
+    nodes: { a: { label: 'a', floor: '1f', pano: 'p', ...node } }, spaces: { s: { status: 'draft', floor: '1f', ...space } } };
+  const asked = [];
+  await v.checkAssets(t, async u => { asked.push(u); return { ok: true }; });
+  const back = m.serializeTour(t);
+  return { errors: v.validateTour(t).errors, asked: asked.filter(u => u.includes('/spaces/')).sort(),
+    keys: Object.keys(JSON.parse(back)), same: m.serializeTour(JSON.parse(back)) === back };
+}"""
+
+
+def test_hides_reach_neighbors_of_neighbors(page, base_url):
+    """hides：樓梯上會同時載著上下兩層，隔壁的隔壁也能列；再遠的不行。"""
+    page.goto(base_url + 'tours/index.json')
+    errors = page.evaluate("""async () => {
+      const { validateTour } = await import('/js/core/validate.js'), s = (neighbors, more) => ({ status: 'draft', floor: '1f', neighbors, ...more });
+      const run = far => validateTour({ schemaVersion: 1, id: 't', title: 't', start: 'n', floors: [{ id: '1f', label: '1F' }], nodes: { n: { label: 'n', floor: '1f', pano: 'p' } },
+        spaces: { a: s(['b'], { hides: { [far]: { parts: ['x'], area: [0, 0, 1, 1] } } }), b: s(['a', 'c']), c: s(['b', 'd']), d: s(['c']) } }).errors.filter(e => e.includes('hides'));
+      return ['b', 'c', 'd'].map(k => run(k).length);
+    }""")
+    assert errors == [0, 0, 1]
+
+
+def test_space_validation(page, base_url):
+    page.goto(base_url + 'tours/index.json')
+    good = {'space': 's', 'eye': [0, 1.55, 0], 'panoYaw': 12.5}
+    r = page.evaluate(VALIDATE_SPACE, [{}, good])
+    assert r['errors'] == [] and r['same']
+    assert r['asked'] == ['tours/t/spaces/s/col.glb', 'tours/t/spaces/s/shell.glb']
+    assert r['keys'].index('spaces') < r['keys'].index('nodes')
+    r = page.evaluate(VALIDATE_SPACE, [{'generator': 'test-a'}, good])
+    assert r['errors'] == [] and r['asked'] == []
+    hides = lambda space, parts, area: {'neighbors': ['s'], 'hides': {space: {'parts': parts, 'area': area}}}
+    assert page.evaluate(VALIDATE_SPACE, [hides('s', ['x'], [0, -2, 1, 1]), good])['errors'] == []
+    many = lambda *rules: {'neighbors': ['s'], 'hides': {'s': [{'parts': p, 'area': a} for p, a in rules]}}
+    assert page.evaluate(VALIDATE_SPACE, [many((['x'], [0, -2, 1, 1]), (['y'], [0, -2, 1, 0])), good])['errors'] == []
+    assert len(page.evaluate(VALIDATE_SPACE, [many((['x'], [0, -2, 1, 1]), (['y'], [1, 0, 0, 1])), good])['errors']) == 1
+    assert page.evaluate(VALIDATE_SPACE, [{'fixed': True, 'outsideLight': 0.4, 'bodyRadius': 0.13}, good])['errors'] == []
+    assert page.evaluate(VALIDATE_SPACE, [{'outsideLight': 4.5}, good])['errors'] == []
+    for space, node in [
+        ({'status': 'done'}, good), ({'floor': '9f'}, good), ({'neighbors': ['nope']}, good), ({'sees': ['nope']}, good), ({'far': 'far-street'}, good), ({'simple': ['nope']}, good), ({'simple': ['s']}, good), ({'simple': 's'}, good),
+        (hides('nope', ['x'], [0, 0, 1, 1]), good), (hides('s', [], [0, 0, 1, 1]), good), (hides('s', 'x', [0, 0, 1, 1]), good), (hides('s', ['x'], [1, 0, 0, 1]), good), (hides('s', ['x'], [0, 0, 1]), good), ({'far': ['street']}, good),
+        ({'fixed': 'yes'}, good), ({'bodyRadius': 0.1}, good), ({'bodyRadius': 0.3}, good), ({'bodyRadius': '0.13'}, good), ({'outsideLight': 0}, good), ({'outsideLight': -1}, good), ({'outsideLight': '0.5'}, good),
+        ({'viewLight': {'s': 1}}, good), ({'viewLight': {'missing': 4.5}}, good), ({'viewLight': []}, good), ({'skyFrom': 's'}, good), ({'viewFade': .1}, good), ({'viewLight': {'s': [1, 1, 1]}}, good),
+        ({'generator': 'test-a', 'status': 'ready'}, good),
+        ({'baked': 'yes'}, good), ({'baked': True, 'generator': 'test-a'}, good),
+        ({}, {'space': 's'}), ({}, {'eye': [0, 1, 0]}), ({}, {**good, 'space': 'x'}), ({}, {**good, 'eye': [0, 1]}),
+        ({}, {**good, 'panoYaw': '1'}), ({}, {**good, 'infos': [{'type': 'text', 'text': '字', 'yaw': 0, 'at': [1, 2]}]}),
+    ]:
+        assert page.evaluate(VALIDATE_SPACE, [space, node])['errors'], (space, node)
+
+
+GOOD_META = {'range': 8, 'lightmaps': {'open': ['lm_open@low.ktx2', 'lm_open@1k.ktx2'], 'closed': ['lm_closed@1k.ktx2']},
+             'door': 'demo-b/door_x', 'mirror': 'M_a', 'lights': [[1, 2, 1]], 'probes': [{'file': 'p.ktx2', 'center': [1, 1, 1], 'min': [0, 0, 0], 'max': [2, 2, 2]}]}
+
+
+def test_baked_space_files(page, base_url):
+    """烘好的空間：space.json 與 materials.json 列出的檔案都要存在，內容要合理。"""
+    page.goto(base_url + 'tours/index.json')
+    check = """async meta => {
+      const v = await import('/js/core/validate.js');
+      const t = { id: 't', nodes: {}, spaces: { s: { status: 'draft', floor: '1f', baked: true } } };
+      const files = { 'materials/materials.json': { M_a: { basecolor: 'gone.ktx2' } }, 'spaces/s/space.json': meta };
+      return v.checkAssets(t, async url => {
+        const f = files[url.replace('tours/t/', '')];
+        return f ? new Response(JSON.stringify(f)) : new Response('', { status: /gone/.test(url) ? 404 : 200 });
+      });
+    }"""
+    assert page.evaluate(check, GOOD_META) == ['materials.M_a：找不到檔案 tours/t/materials/gone.ktx2']
+    bad = [{'range': 0}, {'door': None}, {'mirror': 'M_none'}, {'door': 'door_x'}, {'backdrop': 'x.glb'}, {'lights': [[1, 2]]}, {'lights': [[1, 2, 1]] * 5}, {'lightmaps': {'open': []}},
+           {'probes': GOOD_META['probes'] * 3}, {'probes': [{**GOOD_META['probes'][0], 'center': [9, 1, 1]}]}]
+    for change in bad:
+        meta = {k: v for k, v in {**GOOD_META, **change}.items() if v is not None}
+        assert any('space.json' in m for m in page.evaluate(check, meta)), change

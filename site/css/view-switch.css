@@ -1,0 +1,20 @@
+/* 照片和 3D 場景的切換鈕：左上角「隱藏標示」右邊。手機直式、橫式都不碰到聊天（右下）、選單（往下展開）和搖桿（左下） */
+#viewBtn {
+  position: fixed; top: 12px; left: 176px; z-index: 10000;
+  min-width: 118px; max-width: calc(100vw - 188px); height: 52px; padding: 0 14px;
+  border: none; border-radius: 8px; overflow: hidden;
+  background: rgba(20,120,146,.95); color: #fff; font: inherit; font-size: 11pt; line-height: 1.25;
+  cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+#viewBtn[hidden] { display: none; }
+#viewBtn:hover { outline: 3px solid #e0cd76; }
+#viewBtn b { display: block; white-space: nowrap; }
+#viewBtn small { display: block; font-size: 9pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#viewBtn small:empty { display: none; }
+#viewBtn[aria-disabled="true"] { background: rgba(0,0,0,.55); }
+/* 載入進度：貼著下緣的一條 */
+#viewBtn i { position: absolute; left: 0; bottom: 0; width: 100%; height: 5px; background: #ffd54f; transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform .2s; }
+#viewBtn:not([aria-busy="true"]) i { display: none; }
+
+/* 訊息在窄螢幕或矮螢幕會蓋到按鈕：移到按鈕下面 */
+@media (max-width: 900px) { #toast { top: 74px; box-sizing: border-box; max-width: calc(100vw - 24px); } }

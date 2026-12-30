@@ -28,7 +28,7 @@ const make = (tag, cls, text) => {
 // avoid：不能壓到的按鈕；avoidIfRoom：打開中的面板，有空間才避開
 export function initInfo({ layer, viewer, tour, avoid = [], avoidIfRoom = [] }) {
   // 打開中的框，陣列順序 = 疊放順序（最後一個在最上層）。每個框：
-  //   index、dir { yaw, pitch }；offset：框中心與資訊點的距離（只有情況 3 不是 0）；
+  //   index、dir { yaw, pitch, at }（at：3D 位置，環景時不用）；offset：框中心與資訊點的距離（只有情況 3 不是 0）；
   //   rect：目前位置；inView：是否完整在畫面內；seat：X 移出來時選的位置
   let boxes = [];
   let refit = null, resizeTimer = 0;
@@ -188,7 +188,7 @@ export function initInfo({ layer, viewer, tour, avoid = [], avoidIfRoom = [] }) 
     const panel = make('div', 'info-box'), content = make('div', 'info-content');
     const tab = make('div', 'info-tab');
     const label = make('button', 'info-label', text || '圖片'), closeBtn = make('button', 'close-button', 'X');
-    const box = { index, dir: { yaw: info.yaw, pitch: info.pitch || 0 }, offset: { x: 0, y: 0 }, panel, tab, rect: null, inView: false, seat: null };
+    const box = { index, dir: { yaw: info.yaw, pitch: info.pitch || 0, at: info.at }, offset: { x: 0, y: 0 }, panel, tab, rect: null, inView: false, seat: null };
     panel.dataset.index = tab.dataset.index = index;
     label.type = closeBtn.type = 'button';
     label.title = '移到最上層';

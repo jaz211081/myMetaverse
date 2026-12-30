@@ -10,6 +10,8 @@ site/tours/index.json            導覽清單
 site/tours/<tour-id>/tour.json   單一導覽
 site/tours/<tour-id>/pano/       全景圖：<pano-id>@2k.webp、<pano-id>@4k.webp
 site/tours/<tour-id>/images/     資訊點圖片：<image-id>.webp
+site/tours/<tour-id>/spaces/<space-id>/   3D 空間：shell.glb、props.glb、col.glb；烘好的另有 space.json 與光影圖、反射圖
+site/tours/<tour-id>/materials/            3D 共用材質：materials.json 與它的貼圖
 ```
 
 `index.json`：
@@ -19,6 +21,10 @@ site/tours/<tour-id>/images/     資訊點圖片：<image-id>.webp
 ```
 
 網址：`?tour=<tour-id>&node=<node-id>`。省略 `tour` 時用 `default`，省略 `node` 時用該導覽的 `start`。
+省略 `view` 時一律先開照片（環景），`&view=3d` 才用 3D 顯示（連 `draft` 的空間也顯示），見「3D 空間」。
+`&draft=1` 是從 3D 切到照片時自動加的：記住這個人看得到 `draft` 空間，重新整理後才切得回 3D。
+`&quality=high`／`low` 把 3D 的畫質固定在最高／最低（比對截圖與測試用），省略時自動調整。
+`&load=all` 一進來就把隔壁全部載完（驗收工具找最重畫面用），省略時走近才載。
 
 ## 座標系（重要）
 
@@ -76,6 +82,7 @@ site/tours/<tour-id>/images/     資訊點圖片：<image-id>.webp
 | `start` | ✔ | 預設進入的 node id。 |
 | `floors` | ✔ | 樓層清單，**陣列順序 = 跳轉面板的顯示順序**。 |
 | `aiNotes` | | AI 導覽的補充知識。 |
+| `spaces` | | 3D 空間，以 space id 為 key 的物件，見「3D 空間」。 |
 | `nodes` | ✔ | 以 node id 為 key 的物件。 |
 
 ### node（一個拍攝點 = 一張全景圖）
@@ -88,6 +95,7 @@ site/tours/<tour-id>/images/     資訊點圖片：<image-id>.webp
 | `floor` | ✔ | 對應 `floors[].id`。 |
 | `room` | | 所屬房間名稱，用於分組；省略時視為獨立房間。 |
 | `pano` | ✔ | 全景圖 id，即 `pano/` 下不含 `@2k`／`@4k` 與副檔名的檔名。 |
+| `space`、`eye`、`panoYaw` | | 這個 node 在 3D 空間裡的位置，見「3D 空間」。 |
 | `initialView` | | 直接進入（網址、跳轉面板）時的視角，預設 `{yaw:0, pitch:0}`。 |
 | `exits` | | 出口陣列，見下。 |
 | `infos` | | 資訊點陣列，見下。 |
@@ -100,6 +108,7 @@ site/tours/<tour-id>/images/     資訊點圖片：<image-id>.webp
 | `to` | ✔ | 目標 node id。 |
 | `kind` | | `door`（預設）或 `stairs`，決定圖示。 |
 | `yaw`、`pitch` | ✔ / | 門標記（圓形圖示）**中心**在本張全景圖中的位置（image-space），也就是在編輯模式點的那一點。`pitch` 預設 0。 |
+| `at` | | 3D 位置 `[x, y, z]`，見「3D 空間」。 |
 | `arriveView` | | 走這個出口到目標 node 後的視角（**目標全景圖**的 image-space）。省略時用目標的 `initialView`。 |
 
 ### info
@@ -108,11 +117,121 @@ site/tours/<tour-id>/images/     資訊點圖片：<image-id>.webp
 |---|---|---|
 | `type` | ✔ | 目前只有 `text`（文字，可附一張圖片）。之後可擴充 `video`、`link`（各自定義欄位，不接受原始 HTML）。 |
 | `yaw`、`pitch` | ✔ / | 資訊點圓圈中心的位置（image-space）。 |
+| `at` | | 3D 位置 `[x, y, z]`，見「3D 空間」。 |
 | `text` | ✔（沒有 `image` 時） | 純文字，以 `textContent` 顯示。只有圖片時省略。 |
 | `image` | | 圖片 id，即 `images/` 下不含 `.webp` 的檔名，只能用小寫英數、`_`、`-`（不是路徑）。和 `text` 可並存；點圖片會展開到全螢幕。 |
 
 圖片由編輯模式上傳（`tools/serve.py --edit`）：轉成長邊 ≤ 2048 的 WebP、去除 EXIF／GPS，檔名自動產生、不覆蓋既有檔。
 `image` 是選用欄位，只有 `text` 的舊資料不用改，所以 `schemaVersion` 不變。
+
+### 3D 空間（選用）
+
+> 狀態：已實作，已在無頭 Chromium（軟體繪圖）測過；還沒用真的顯示卡與手機測，網站上也還沒有空間資料。設計見 `docs/decisions/0002-house-3d.md`。
+
+node 有 `space` 時，用 3D 模型取代全景圖，node 就是空間裡的一個站立位置。沒有這些欄位的 node 和以前完全一樣，所以 `schemaVersion` 不變。
+`pano` 仍然必填：載入失敗、`view=pano`、編輯模式都用環景。
+
+```json
+{ "spaces": { "demo-a": { "floor": "1f", "status": "draft", "neighbors": ["demo-b"] } },
+  "nodes": { "hall1": { "space": "demo-a", "eye": [1.5, 1.55, -2], "panoYaw": 0 } } }
+```
+
+（數值是假的範例。）座標是**全屋座標**：公尺、Y 朝上、−Z 朝屋內，所有空間共用一個原點。
+
+| 欄位 | 必填 | 說明 |
+|---|---|---|
+| `spaces.<id>` | | 空間 id：小寫英數、`_`、`-`，發佈後不改名。 |
+| `spaces.<id>.floor` | ✔ | 對應 `floors[].id`。 |
+| `spaces.<id>.status` | ✔ | `ready`：訪客按切換鈕就看得到；`draft`：只有網址加 `?view=3d` 才顯示。 |
+| `spaces.<id>.neighbors` | | 走得過去的相鄰空間，要雙向列出。樓梯這類沒有站點的空間也要列，否則不會載入、走不過去。兩邊之間沒有出口量過 `at` 時，一進來就先載。 |
+| `spaces.<id>.sees` | | 沒有門擋住、站在裡面就看得到的隔壁（`neighbors` 的一部分，最先看到的排前面）。一進來就依序載入外殼與家具的形狀，家具的貼圖走近才抓；高低差一層的（樓梯另一頭）等往那邊走、或走到一半才載。預設開著的拉門也算；關著的門、門簾後面不算。 |
+| `spaces.<id>.simple` | | 從這裡看得到、要先用「有顏色的簡化版」代替的空間 id 清單（不限 `neighbors`）。檔案是 `far/far-<空間 id>.glb`，全棟共用一份，只下載一次。這間能走動就抓；真的那間載好換成真的，離開再換回來。有簡化版的不再顯示 `backdrop_<空間 id>`；沒列的照樣用 `backdrop`；`backdrop` 裡列過的也留著，站在隔壁、隔壁沒列那一份時要靠它擋住。 |
+| `spaces.<id>.far` | | 從這裡看得到的窗外遠景包：`far-street`（對街）、`far-rear`（屋後），檔案是 `far/<名稱>.glb`，全屋共用。這間和 `sees` 都載好後才載，載過就留著。 |
+| `spaces.<id>.hides` | | 腳踩在這間的某個範圍裡時，隔壁（或隔壁的隔壁：走樓梯時上下兩層會同時載著）哪些物件整個被牆擋住、不用畫：`{ "<隔壁 id>": { "parts": [物件名稱…], "area": [x 最小, z 最小, x 最大, z 最大] } }`（全屋座標）。不同物件的範圍不同時，隔壁 id 後面改放清單 `[{ parts, area }, …]`，範圍可以重疊。走出 `area` 的那一幀就畫回來。只列確認過從 `area` 每個走得到的位置都看不到的，並離看得到的位置（門口）至少 0.5 m。 |
+| `spaces.<id>.fixed` | | `true`：固定站點。站在 `eye` 上只能轉頭、不能走動，眼睛就在 `eye` 的高度（不看地面，也不用 1.55 m）。給天花太低、站不直的地方用，靠出口標記進出。 |
+| `spaces.<id>.bodyRadius` | | 碰到這間的牆和家具時，人的身體半徑（公尺，0.13～0.22），預設 0.22。只給東西堆得很滿、照實擺就走不過去的房間用。 |
+| `spaces.<id>.outsideLight` | | 被看的空間給所有其他空間的預設線性亮度倍率。正數，預設 1，走進這間時恢復 1。舊導覽未加方向設定且倍率均不超過 1 時沿用原本只調烘焙材質的行為。 |
+| `spaces.<id>.viewLight` | | 站在這裡看其他空間的線性亮度倍率，格式為 `{"被看的空間代號": 正數}`。要連色調一起調時，正數換成 `[紅, 綠, 藍]` 三個正數（例如 `[0.3, 0.31, 0.48]`）；`skyFrom` 指到的那間只能用一個數。優先於對方的 `outsideLight`。反向另設，不能指定自己。 |
+| `spaces.<id>.skyFrom` | | 指定本空間 `viewLight` 裡的一個空間代號，讓本空間整片漸層天空和所有 `far` 遠景包跟它用同一倍率。省略時窗外倍率為 1。簡化版 `simple` 仍跟它代替的空間。 |
+| `spaces.<id>.viewFade` | | 走進或走出這個空間時，亮度漸變幾秒（0.45～3）。省略為 0.45；兩邊不同時用比較長的。明暗差很多的門口（例如 8 倍）才需要拉長。 |
+| `spaces.<id>.baked` | | `true`：光影烘好了，要讀 `space.json` 與共用材質。省略＝灰模，用模型自己的顏色。 |
+| `spaces.<id>.photo` | | `true`：這間有照片投影，家具出來以後多載一個 `photo.glb`（隔壁的走近才抓，大小寫在 `space.json` 的 `bytes.photo`），裡面的面直接貼現場照片。顏色已含現場光線，所以不乘光影圖、不做色調轉換，只跟著 `viewLight`／`outsideLight` 變亮變暗。輪廓用貼圖的透明度切（`alphaMode: MASK`）。被照片取代的物件不要留在 `props.glb`。載不到時只少這些面，其他照常。照片裡的文件、入鏡的人要先遮好。 |
+| `spaces.<id>.generator` | | 測試用：改用程式產生的假房間（`test-a`～`test-d`），不讀檔案。只能用在 `draft`。 |
+| `node.space`、`node.eye` | | 所在空間與眼睛位置，兩個要一起出現。站上去時以腳下的地面為準，眼高固定 1.55 m（不會高過碰撞高度，見 `collision.js` 的 `BODY`）。 |
+| `node.panoYaw` | | 全景圖中朝向 −Z 的 yaw，預設 0。3D 裡的方向：θ = `yaw − panoYaw`，向量 = (sinθ·cos p, sin p, −cosθ·cos p)，所以 `initialView`／`arriveView` 兩種模式共用。照片和 3D 互相切換時也靠它保持看的方向，見 `docs/view-switch.md`。 |
+| `exits[].at`、`infos[].at` | | 標記的 3D 位置。省略時從 `eye` 沿 yaw／pitch 放在 2～2.4 m 外（可能在牆裡而看不到，正式資料要量）。離通往隔壁空間的出口 3 m 內會先載入隔壁，也靠 `at` 判斷。 |
+
+檔案：`shell.glb`（外殼）、`col.glb`（簡化碰撞模型）必要，`props.glb`（家具）沒有就略過；`photo.glb`（照片投影）只在 `photo: true` 時載入。支援 meshopt 與 KTX2。
+
+**從室內看出去的曝光**。例如在假房間 A 的空間設定中加上以下欄位，B 是窗外，C 是較暗的隔間。
+
+```json
+{
+  "viewLight": {"demo-b": 4.5, "demo-c": 0.35},
+  "skyFrom": "demo-b"
+}
+```
+
+站在 A 時，A 的窗框和窗紗維持原亮度，B 及窗外一起變亮，C 變暗。每個物件依所屬模型決定。走進 B 時，若 B 沒有指定 `skyFrom`，天空與遠景都回到 1。曝光不改變空間的載入範圍，仍須在 A 列出看得到的遠景包。單一視角共用一片天空，不能讓兩扇窗各自採用不同的天空亮度。
+
+人走動時以腳下空間為準，連續穩定約 80 毫秒才換目標，約 450 毫秒完成漸變。低幀率時每格最多推進 1/30 秒。直接跳站則在遮罩期間換好。先在線性空間乘倍率，再使用網站原有的色調轉換。平面倒影跟著調整，已烘好的反射圖不另行重算。簡化版與有指定對象的墊底模型沿用同一倍率，墊底仍保留原本的固定底色，無法還原正式材質細節。
+
+**靠近淡出的掛物**：靜止的 GLB 節點可設 `extras.nearFade = true`，套用到該節點包含的網格。只有布要淡出時，掛鉤等不跟著淡出的東西要放在節點外。若同一件物品拆成多個節點，每個節點都要標記，並在同一份 GLB 內設相同的非空字串 `extras.nearFadeGroup`。省略群組時各節點獨立。這是節點設定，不能寫在材質上，也不要套在拉門、骨架動畫等會移動的物件上。
+
+鏡頭距最近三角面 60 公分以外維持原貌，25 公分以內完全隱藏。這只改變繪製，不改點擊或碰撞。要能穿過的掛物不應加入 `col.glb`。實作和測試見[掛物淡出](near-fade.md)。
+
+**拉門**：`props.glb` 的節點 `door_<門>_<片>` 有 extras `slide_axis`（`x`／`y`／`z`，本地軸）、`slide_open`、`slide_closed`（離滑軌起點幾公尺）就會動，檔案裡要停在打開的位置。
+一開始就要關著的門，再加 `slide_start: "closed"`（檔案裡的位置不變，照樣停在打開的位置）；沒寫就是開著。只有一組光影圖時檔名一律用 `lm_open.png`，不管烘的時候門是開是關。
+`col.glb` 裡 `col_door_<門>_<片>` 帶同樣的 extras，碰撞會跟著走。名稱去掉最後一段相同的是同一扇門，點任何一片就一起開關。門縫小於 0.6 m 不能過。
+
+#### space.json（`baked` 的空間，由 `tools/build3d` 產生）
+
+```json
+{ "range": 8, "door": "demo-b/door_paper", "mirror": "M_floor_demo", "backdrop": "backdrop.glb",
+  "lightmaps": { "open": ["lm_open@low.ktx2", "lm_open@2k.ktx2"], "closed": ["lm_closed@low.ktx2", "lm_closed@2k.ktx2"] },
+  "probes": [{ "file": "probe_0.ktx2", "center": [1, 1.5, -2], "min": [0, 0, -4], "max": [2, 2.6, 0] }] }
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `range` | 光影圖與反射圖的編碼倍率，檔案 = sRGB(值 ÷ `range`)，預設 8。 |
+| `lightmaps.open` | 平常（門打開）的光影圖，用第二組 UV。由低畫質到高畫質：先顯示第一張，最後一張在背景載入。省略＝沒有烘光，用即時燈光。 |
+| `lightmaps.closed`、`door` | 門關上的光影圖，與影響它的門（`空間 id/door_名稱`，可以在別的空間）。兩個要一起出現；第一次碰門才下載最後一張。 |
+| `probes` | 反射圖，最多 2 張，交界處慢慢換過去。等距圓柱、畫面中央朝 −Z、**第一列是畫面最下面**。`center`、`min`、`max` 是全屋座標。 |
+| `backdrop` | 固定是 `backdrop.glb`：隔壁載好之前放在門洞外的粗略模型，免得看到一片空白。不受光，亮度 = 頂點顏色（線性）× 節點 extras 的 `color_scale`。節點取名 `backdrop_<隔壁的空間 id>`，那間載好就藏起來；屋外那塊叫 `backdrop_outside`，等外觀模型載好才藏；對街那塊叫 `backdrop_far-street`，遠景包載好就藏。`tools/check_space.py` 規定 `sees` 的每一間都要有一塊、名稱都要對得到空間。來源資料夾有這個檔就會自動寫入。 |
+| `lights` | 燈的位置（全屋座標，最多 4 個），由壓縮工具從 `M_lamp_glass` 的燈罩算出來。給有 `relief` 的材質用。 |
+| `bounds`、`bytes`、`materials` | 壓縮時自動算，給「多早開始抓這個隔壁」用：範圍（`min`、`max`）、各階段的下載量（`first` 能走進去、`shape` 家具形狀、`detail` 高品質光影圖，不含共用材質）、外殼（`shell`）與家具（`props`）用到的材質。三個都有才會照走路速度與 10 Mbps 推算；省略時看出口的 `at`。 |
+| `mirror` | 哪個材質的地板做平面反射（只有電腦）。地板要是同一個高度的平面。 |
+
+#### far/（窗外遠景，全屋共用）
+
+每包一個 `.glb`，全屋座標，一個網格、一個材質（一次繪製），沒有碰撞、不受光。亮度 = 底色貼圖 × 頂點顏色（可省略）× 節點 extras 的 `color_scale`。貼圖照材質名稱從 `materials.json` 找，兩包共用同一張。
+
+#### materials.json（全屋共用）
+
+材質名稱（和模型裡的相同）→ 設定。沒列出的材質用模型裡的顏色、粗糙度與金屬度。
+
+**變色版**：GLB 材質的 extras 有 `texture`（另一個材質的名稱）時，用那個材質的貼圖與設定，再乘 GLB 的 `baseColorFactor`。貼圖只下載、只占一份記憶體，不用另外列；要不同的設定才用變色版自己的名稱列出。
+
+**進地板倒影**：電腦版的地板即時倒影只畫外殼、燈、門、窗簾和半透明的東西。其他一定要出現在倒影裡的（例如固定打開、擋在亮窗前的門片），GLB 節點的 extras 寫 `mirror: true`。每件都會多畫一次，只標少數幾件。
+
+**借別間的反射圖**：GLB 材質的 extras 有 `probe`（空間 id，如 `outside`）時，用那個空間的反射圖和範圍（有兩張就照位置取用），不用自己這間的。大門朝外那一面的金屬和玻璃要映出騎樓時用。只抓一份，兩間都用到也不會重複下載；抓不到就用自己這間的。
+
+**跟別間一樣亮**：GLB 材質的 extras 有 `lightAs`（空間 id，如 `outside`）時，這個材質的明暗跟那個空間，不跟自己這間。`viewLight` 會把整間一起壓暗，大門朝外那一面的鋁框、玻璃要標 `"lightAs": "outside"`，站在騎樓看才不會變黑。朝屋裡那一面要用另一個材質，不要標。
+
+| 欄位 | 說明 |
+|---|---|
+| `basecolor`、`normal`、`arm` | 貼圖檔名。ARM 只讀 R（AO）與 G（粗糙度）。 |
+| `roughness`、`metalness`、`normalScale`、`opacity` | 覆蓋數值。有 ARM 時粗糙度預設 1（完全照貼圖）、金屬度預設 0（有 `metal` 時照貼圖）。 |
+| `metal` | `true`＝ARM 的藍色有金屬（鏡子、門把、燈架），網頁要讀它。壓縮時自動判斷；省略就當成全部不是金屬。 |
+| `small` | 底色的小圖檔名（長邊四分之一，原圖 1024 以上才有），壓縮時自動做。站在隔壁時先用它；走近到看得出模糊之前換成 `basecolor`，走進去一律用 `basecolor`。省略時隔壁也直接用 `basecolor`。 |
+| `average` | 貼圖的平均色，壓縮時自動算：`basecolor`、`arm` 各是 `[r, g, b]`（0～255，和貼圖同樣的編碼；底色有透明度時多第 4 個數）。家具的貼圖下載完之前先用它；省略時等貼圖到了才顯示。 |
+| `bytes` | 這個材質的貼圖合計多大，壓縮時自動算。 |
+| `blend` | `true`：半透明混合（竹紋紙、窗紗），不透明度看底色的 alpha 與 `opacity`。貼圖已經有 alpha 就不要再寫 `opacity`。 |
+| `relief` | `true`：依 `space.json` 的 `lights` 補回凹凸的明暗（光影圖沒有方向，凹凸會變平）：法線貼圖的，以及比光影圖一格還細的模型起伏（線板的溝；壓縮時把「一格裡的平均方向」存成頂點屬性 `_FLAT`，畫得出來的寬面不受影響）。每盞燈多幾個運算，只給凹凸明顯的材質用，例如浮雕天花、木作線板。 |
+| `paper` | 會透光的花紋紙：這側的光照反射率、另一側的光照透光率，花紋深淺才會跟著門開關變。`cover` 花紋占的面積、`front` 這側反射出來的亮度（對 Blender 調）、`leaf`／`base` 花紋與紙底各自的 `color`（底色貼圖，線性）、`reflect`、`transmit`。 |
+
+在 3D 裡走動時，最近的 node 會變成目前位置：同一個空間內只改網址，走進另一個空間才增加一筆上一頁紀錄。
 
 ### object（3D 互動物件）— 草案
 
@@ -144,6 +263,9 @@ site/tours/<tour-id>/images/     資訊點圖片：<image-id>.webp
 - 全景圖檔案不存在（`@2k` 與 `@4k` 都要有）；`objects[].model`、`infos[].image` 檔案不存在。
 - 資訊點沒有 `text` 也沒有 `image`；`image` 不是合法的圖片 id。
 - 同一個 node 內 `objects[].id` 重複。
+- `spaces` 的 floor、status、neighbors 不正確或不是雙向；`sees` 裡有不在 `neighbors` 的；`far` 不是 `far-` 開頭的名稱清單，或檔案不存在；`simple` 列了自己或不存在的空間，或檔案不存在；`hides` 列的不是隔壁或隔壁的隔壁，或 `parts`、`area` 格式不對；`fixed` 不是 true／false；`bodyRadius` 不在 0.13～0.22；`outsideLight` 或 `viewLight` 的倍率不是正數、`viewLight` 指向自己或不存在的空間、`skyFrom` 沒列在 `viewLight`、`viewFade` 不在 0.45～3；`node.space` 不存在；`space` 與 `eye` 沒有一起出現；`eye`／`at` 不是 3 個數字；`generator` 用在 `ready`。
+- 沒有 `generator` 的空間缺少 `shell.glb` 或 `col.glb`。
+- `baked` 的空間：`space.json` 或 `materials.json` 列出的檔案不存在，或 `space.json` 的內容不符合上表。
 - yaw / pitch 超出範圍；`schemaVersion` 不是本程式支援的版本。
 
 檔案是否存在要發網路請求，由同檔的 `checkAssets()` 檢查：測試（`tests/test_tour_data.py`）會跑，瀏覽網站時不跑。

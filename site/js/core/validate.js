@@ -1,7 +1,7 @@
 // 導覽資料驗證：規則見 docs/tour-schema.md「驗證規則」。
 // 這是唯一一份驗證邏輯：瀏覽器載入時與 tests/ 都用這個模組，不要在別處另寫一份。
 
-import { IMAGE_ID_RE, PANO_SIZES, imageUrl, panoUrl } from './tour.js';
+import { IMAGE_ID_RE, PANO_SIZES, farUrl, imageUrl, materialUrl, panoUrl, spaceUrl } from './tour.js';
 
 export const SCHEMA_VERSION = 1;
 const EXIT_KINDS = ['door', 'stairs'];
@@ -10,6 +10,8 @@ const INTERACTIONS = ['info', 'goto', 'link', 'animation'];
 
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const isStr = v => typeof v === 'string' && v.length > 0;
+const isPoint = v => Array.isArray(v) && v.length === 3 && v.every(isNum);
+const SPACE_STATUS = ['ready', 'draft'];
 
 // 回傳 { errors: string[], warnings: string[] }
 export function validateTour(t) {
@@ -36,8 +38,55 @@ export function validateTour(t) {
     if (o.pitch !== undefined && (!isNum(o.pitch) || o.pitch < -90 || o.pitch > 90)) err(`${where}：pitch 必須在 [-90, 90]，目前是 ${o.pitch}`);
   };
 
+  // 3D 空間（選用）
+  const spaces = t.spaces || {};
+  for (const [id, s] of Object.entries(spaces)) {
+    const at = `spaces.${id}`;
+    if (!IMAGE_ID_RE.test(id)) err(`${at}：id 只能用小寫英數、_、-`);
+    if (!floorIds.has(s.floor)) err(`${at}：floor「${s.floor}」不在 floors 裡`);
+    if (!SPACE_STATUS.includes(s.status)) err(`${at}：status 必須是 ready 或 draft，目前是 ${s.status}`);
+    if (s.generator !== undefined && s.status === 'ready') err(`${at}：generator 是測試用的假房間，不能設成 ready`);
+    if (s.baked !== undefined && typeof s.baked !== 'boolean') err(`${at}：baked 必須是 true 或 false`);
+    if (s.baked && s.generator !== undefined) err(`${at}：generator 與 baked 不能一起用`);
+    for (const nb of s.neighbors || []) {
+      if (!spaces[nb]) err(`${at}.neighbors：「${nb}」不存在`);
+      else if (!(spaces[nb].neighbors || []).includes(id)) err(`${at}.neighbors：「${nb}」沒有把 ${id} 列為相鄰`);
+    }
+    for (const v of s.sees || []) if (!(s.neighbors || []).includes(v)) err(`${at}.sees：「${v}」要先列在 neighbors`);
+    if (s.far !== undefined && !(Array.isArray(s.far) && s.far.every(f => isStr(f) && /^far-[a-z0-9-]+$/.test(f)))) err(`${at}.far：要是遠景包名稱的清單，名稱是 far- 開頭`);
+    if (s.simple !== undefined && !(Array.isArray(s.simple) && s.simple.every(v => v !== id && spaces[v]))) err(`${at}.simple：要是別的空間 id 的清單`);
+    for (const [nb, h] of Object.entries(s.hides || {}).flatMap(([nb, v]) => [v].flat().map(h => [nb, h]))) {
+      const a = h && h.area;
+      if (!spaces[nb] || ![id, ...(s.neighbors || [])].some(n => ((spaces[n] || {}).neighbors || []).includes(nb))) err(`${at}.hides：「${nb}」要是隔壁，或隔壁的隔壁`);
+      if (!h || !Array.isArray(h.parts) || !h.parts.length || !h.parts.every(isStr)) err(`${at}.hides.${nb}：parts 要是物件名稱的清單`);
+      if (!Array.isArray(a) || a.length !== 4 || !a.every(isNum) || a[0] >= a[2] || a[1] >= a[3]) err(`${at}.hides.${nb}：area 要是 [x 最小, z 最小, x 最大, z 最大]`);
+    }
+    if (s.photo !== undefined && typeof s.photo !== 'boolean') err(`${at}：photo 必須是 true 或 false`);
+    if (s.fixed !== undefined && typeof s.fixed !== 'boolean') err(`${at}：fixed 必須是 true 或 false`);
+    if (s.bodyRadius !== undefined && !(isNum(s.bodyRadius) && s.bodyRadius >= 0.13 && s.bodyRadius <= 0.22)) err(`${at}：bodyRadius 要在 0.13～0.22 公尺`);
+    if (s.outsideLight !== undefined && !(isNum(s.outsideLight) && s.outsideLight > 0)) err(`${at}：outsideLight 要大於 0`);
+    if (s.viewLight !== undefined) {
+      if (!s.viewLight || typeof s.viewLight !== 'object' || Array.isArray(s.viewLight)) err(`${at}：viewLight 要是空間代號對應亮度倍率的物件`);
+      else for (const [target, gain] of Object.entries(s.viewLight)) {
+        if (!Object.hasOwn(spaces, target) || target === id) err(`${at}.viewLight：${target} 要是其他空間`);
+        const list = Array.isArray(gain) ? gain : [gain];
+        if ((Array.isArray(gain) && list.length !== 3) || !list.every(v => isNum(v) && v > 0)) err(`${at}.viewLight.${target}：倍率要大於 0，或是紅、綠、藍三個大於 0 的數`);
+      }
+    }
+    if (s.viewFade !== undefined && !(isNum(s.viewFade) && s.viewFade >= 0.45 && s.viewFade <= 3)) err(`${at}：viewFade 要是 0.45～3 秒`);
+    if (s.skyFrom !== undefined && (!isStr(s.skyFrom) || !Object.hasOwn(s.viewLight || {}, s.skyFrom) || Array.isArray(s.viewLight[s.skyFrom]))) err(`${at}：skyFrom 要指定 viewLight 裡的空間，而且倍率是一個數`);
+    // 有列隔壁就算有用到：樓梯這種空間本來就沒有站點
+    if (!(s.neighbors || []).length && !Object.values(nodes).some(n => n.space === id)) warn(`${at}：沒有任何 node 使用`);
+  }
+
+  const checkAt = (where, o) => { if (o.at !== undefined && !isPoint(o.at)) err(`${where}：at 必須是 3 個數字 [x, y, z]`); };
+
   for (const [id, n] of Object.entries(nodes)) {
     const at = `nodes.${id}`;
+    if (n.space !== undefined && !spaces[n.space]) err(`${at}：space「${n.space}」不在 spaces 裡`);
+    if ((n.space === undefined) !== (n.eye === undefined)) err(`${at}：space 與 eye 要一起出現`);
+    if (n.eye !== undefined && !isPoint(n.eye)) err(`${at}：eye 必須是 3 個數字 [x, y, z]`);
+    if (n.panoYaw !== undefined && !isNum(n.panoYaw)) err(`${at}：panoYaw 必須是數字`);
     if (!isStr(n.label)) err(`${at}：缺少 label`);
     if (!floorIds.has(n.floor)) err(`${at}：floor「${n.floor}」不在 floors 裡`);
     if (!isStr(n.pano)) err(`${at}：缺少 pano`);
@@ -49,6 +98,7 @@ export function validateTour(t) {
       if (!nodes[e.to]) err(`${w}：目標「${e.to}」不存在`);
       if (e.kind !== undefined && !EXIT_KINDS.includes(e.kind)) err(`${w}：kind「${e.kind}」不認得`);
       checkDir(w, e);
+      checkAt(w, e);
       if (e.arriveView) checkDir(`${w}.arriveView`, e.arriveView);
       if (targets.has(e.to)) warn(`${w}：同一個 node 有兩個通往「${e.to}」的出口`);
       targets.add(e.to);
@@ -60,6 +110,7 @@ export function validateTour(t) {
       if (info.type === 'text' && !isStr(info.text) && info.image === undefined) err(`${w}：缺少 text（或 image）`);
       if (info.image !== undefined && !(isStr(info.image) && IMAGE_ID_RE.test(info.image))) err(`${w}：image 必須是圖片 id（小寫英數、_、-），不能是路徑`);
       checkDir(w, info);
+      checkAt(w, info);
     });
 
     const objIds = new Set();
@@ -95,6 +146,30 @@ export function validateTour(t) {
   return { errors, warnings };
 }
 
+const spaceFiles = m => [...(m.backdrop ? [m.backdrop] : []), ...Object.values(m.lightmaps || {}).flat(), ...(m.probes || []).map(p => p.file)];
+
+// space.json 的內容（格式見 docs/tour-schema.md）。回傳錯誤訊息陣列
+export function checkSpaceMeta(m, defs = {}) {
+  const errors = [], list = v => Array.isArray(v) && v.length > 0 && v.every(isStr);
+  if (m.range !== undefined && !(isNum(m.range) && m.range > 0)) errors.push('range 必須是大於 0 的數字');
+  if (m.lightmaps && !list(m.lightmaps.open)) errors.push('lightmaps.open 必須是檔名清單');
+  if (m.lightmaps && m.lightmaps.closed !== undefined && !list(m.lightmaps.closed)) errors.push('lightmaps.closed 必須是檔名清單');
+  if (!!(m.lightmaps && m.lightmaps.closed) !== !!m.door) errors.push('lightmaps.closed 與 door 要一起出現');
+  if (m.door !== undefined && !/^[a-z0-9_-]+\/door_[a-z0-9_]+$/.test(m.door)) errors.push('door 的格式是「空間 id/door_名稱」');
+  if (m.backdrop !== undefined && m.backdrop !== 'backdrop.glb') errors.push('backdrop 只能是 backdrop.glb');
+  if ((m.probes || []).length > 2) errors.push('probes 最多 2 張');
+  (m.probes || []).forEach((p, i) => {
+    if (!isStr(p.file) || ![p.center, p.min, p.max].every(isPoint)) errors.push(`probes[${i}] 要有 file、center、min、max`);
+    else if (!p.center.every((v, k) => p.min[k] < v && v < p.max[k])) errors.push(`probes[${i}] 的 center 不在 min～max 裡面`);
+  });
+  if (m.lights !== undefined && !(Array.isArray(m.lights) && m.lights.length <= 4 && m.lights.every(isPoint))) errors.push('lights 是最多 4 個座標');
+  if (m.bounds !== undefined && !(isPoint(m.bounds.min) && isPoint(m.bounds.max))) errors.push('bounds 要有 min、max 兩個座標');
+  if (m.bytes !== undefined && !['first', 'shape', 'detail'].every(k => isNum(m.bytes[k]) && m.bytes[k] >= 0)) errors.push('bytes 要有 first、shape、detail');
+  if (m.materials !== undefined && !['shell', 'props'].every(k => Array.isArray(m.materials[k]) && m.materials[k].every(isStr))) errors.push('materials 要有 shell、props 兩個材質名稱清單');
+  if (m.mirror !== undefined && !defs[m.mirror]) errors.push(`mirror「${m.mirror}」不在 materials.json 裡`);
+  return errors;
+}
+
 // 檢查資料引用的檔案是否存在（會發 HEAD 請求）。回傳錯誤訊息陣列。
 export async function checkAssets(t, fetchFn = fetch) {
   const urls = new Map();
@@ -103,7 +178,30 @@ export async function checkAssets(t, fetchFn = fetch) {
     (n.infos || []).forEach((info, i) => { if (info.image) urls.set(imageUrl(t, info.image), `nodes.${id}.infos[${i}].image`); });
     for (const o of n.objects || []) urls.set(o.model, `nodes.${id}.objects.${o.id}.model`);
   }
+  for (const [id, s] of Object.entries(t.spaces || {})) {
+    if (!s.generator) for (const f of ['shell', 'col']) urls.set(spaceUrl(t, id, `${f}.glb`), `spaces.${id}`);
+    for (const f of s.far || []) urls.set(farUrl(t, f), `spaces.${id}.far`);
+    if (Array.isArray(s.simple)) for (const v of s.simple) urls.set(farUrl(t, `far-${v}`), `spaces.${id}.simple`);
+  }
   const missing = [];
+  // 烘好的空間：space.json 與 materials.json 列出的檔案也要在
+  const json = async (url, where) => {
+    const r = await fetchFn(url).catch(() => null);
+    if (!r || !r.ok) { missing.push(`${where}：找不到檔案 ${url}`); return null; }
+    try { return await r.json(); } catch { missing.push(`${where}：${url} 不是正確的 JSON`); return null; }
+  };
+  const baked = Object.entries(t.spaces || {}).filter(([, s]) => s.baked && !s.generator).map(([id]) => id);
+  if (baked.length) {
+    const defs = await json(materialUrl(t, 'materials.json'), 'materials');
+    for (const [name, d] of Object.entries(defs || {})) {
+      for (const f of [d.basecolor, d.small, d.normal, d.arm]) if (f) urls.set(materialUrl(t, f), `materials.${name}`);
+    }
+    await Promise.all(baked.map(async id => {
+      const meta = await json(spaceUrl(t, id, 'space.json'), `spaces.${id}`);
+      for (const f of meta ? spaceFiles(meta) : []) urls.set(spaceUrl(t, id, f), `spaces.${id}`);
+      for (const m of meta ? checkSpaceMeta(meta, defs || {}) : []) missing.push(`spaces.${id}/space.json：${m}`);
+    }));
+  }
   await Promise.all([...urls].map(async ([url, where]) => {
     const r = await fetchFn(url, { method: 'HEAD' }).catch(() => null);
     if (!r || !r.ok) missing.push(`${where}：找不到檔案 ${url}`);

@@ -26,11 +26,2758 @@
     }
   ],
   "aiNotes": "這是一棟四層樓老透天厝的 360 度虛擬導覽：\n- 戶外／1F：門口停著機車與汽車，進門是玄關；左手邊是大廳（沙發、電視、木雕），往裡走是餐廳（圓桌、冰箱）、綠色櫥櫃的廚房，廚房旁有廁所，後面是堆放雜物的棚子與種盆栽的花園。\n- 2F：魚骨拼木地板走道，旁邊是竹紋拉門的和室，一端是阿嬤房間，另一端是舊餐廳、廁所、舊廚房，再出去是放洗衣機、晾衣服的陽台。\n- 3F：走道一端是大房間（有陽臺窗）與小房間，另一端是放大桌的空間，連到廁所、浴室、露臺（綠色地磚、盆栽、晾衣）；廁所門上方有一間儲物間。\n- 4F：小房間、衛生間、大房間，大房間再進去是書房。\n路線：\n- 1F 上 2F：從玄關的樓梯，上去是「2F往下」。\n- 2F 上 3F：走道靠阿嬤房間那端的「2F往上」，上去是「三樓往下」。\n- 3F 上 4F：走道另一端、大房間與小房間門口的「三樓往上」，上去是 4F 小房間。\n- 每個空間都能走門到達，也可以用左上角的選單直接跳過去。",
+  "spaces": {
+    "2f-corridor": {
+      "floor": "2f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "2f-dining",
+        "2f-grandma",
+        "2f-washitsu",
+        "stair-1-2",
+        "stair-2-3"
+      ],
+      "sees": [
+        "2f-washitsu",
+        "2f-dining",
+        "stair-2-3",
+        "stair-1-2"
+      ],
+      "simple": [
+        "2f-washitsu",
+        "2f-dining",
+        "stair-2-3",
+        "stair-1-2",
+        "2f-toilet",
+        "2f-kitchen",
+        "2f-grandma",
+        "3f-corridor",
+        "stair-3-4",
+        "1f-foyer",
+        "outside"
+      ],
+      "hides": {
+        "2f-dining": [
+          {
+            "parts": [
+              "prop_cloth_floral_1f",
+              "prop_cloth_purple",
+              "prop_lamp_glass",
+              "prop_mirror",
+              "prop_plain_0.4",
+              "prop_plain_0.85",
+              "prop_plain_0.9",
+              "prop_wicker",
+              "shell_ceiling_panel_2f",
+              "shell_hatch_dark",
+              "shell_tile_white_2f",
+              "shell_wood_arch",
+              "shell_wood_rose"
+            ],
+            "area": [
+              -0.93,
+              -2.3,
+              0.44,
+              -0.2
+            ]
+          },
+          {
+            "parts": [
+              "shell_ceiling_panel_2f",
+              "shell_tile_white_2f"
+            ],
+            "area": [
+              -2.2,
+              -3.1,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "shell_hatch_dark"
+            ],
+            "area": [
+              -2.2,
+              -6.7,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "shell_wood_rose"
+            ],
+            "area": [
+              -2.2,
+              -4.3,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_floral_1f",
+              "prop_leather_black",
+              "prop_plain_0.9",
+              "prop_wood_rose"
+            ],
+            "area": [
+              -2.2,
+              -5.5,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_purple",
+              "prop_plain_0.85"
+            ],
+            "area": [
+              -2.2,
+              -4.4,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_glass_smoke",
+              "prop_mirror",
+              "prop_wicker"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_lamp_glass"
+            ],
+            "area": [
+              -2.2,
+              -5.1,
+              0.3,
+              -0.6
+            ]
+          }
+        ],
+        "2f-grandma": [
+          {
+            "parts": [
+              "prop_wood_wardrobe"
+            ],
+            "area": [
+              -0.93,
+              -2.3,
+              0.44,
+              -1.95
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_folded_148b2659_363a54",
+              "prop_cloth_pillow_f9b00afa_46eab8",
+              "prop_cloth_pillow_f9b00afa_b76779",
+              "prop_cloth_pillow_f9b00afa_c432b9",
+              "prop_coat_orange"
+            ],
+            "area": [
+              -0.93,
+              -2.3,
+              0.44,
+              -0.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_pillow_4c1eead0_160de8",
+              "prop_glass_dark",
+              "prop_wood_pine",
+              "shell_wood_pine"
+            ],
+            "area": [
+              -0.93,
+              -2.3,
+              0.44,
+              -0.2
+            ]
+          },
+          {
+            "parts": [
+              "shell_ceiling_tan"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -4.3
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_folded_148b2659_363a54",
+              "prop_film_pillow",
+              "prop_glass_dark",
+              "prop_pillow_marl",
+              "prop_pillow_teal",
+              "shell_wood_pine"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_blanket_scroll",
+              "prop_cloth_cover_3f4fa9a6_6027e6",
+              "prop_cloth_floral_1f",
+              "prop_cloth_stripe_2f",
+              "prop_glass_frosted",
+              "prop_keep_2f_grandma",
+              "prop_lamp_glass",
+              "prop_leather_brown",
+              "prop_plain_0.95",
+              "prop_shawl_sequin",
+              "prop_wood_trim"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -2.5
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_bed_2f",
+              "prop_cloth_lemon",
+              "prop_coat_quilt"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_bow_2f",
+              "prop_cloth_check_2f",
+              "prop_cloth_cover_ef2ab53f_982878",
+              "prop_lace_trim",
+              "prop_piping",
+              "prop_wicker"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -1.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_wood_pine"
+            ],
+            "area": [
+              -2.2,
+              -3.1,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_wood_walnut_2f"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -5.1
+            ]
+          }
+        ],
+        "2f-washitsu": [
+          {
+            "parts": [
+              "backdrop_3f-corridor",
+              "backdrop_3f-smallroom",
+              "backdrop_3f-table",
+              "door_shoji_l_2",
+              "door_shoji_r_2",
+              "prop_brass",
+              "prop_lamp_glass",
+              "prop_plastic_white",
+              "prop_shoji_paper",
+              "prop_ws_packyellow",
+              "prop_ws_silver",
+              "shell_ceiling_emboss",
+              "shell_shoji_paper",
+              "shell_wall_plaster"
+            ],
+            "area": [
+              -0.93,
+              -2.3,
+              0.44,
+              -0.2
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_cover_7fb4b792_c282a5",
+              "prop_keep_2f_washitsu",
+              "prop_paint_gold",
+              "prop_wood_cabinet"
+            ],
+            "area": [
+              -0.93,
+              -0.55,
+              0.44,
+              -0.2
+            ]
+          },
+          {
+            "parts": [
+              "shell_ceiling_emboss"
+            ],
+            "area": [
+              -2.2,
+              -2,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_shoji_paper",
+              "shell_shoji_paper"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_brass",
+              "prop_ws_packyellow"
+            ],
+            "area": [
+              -2.2,
+              -3.6,
+              0.3,
+              -0.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_cover_603b6254_fed3c4",
+              "prop_plain_1"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -5.5
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_cover_7fb4b792_c282a5",
+              "prop_glass_smoke",
+              "prop_paint_gold",
+              "prop_plain_0.8",
+              "prop_wood_cabinet_line"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -5.7
+            ]
+          },
+          {
+            "parts": [
+              "prop_keep_2f_washitsu"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.3,
+              -5.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_lamp_glass",
+              "prop_plastic_white",
+              "prop_ws_silver"
+            ],
+            "area": [
+              -2.2,
+              -3.1,
+              0.3,
+              -0.6
+            ]
+          }
+        ],
+        "3f-corridor": [
+          {
+            "parts": [
+              "shell_wallpaper_stripe",
+              "shell_wallpaper_vine"
+            ],
+            "area": [
+              -0.93,
+              -2.3,
+              0.44,
+              -1.25
+            ]
+          },
+          {
+            "parts": [
+              "prop_art_3f",
+              "prop_cardboard",
+              "prop_cloth_hearts",
+              "prop_cloth_sheer",
+              "prop_goods",
+              "prop_keep_3f_corridor",
+              "prop_keep_3f_smallroom",
+              "prop_lamp_glass",
+              "prop_paint_white",
+              "shell_cement_curb",
+              "shell_floor_tile_marble",
+              "shell_wallpaper_green",
+              "shell_wallpaper_rib"
+            ],
+            "area": [
+              -0.93,
+              -2.3,
+              0.44,
+              -0.2
+            ]
+          },
+          {
+            "parts": [
+              "prop_glass_pebble",
+              "shell_ceiling_emboss_scroll"
+            ],
+            "area": [
+              -0.93,
+              -1.25,
+              0.44,
+              -0.2
+            ]
+          }
+        ],
+        "3f-table": [
+          {
+            "parts": [
+              "prop_alu_beige",
+              "prop_art_3f",
+              "prop_cardboard",
+              "prop_cloth_leaf",
+              "prop_door_gauze",
+              "prop_glass_frosted",
+              "prop_glass_window",
+              "prop_keep_3f_table",
+              "prop_lamp_glass",
+              "prop_tile_checker",
+              "prop_wicker",
+              "shell_cement_curb",
+              "shell_floor_tile_marble",
+              "shell_wallpaper_grain",
+              "shell_wallpaper_green",
+              "shell_wallpaper_rib"
+            ],
+            "area": [
+              -0.93,
+              -2.3,
+              0.44,
+              -0.2
+            ]
+          },
+          {
+            "parts": [
+              "shell_ceiling_emboss_scroll"
+            ],
+            "area": [
+              -0.93,
+              -1.25,
+              0.44,
+              -0.2
+            ]
+          },
+          {
+            "parts": [
+              "prop_glass_door_stair",
+              "shell_wallpaper_vine"
+            ],
+            "area": [
+              -0.93,
+              -0.9,
+              0.44,
+              -0.2
+            ]
+          },
+          {
+            "parts": [
+              "prop_door_stair",
+              "prop_door_stair_panel",
+              "prop_goods",
+              "prop_trim_3f",
+              "shell_trim_3f",
+              "shell_wallpaper_stripe"
+            ],
+            "area": [
+              -0.93,
+              -0.55,
+              0.44,
+              -0.2
+            ]
+          }
+        ],
+        "stair-1-2": [
+          {
+            "parts": [
+              "prop_cement_block_1f",
+              "prop_cement_side",
+              "prop_lamp_glass",
+              "prop_rail_fade_1f",
+              "prop_trim_3f",
+              "shell_board_mouth_1f",
+              "shell_cement_block_1f",
+              "shell_floor_mouth_1f",
+              "shell_stair_skirt",
+              "shell_stair_step",
+              "shell_step_worn_1f",
+              "shell_wall_chip_1f",
+              "shell_wall_white_1f",
+              "shell_wood_nook",
+              "shell_wood_nook_edge"
+            ],
+            "area": [
+              -2.2,
+              -5.9,
+              0.2,
+              -0.7
+            ]
+          },
+          {
+            "parts": [
+              "prop_cement_block_1f",
+              "prop_cement_side",
+              "shell_cement_block_1f",
+              "shell_wall_chip_1f",
+              "shell_wall_white_1f",
+              "shell_wood_nook",
+              "shell_wood_nook_edge",
+              "shell_wood_panel_lit_1f",
+              "shell_wood_stair_1f"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              -0.8,
+              -0.7
+            ]
+          },
+          {
+            "parts": [
+              "shell_stair_riser_1f",
+              "shell_trim_3f"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.2,
+              -0.7
+            ]
+          },
+          {
+            "parts": [
+              "prop_wood_ledge_1f",
+              "shell_wall_plaster"
+            ],
+            "area": [
+              -2.2,
+              -4.1,
+              0.2,
+              -0.7
+            ]
+          },
+          {
+            "parts": [
+              "shell_wood_panel_lit_1f",
+              "shell_wood_stair_1f"
+            ],
+            "area": [
+              -2.2,
+              -5.9,
+              0.2,
+              -2.1
+            ]
+          },
+          {
+            "parts": [
+              "prop_rail_fade_1f"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              -1.2,
+              -0.7
+            ]
+          }
+        ],
+        "stair-2-3": [
+          {
+            "parts": [
+              "prop_brass",
+              "prop_iron_black",
+              "prop_lamp_glass",
+              "shell_floor_mouth_soft_2f_23",
+              "shell_stair_panel_23",
+              "shell_stair_plaster_23",
+              "shell_stair_plaster_23_wall_soffit",
+              "shell_stair_skirt_23",
+              "shell_stair_step_23",
+              "shell_wood_frame_dark_23",
+              "shell_wood_frame_dark_23_trim_jamb",
+              "shell_wood_ply_23",
+              "shell_wood_rose"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.2,
+              -2.5
+            ]
+          },
+          {
+            "parts": [
+              "shell_stain_scuff"
+            ],
+            "area": [
+              -2.2,
+              -5.9,
+              0.2,
+              -2.5
+            ]
+          },
+          {
+            "parts": [
+              "prop_brass",
+              "prop_lamp_glass",
+              "shell_stair_panel_23",
+              "shell_stair_plaster_23_wall_soffit",
+              "shell_wood_ply_23",
+              "shell_wood_rose"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              -0.8,
+              -0.7
+            ]
+          },
+          {
+            "parts": [
+              "shell_stair_tread_23"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              0.2,
+              -3.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_iron_black"
+            ],
+            "area": [
+              -2.2,
+              -7.7,
+              -1.2,
+              -0.7
+            ]
+          },
+          {
+            "parts": [
+              "prop_paint_red_rail"
+            ],
+            "area": [
+              -2.2,
+              -6.7,
+              0.2,
+              -2.5
+            ]
+          }
+        ]
+      }
+    },
+    "2f-washitsu": {
+      "floor": "2f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "2f-corridor"
+      ],
+      "sees": [
+        "2f-corridor"
+      ],
+      "simple": [
+        "2f-corridor",
+        "2f-grandma",
+        "2f-dining"
+      ],
+      "viewLight": {
+        "2f-corridor": [
+          0.3,
+          0.31,
+          0.48
+        ]
+      }
+    },
+    "2f-dining": {
+      "floor": "2f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "2f-corridor",
+        "2f-kitchen",
+        "2f-toilet"
+      ],
+      "sees": [
+        "2f-corridor",
+        "2f-kitchen"
+      ],
+      "simple": [
+        "2f-corridor",
+        "2f-kitchen",
+        "2f-washitsu",
+        "garden",
+        "stair-1-2",
+        "outside-rear",
+        "2f-balcony",
+        "2f-grandma",
+        "2f-toilet",
+        "1f-dining"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    },
+    "2f-toilet": {
+      "floor": "2f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "2f-dining"
+      ],
+      "simple": [
+        "2f-corridor",
+        "2f-kitchen",
+        "2f-washitsu",
+        "2f-dining",
+        "1f-dining"
+      ]
+    },
+    "2f-kitchen": {
+      "floor": "2f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "2f-balcony",
+        "2f-dining"
+      ],
+      "sees": [
+        "2f-dining"
+      ],
+      "simple": [
+        "2f-dining",
+        "3f-terrace",
+        "2f-toilet",
+        "garden",
+        "outside-rear",
+        "2f-corridor",
+        "2f-washitsu",
+        "2f-balcony"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    },
+    "2f-balcony": {
+      "floor": "2f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "2f-kitchen",
+        "outside-rear"
+      ],
+      "sees": [
+        "outside-rear"
+      ],
+      "simple": [
+        "outside-rear",
+        "garden",
+        "2f-dining",
+        "2f-toilet",
+        "2f-kitchen"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    },
+    "3f-table": {
+      "floor": "3f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "3f-corridor",
+        "3f-loft",
+        "3f-terrace",
+        "3f-toilet",
+        "stair-2-3"
+      ],
+      "sees": [
+        "stair-2-3",
+        "3f-corridor"
+      ],
+      "simple": [
+        "stair-3-4",
+        "3f-bath",
+        "outside-rear",
+        "2f-balcony",
+        "3f-bigroom",
+        "3f-corridor",
+        "stair-2-3",
+        "3f-loft",
+        "3f-terrace",
+        "3f-toilet",
+        "2f-corridor"
+      ],
+      "far": [
+        "far-rear"
+      ],
+      "viewLight": {
+        "3f-terrace": 4.5,
+        "3f-loft": 0.35
+      },
+      "skyFrom": "3f-terrace"
+    },
+    "3f-terrace": {
+      "floor": "3f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "3f-table"
+      ],
+      "simple": [
+        "outside-rear",
+        "3f-bath",
+        "3f-loft",
+        "3f-corridor",
+        "3f-toilet",
+        "garden",
+        "3f-table"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    },
+    "3f-toilet": {
+      "floor": "3f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "3f-bath",
+        "3f-table"
+      ],
+      "sees": [
+        "3f-bath"
+      ],
+      "simple": [
+        "3f-bath",
+        "3f-terrace",
+        "outside-rear",
+        "3f-table"
+      ],
+      "far": [
+        "far-rear"
+      ],
+      "bodyRadius": 0.18
+    },
+    "3f-bath": {
+      "floor": "3f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "3f-toilet"
+      ],
+      "sees": [
+        "3f-toilet"
+      ],
+      "simple": [
+        "3f-toilet",
+        "outside-rear",
+        "3f-terrace",
+        "3f-table",
+        "3f-smallroom",
+        "2f-balcony"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    },
+    "3f-bigroom": {
+      "floor": "3f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "3f-corridor"
+      ],
+      "simple": [
+        "stair-3-4",
+        "stair-2-3",
+        "3f-table",
+        "3f-corridor",
+        "3f-smallroom"
+      ],
+      "far": [
+        "far-street",
+        "far-3f-window"
+      ],
+      "bodyRadius": 0.13,
+      "viewLight": {
+        "outside": 5.5
+      },
+      "skyFrom": "outside"
+    },
+    "3f-smallroom": {
+      "floor": "3f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "3f-corridor"
+      ],
+      "simple": [
+        "3f-corridor",
+        "3f-bigroom",
+        "stair-2-3",
+        "stair-3-4"
+      ],
+      "bodyRadius": 0.13
+    },
+    "3f-corridor": {
+      "floor": "3f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "3f-bigroom",
+        "3f-smallroom",
+        "3f-table",
+        "stair-3-4",
+        "stair-2-3"
+      ],
+      "sees": [
+        "3f-table",
+        "stair-3-4",
+        "stair-2-3"
+      ],
+      "simple": [
+        "stair-2-3",
+        "3f-table",
+        "stair-3-4",
+        "4f-smallroom",
+        "3f-bigroom",
+        "3f-smallroom",
+        "2f-corridor"
+      ],
+      "far": [
+        "far-street",
+        "far-rear"
+      ]
+    },
+    "4f-smallroom": {
+      "floor": "4f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "4f-bigroom",
+        "4f-wc",
+        "stair-3-4"
+      ],
+      "sees": [
+        "stair-3-4"
+      ],
+      "simple": [
+        "stair-3-4",
+        "outside-rear",
+        "3f-corridor",
+        "4f-bigroom",
+        "4f-wc"
+      ]
+    },
+    "4f-wc": {
+      "floor": "4f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "4f-smallroom"
+      ],
+      "simple": [
+        "outside-rear",
+        "4f-bigroom",
+        "stair-3-4",
+        "4f-smallroom"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    },
+    "4f-bigroom": {
+      "floor": "4f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "4f-smallroom",
+        "4f-study"
+      ],
+      "sees": [
+        "4f-study"
+      ],
+      "simple": [
+        "4f-wc",
+        "4f-smallroom",
+        "4f-study"
+      ],
+      "bodyRadius": 0.13
+    },
+    "4f-study": {
+      "floor": "4f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "4f-bigroom"
+      ],
+      "sees": [
+        "4f-bigroom"
+      ],
+      "simple": [
+        "4f-bigroom",
+        "4f-smallroom",
+        "outside",
+        "4f-wc"
+      ],
+      "far": [
+        "far-street"
+      ]
+    },
+    "1f-foyer": {
+      "floor": "1f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "1f-hall",
+        "outside",
+        "stair-1-2"
+      ],
+      "sees": [
+        "1f-hall",
+        "stair-1-2"
+      ],
+      "simple": [
+        "1f-hall",
+        "stair-1-2",
+        "1f-dining",
+        "2f-corridor",
+        "outside"
+      ],
+      "far": [
+        "far-street"
+      ],
+      "hides": {
+        "outside": {
+          "parts": [
+            "prop_palette_up_left",
+            "shell_palette_up_left",
+            "prop_palette_up_right",
+            "shell_palette_up_right",
+            "prop_palette_up_own",
+            "shell_palette_up_own"
+          ],
+          "area": [
+            -0.8,
+            -2.1,
+            0.8,
+            -1.1
+          ]
+        }
+      },
+      "viewLight": {
+        "outside": 8
+      },
+      "skyFrom": "outside",
+      "viewFade": 0.9
+    },
+    "1f-hall": {
+      "floor": "1f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "1f-dining",
+        "1f-foyer",
+        "outside",
+        "stair-1-2"
+      ],
+      "sees": [
+        "1f-foyer",
+        "1f-dining"
+      ],
+      "simple": [
+        "1f-kitchen",
+        "1f-dining",
+        "1f-foyer",
+        "outside",
+        "stair-1-2"
+      ],
+      "far": [
+        "far-street"
+      ],
+      "hides": {
+        "outside": [
+          {
+            "parts": [
+              "shell_palette_up_left",
+              "shell_palette_up_own"
+            ],
+            "area": [
+              -4.5,
+              -6.7,
+              0.8,
+              -1.7
+            ]
+          },
+          {
+            "parts": [
+              "shell_palette_up_own",
+              "prop_awning_olive",
+              "prop_iron_rusty",
+              "prop_awning_aqua",
+              "shell_paint_red_wall",
+              "prop_awning_lime"
+            ],
+            "area": [
+              -4.5,
+              -1.8,
+              0.8,
+              0.2
+            ]
+          },
+          {
+            "parts": [
+              "shell_palette_up_right",
+              "shell_palette_up_left",
+              "shell_tile_red_next"
+            ],
+            "area": [
+              -4.5,
+              -1.8,
+              0.8,
+              -0.5
+            ]
+          },
+          {
+            "parts": [
+              "shell_ceiling_arcade",
+              "shell_concrete_ramp"
+            ],
+            "area": [
+              -3.5,
+              -6.7,
+              -0.4,
+              -4
+            ]
+          },
+          {
+            "parts": [
+              "shell_concrete_even"
+            ],
+            "area": [
+              -3.5,
+              -6.7,
+              -0.4,
+              -2.2
+            ]
+          },
+          {
+            "parts": [
+              "prop_awning_blue",
+              "prop_concrete_even",
+              "prop_iron_rusty",
+              "prop_keep_4o_plate",
+              "prop_plain_0.45",
+              "shell_eave_peel",
+              "shell_paint_red_wall",
+              "shell_palette_up_left",
+              "shell_palette_up_own",
+              "shell_stain_drip",
+              "shell_stain_rust",
+              "shell_steel_panel_b",
+              "shell_tile_red",
+              "shell_tile_red_next",
+              "shell_tile_white_brick",
+              "shell_tile_yellow"
+            ],
+            "area": [
+              -3.5,
+              -6.7,
+              -0.4,
+              0
+            ]
+          },
+          {
+            "parts": [
+              "shell_palette_up_right"
+            ],
+            "area": [
+              -3.5,
+              -6.7,
+              -0.4,
+              -3.2
+            ]
+          },
+          {
+            "parts": [
+              "shell_stain_crack"
+            ],
+            "area": [
+              -3.5,
+              -6.7,
+              -2.4,
+              0
+            ]
+          },
+          {
+            "parts": [
+              "shell_tile_green"
+            ],
+            "area": [
+              -3.5,
+              -6.7,
+              -0.4,
+              -3.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_awning_sheet",
+              "shell_tile_green_next"
+            ],
+            "area": [
+              -3.5,
+              -6.7,
+              -0.4,
+              -5
+            ]
+          },
+          {
+            "parts": [
+              "shell_wall_paint_front"
+            ],
+            "area": [
+              -3.5,
+              -6.7,
+              -0.4,
+              -5.6
+            ]
+          },
+          {
+            "parts": [
+              "prop_palette_up_left",
+              "prop_palette_up_own"
+            ],
+            "area": [
+              -3.5,
+              -6.7,
+              -1.4,
+              0
+            ]
+          },
+          {
+            "parts": [
+              "prop_palette_up_right"
+            ],
+            "area": [
+              -3.5,
+              -2,
+              -0.4,
+              0
+            ]
+          },
+          {
+            "parts": [
+              "prop_steel_warm"
+            ],
+            "area": [
+              -3.5,
+              -0.9,
+              -0.4,
+              0
+            ]
+          }
+        ]
+      },
+      "viewLight": {
+        "outside": 8
+      },
+      "skyFrom": "outside"
+    },
+    "1f-dining": {
+      "floor": "1f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "1f-hall",
+        "1f-kitchen"
+      ],
+      "sees": [
+        "1f-kitchen",
+        "1f-hall"
+      ],
+      "simple": [
+        "1f-kitchen",
+        "1f-hall",
+        "1f-restroom",
+        "1f-foyer"
+      ],
+      "far": [
+        "far-street",
+        "far-rear"
+      ]
+    },
+    "1f-kitchen": {
+      "floor": "1f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "1f-dining",
+        "1f-passage",
+        "1f-restroom"
+      ],
+      "sees": [
+        "1f-dining"
+      ],
+      "simple": [
+        "1f-dining",
+        "1f-hall",
+        "garden",
+        "1f-passage",
+        "1f-restroom"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    },
+    "1f-restroom": {
+      "floor": "1f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "1f-kitchen"
+      ],
+      "simple": [
+        "garden",
+        "1f-passage",
+        "1f-dining",
+        "1f-kitchen",
+        "1f-hall"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    },
+    "1f-passage": {
+      "floor": "1f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "1f-kitchen",
+        "garden",
+        "outside-rear"
+      ],
+      "sees": [
+        "garden",
+        "outside-rear"
+      ],
+      "simple": [
+        "garden",
+        "outside-rear",
+        "1f-restroom",
+        "1f-dining",
+        "1f-hall",
+        "1f-kitchen"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    },
+    "garden": {
+      "floor": "1f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "1f-passage",
+        "outside-rear"
+      ],
+      "sees": [
+        "1f-passage",
+        "outside-rear"
+      ],
+      "simple": [
+        "1f-passage",
+        "outside-rear",
+        "1f-kitchen",
+        "2f-balcony"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    },
+    "outside": {
+      "floor": "out",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "1f-foyer",
+        "1f-hall"
+      ],
+      "simple": [
+        "stair-1-2",
+        "1f-dining",
+        "2f-corridor",
+        "1f-foyer",
+        "1f-hall"
+      ],
+      "far": [
+        "far-street"
+      ],
+      "viewLight": {
+        "1f-hall": 0.18,
+        "stair-1-2": 0.18,
+        "1f-dining": 0.18,
+        "1f-foyer": 0.35
+      }
+    },
+    "2f-grandma": {
+      "floor": "2f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "2f-corridor"
+      ],
+      "simple": [
+        "stair-2-3",
+        "2f-washitsu",
+        "stair-1-2",
+        "2f-corridor",
+        "2f-kitchen"
+      ],
+      "far": [
+        "far-street"
+      ]
+    },
+    "3f-loft": {
+      "floor": "3f",
+      "status": "ready",
+      "baked": true,
+      "photo": true,
+      "neighbors": [
+        "3f-table"
+      ],
+      "sees": [
+        "3f-table"
+      ],
+      "simple": [
+        "3f-table",
+        "3f-terrace"
+      ],
+      "far": [
+        "far-rear"
+      ],
+      "fixed": true,
+      "outsideLight": 0.5
+    },
+    "stair-1-2": {
+      "floor": "1f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "1f-foyer",
+        "2f-corridor",
+        "1f-hall"
+      ],
+      "sees": [
+        "2f-corridor",
+        "1f-foyer",
+        "1f-hall"
+      ],
+      "simple": [
+        "2f-corridor",
+        "1f-foyer",
+        "1f-hall",
+        "outside",
+        "2f-dining",
+        "1f-dining",
+        "2f-washitsu"
+      ],
+      "far": [
+        "far-street"
+      ]
+    },
+    "stair-2-3": {
+      "floor": "2f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "2f-corridor",
+        "3f-table",
+        "3f-corridor"
+      ],
+      "sees": [
+        "2f-corridor",
+        "3f-table",
+        "3f-corridor"
+      ],
+      "simple": [
+        "3f-corridor",
+        "2f-corridor",
+        "3f-table",
+        "stair-3-4",
+        "2f-grandma"
+      ],
+      "far": [
+        "far-rear"
+      ],
+      "hides": {
+        "2f-corridor": [
+          {
+            "parts": [
+              "backdrop_2f-dining",
+              "backdrop_2f-kitchen"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_wood_trim"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -3.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_door_octagon_2f",
+              "prop_jamb_brown",
+              "prop_jamb_strip",
+              "prop_keep_2f_corridor",
+              "prop_lamp_glass",
+              "prop_plastic_white",
+              "shell_ceiling_emboss",
+              "shell_floor_plank",
+              "shell_plank_nose",
+              "shell_wood_arch",
+              "shell_wood_panel",
+              "shell_wood_ply"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_2f-washitsu"
+            ],
+            "area": [
+              -0.7,
+              -4.9,
+              0.7,
+              -4.4
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_stair-1-2"
+            ],
+            "area": [
+              -0.7,
+              -2.9,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "2f-dining": [
+          {
+            "parts": [
+              "prop_plain_0.85"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_cover_f1bfaed0_de0edb",
+              "prop_cloth_floral_1f",
+              "prop_cloth_purple",
+              "prop_keep_2f_dining",
+              "prop_lamp_glass",
+              "prop_leather_black",
+              "prop_mirror",
+              "prop_plain_0.4",
+              "prop_plain_0.6",
+              "prop_plain_0.9",
+              "prop_plain_0.95",
+              "prop_sill_stone",
+              "prop_table_brown",
+              "prop_trim_3f",
+              "prop_wicker",
+              "prop_wood_oak",
+              "prop_wood_rose",
+              "shell_ceiling_panel_2f",
+              "shell_hatch_dark",
+              "shell_tile_tan_20",
+              "shell_tile_white_2f",
+              "shell_wood_arch",
+              "shell_wood_rose",
+              "shell_wood_trim"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_plain_0.85"
+            ],
+            "area": [
+              -0.7,
+              -4.4,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "2f-grandma": [
+          {
+            "parts": [
+              "prop_trim_3f"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -4.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_swatch_2i",
+              "prop_rattan_weave"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -3.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_door_glass",
+              "prop_leather_brown"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -3.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_blanket_scroll",
+              "prop_brass",
+              "prop_cloth_bed_2f",
+              "prop_cloth_cover_3f4fa9a6_6027e6",
+              "prop_cloth_floral_1f",
+              "prop_cloth_lemon",
+              "prop_cloth_stripe_2f",
+              "prop_keep_2f_grandma",
+              "prop_leather_dark",
+              "prop_plain_0.95",
+              "prop_shawl_sequin",
+              "prop_wood_rose",
+              "prop_wood_trim",
+              "shell_alu_silver",
+              "shell_glass_daylit",
+              "shell_wall_plaster"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_carton",
+              "prop_cloth_bow_2f",
+              "prop_cloth_check_2f",
+              "prop_cloth_cover_ef2ab53f_982878",
+              "prop_cloth_folded_148b2659_363a54",
+              "prop_coat_quilt",
+              "prop_film_pillow",
+              "prop_floral_dark",
+              "prop_glass_dark",
+              "prop_glass_frosted",
+              "prop_lamp_glass",
+              "prop_mirror",
+              "prop_pillow_marl",
+              "prop_pillow_teal",
+              "prop_piping",
+              "prop_tartan_dark",
+              "prop_tartan_green",
+              "prop_wicker",
+              "prop_wood_pine",
+              "prop_wood_walnut_2f",
+              "shell_ceiling_tan",
+              "shell_wood_pine"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_curtain_lily_c"
+            ],
+            "area": [
+              -0.7,
+              -5.4,
+              0.7,
+              -2.9
+            ]
+          }
+        ],
+        "2f-washitsu": [
+          {
+            "parts": [
+              "prop_trim_3f"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.9
+            ]
+          },
+          {
+            "parts": [
+              "door_shoji_l_1"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.9
+            ]
+          },
+          {
+            "parts": [
+              "door_shoji_l_2",
+              "door_shoji_l_3",
+              "door_shoji_r_1",
+              "door_shoji_r_2",
+              "door_shoji_r_3",
+              "prop_brass",
+              "prop_cloth_cover_603b6254_fed3c4",
+              "prop_cloth_cover_7fb4b792_c282a5",
+              "prop_keep_2f_washitsu",
+              "prop_lamp_glass",
+              "prop_paint_gold",
+              "prop_plain_0.8",
+              "prop_plain_0.95",
+              "prop_plain_1",
+              "prop_plastic_white",
+              "prop_shoji_paper",
+              "prop_shoji_paper_back",
+              "prop_wood_cabinet_line",
+              "prop_ws_cream",
+              "prop_ws_packyellow",
+              "prop_ws_silver",
+              "shell_ceiling_emboss",
+              "shell_floor_plank",
+              "shell_shoji_paper",
+              "shell_shoji_ranma_back",
+              "shell_wall_cream"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "shell_wood_trim"
+            ],
+            "area": [
+              -0.7,
+              -5.4,
+              0.7,
+              -3.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_trim_3f"
+            ],
+            "area": [
+              -0.7,
+              -4.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_wood_cabinet"
+            ],
+            "area": [
+              -0.7,
+              -3.9,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_3f-smallroom"
+            ],
+            "area": [
+              -0.7,
+              -3.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_wood_trim"
+            ],
+            "area": [
+              -0.7,
+              -2.9,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "3f-corridor": [
+          {
+            "parts": [
+              "prop_cardboard",
+              "shell_cement_curb"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.9
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_4f-smallroom"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_goods",
+              "prop_keep_3f_smallroom",
+              "shell_wallpaper_green",
+              "shell_wallpaper_stripe",
+              "shell_wallpaper_vine"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_cardboard",
+              "shell_cement_curb"
+            ],
+            "area": [
+              -0.7,
+              -4.9,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "shell_floor_tile_marble"
+            ],
+            "area": [
+              -0.7,
+              -3.9,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_3f-bigroom",
+              "backdrop_4f-smallroom"
+            ],
+            "area": [
+              -0.7,
+              -2.9,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "3f-table": [
+          {
+            "parts": [
+              "backdrop_3f-bath",
+              "backdrop_3f-loft",
+              "backdrop_3f-toilet",
+              "backdrop_4f-wc",
+              "prop_glass_frosted",
+              "prop_plain_0.45",
+              "shell_wallpaper_green"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "shell_cement_curb"
+            ],
+            "area": [
+              -0.7,
+              -5.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_art_3f",
+              "prop_hose_dark",
+              "shell_wallpaper_rib"
+            ],
+            "area": [
+              -0.7,
+              -4.9,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_keep_3f_table",
+              "prop_tile_checker",
+              "prop_wicker"
+            ],
+            "area": [
+              -0.7,
+              -4.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_3f-smallroom",
+              "prop_cloth_leaf",
+              "prop_lamp_glass",
+              "shell_wallpaper_grain"
+            ],
+            "area": [
+              -0.7,
+              -3.9,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "shell_floor_tile_marble"
+            ],
+            "area": [
+              -0.7,
+              -3.4,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "3f-toilet": [
+          {
+            "parts": [
+              "backdrop_2f-toilet",
+              "prop_acrylic_lit",
+              "prop_goods",
+              "prop_keep_3f_bath",
+              "prop_lamp_glass",
+              "prop_paint_aged",
+              "shell_paint_aged_cool",
+              "shell_paint_white",
+              "shell_plaster_bath",
+              "shell_tile_bath_white",
+              "shell_tile_checker"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_trim_3f"
+            ],
+            "area": [
+              -0.7,
+              -5.4,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "stair-1-2": [
+          {
+            "parts": [
+              "backdrop_1f-hall"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_paint_red_rail",
+              "prop_rail_iron_1f",
+              "prop_trim_3f",
+              "shell_floor_mouth_1f",
+              "shell_stair_riser_1f",
+              "shell_stair_skirt",
+              "shell_stair_step",
+              "shell_trim_3f",
+              "shell_wall_plaster",
+              "shell_wood_nook",
+              "shell_wood_panel"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_1f-hall"
+            ],
+            "area": [
+              -0.7,
+              -4.9,
+              0.7,
+              -2.9
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_1f-foyer"
+            ],
+            "area": [
+              -0.7,
+              -3.4,
+              0.7,
+              -2.4
+            ]
+          }
+        ]
+      }
+    },
+    "stair-3-4": {
+      "floor": "3f",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "3f-corridor",
+        "4f-smallroom"
+      ],
+      "sees": [
+        "4f-smallroom",
+        "3f-corridor"
+      ],
+      "simple": [
+        "4f-smallroom",
+        "3f-corridor",
+        "stair-2-3",
+        "3f-bigroom",
+        "3f-smallroom",
+        "4f-wc",
+        "3f-table"
+      ],
+      "hides": {
+        "3f-bigroom": [
+          {
+            "parts": [
+              "prop_keep_3f_blanket"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_alu_bronze",
+              "prop_glass_mint",
+              "prop_keep_3f_curtain_left",
+              "prop_keep_3f_navy",
+              "shell_3f_wall_seams",
+              "shell_paint_white",
+              "shell_trim_3f"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -4.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_keep_3f_bigroom",
+              "shell_wallpaper_stripe_dim"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -3.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_wood_door_red"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_art_3f",
+              "prop_cloth_floral",
+              "prop_cloth_leaf",
+              "prop_keep_3f_curtain_olive",
+              "prop_keep_3f_curtain_wine",
+              "prop_plain_0.35",
+              "prop_wood_black",
+              "prop_wood_curtain_box",
+              "prop_wood_oak",
+              "prop_wood_oak_dark",
+              "prop_wood_red_bed",
+              "shell_3f_ceiling_pressed",
+              "shell_wall_rear_dim"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_glass_mint"
+            ],
+            "area": [
+              -0.7,
+              -2.9,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "3f-corridor": [
+          {
+            "parts": [
+              "prop_cardboard",
+              "prop_cloth_hearts",
+              "prop_keep_3f_corridor"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.9
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_stair-2-3"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_keep_3f_corridor_high"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -4.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_lamp_glass"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -4.4
+            ]
+          },
+          {
+            "parts": [
+              "shell_ceiling_emboss_scroll"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -3.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_glass_pebble",
+              "prop_keep_3f_smallroom",
+              "shell_cement_curb",
+              "shell_wallpaper_green"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_stair-2-3"
+            ],
+            "area": [
+              -0.7,
+              -3.9,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "3f-smallroom": [
+          {
+            "parts": [
+              "shell_floor_tile_marble"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.9
+            ]
+          },
+          {
+            "parts": [
+              "shell_trim_3f"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_cardboard",
+              "prop_goods",
+              "shell_wallpaper_leafmarble",
+              "shell_wallpaper_stripe_neutral"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -4.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_foil_gold",
+              "prop_plain_0.95"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_art_3f",
+              "prop_cloth_mat",
+              "prop_cloth_tie_blue",
+              "prop_drawer_pane",
+              "prop_keep_3f_drawers",
+              "prop_keep_3f_pile",
+              "prop_keep_3f_smallroom",
+              "prop_keep_3f_soft",
+              "prop_keep_3f_table",
+              "prop_lamp_glass",
+              "prop_plain_0.94",
+              "prop_towel",
+              "shell_ceiling_emboss_scroll_rich"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "3f-table": [
+          {
+            "parts": [
+              "prop_cardboard",
+              "prop_goods",
+              "shell_floor_tile_marble"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.9
+            ]
+          },
+          {
+            "parts": [
+              "shell_trim_3f",
+              "shell_wallpaper_vine"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -5.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_leaf",
+              "prop_keep_3f_table",
+              "shell_wallpaper_stripe"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -4.9
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_3f-loft",
+              "prop_lamp_glass",
+              "prop_plain_0.45",
+              "prop_tile_checker",
+              "shell_wallpaper_grain"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -4.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_glass_frosted"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -3.9
+            ]
+          },
+          {
+            "parts": [
+              "shell_ceiling_emboss_scroll"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -3.4
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_3f-bath",
+              "backdrop_3f-toilet",
+              "backdrop_4f-wc",
+              "backdrop_stair-1-2",
+              "prop_art_3f",
+              "prop_door_stair",
+              "prop_door_stair_panel",
+              "prop_glass_door_stair",
+              "prop_hose_dark",
+              "prop_wicker",
+              "shell_cement_curb",
+              "shell_wallpaper_green",
+              "shell_wallpaper_rib"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "backdrop_3f-loft",
+              "prop_keep_3f_table",
+              "shell_wallpaper_grain"
+            ],
+            "area": [
+              -0.7,
+              -2.9,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "4f-bigroom": [
+          {
+            "parts": [
+              "shell_molding_cream"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -3.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_dim_4f",
+              "prop_keep_4f_bed3",
+              "prop_keep_4f_curtain_big3",
+              "prop_keep_4f_sheet",
+              "prop_wood_brown",
+              "prop_wood_dark_4f",
+              "shell_wallpaper_medallion_cream",
+              "shell_wallpaper_store_4f",
+              "shell_wood_dark_4f",
+              "shell_wood_orange"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -3.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_brass",
+              "prop_cloth_chair",
+              "prop_cloth_cover_2da6b93c_184a0d",
+              "prop_cloth_crease_26304c",
+              "prop_cloth_crease_343539",
+              "prop_cloth_crease_688aba_42",
+              "prop_cloth_crease_9e9c96",
+              "prop_cloth_crease_ba202c",
+              "prop_cloth_folded_1e9e0dcd_b804bf",
+              "prop_cloth_folded_1f1dce80_f54db2",
+              "prop_cloth_folded_20f21079_18781c",
+              "prop_cloth_folded_739c9a04_d3b392",
+              "prop_cloth_folded_9e2a8876_ea912e",
+              "prop_cloth_folded_ca7a3f09_e87339",
+              "prop_cloth_peony",
+              "prop_cloth_pillow_91147bc9_a99144",
+              "prop_keep_4f_bigroom",
+              "prop_lamp_glass",
+              "prop_plastic_white",
+              "shell_floor_tile_marble",
+              "shell_wallpaper_border_cream",
+              "shell_wallpaper_pinstripe_4f_cream",
+              "shell_wood_ply_4f"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "shell_palette_4fc"
+            ],
+            "area": [
+              -0.7,
+              -5.4,
+              0.7,
+              -4.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_palette_4fc",
+              "shell_ceiling_big_4f"
+            ],
+            "area": [
+              -0.7,
+              -5.4,
+              0.7,
+              -3.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_wood_amber",
+              "prop_wood_wardrobe_4f"
+            ],
+            "area": [
+              -0.7,
+              -5.4,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "4f-smallroom": [
+          {
+            "parts": [
+              "backdrop_4f-bigroom",
+              "backdrop_4f-study"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -3.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_folded_2b04296f_7f727b",
+              "prop_cloth_folded_6a6b4eef_d87746",
+              "prop_cloth_folded_723d5e3f_660611",
+              "prop_cloth_folded_89284937_996bbf",
+              "prop_cloth_folded_949e21c1_f51bfe",
+              "prop_cloth_folded_b024f327_997ee2",
+              "prop_cloth_night"
+            ],
+            "area": [
+              -0.7,
+              -5.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_cover_3dc405c6_1e921b",
+              "prop_shoji_floral_4f",
+              "prop_wood_trim"
+            ],
+            "area": [
+              -0.7,
+              -4.4,
+              0.7,
+              -2.4
+            ]
+          },
+          {
+            "parts": [
+              "shell_floor_tile_marble",
+              "shell_palette_4fc"
+            ],
+            "area": [
+              -0.7,
+              -2.9,
+              0.7,
+              -2.4
+            ]
+          }
+        ],
+        "stair-2-3": [
+          {
+            "parts": [
+              "backdrop_2f-grandma"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -4.9
+            ]
+          },
+          {
+            "parts": [
+              "prop_brass",
+              "prop_iron_black",
+              "prop_lamp_glass",
+              "prop_paint_red_rail",
+              "shell_floor_mouth_soft_2f",
+              "shell_stair_panel",
+              "shell_stair_skirt",
+              "shell_stair_step",
+              "shell_stair_tread",
+              "shell_wall_plaster",
+              "shell_wood_frame_dark",
+              "shell_wood_rose",
+              "shell_wood_trim"
+            ],
+            "area": [
+              -0.7,
+              -6.4,
+              0.7,
+              -2.4
+            ]
+          }
+        ]
+      }
+    },
+    "outside-rear": {
+      "floor": "out",
+      "status": "ready",
+      "baked": true,
+      "neighbors": [
+        "2f-balcony",
+        "garden",
+        "1f-passage"
+      ],
+      "simple": [
+        "2f-kitchen",
+        "2f-balcony",
+        "garden",
+        "1f-passage"
+      ],
+      "far": [
+        "far-rear"
+      ]
+    }
+  },
   "nodes": {
     "outside": {
       "label": "戶外／門口",
       "floor": "out",
       "pano": "v2_124",
+      "space": "outside",
+      "eye": [
+        -2.372,
+        1.519,
+        3.662
+      ],
+      "panoYaw": 178.27,
       "initialView": {
         "yaw": -154.1,
         "pitch": -7.8
@@ -41,6 +2788,11 @@
           "kind": "door",
           "yaw": -148.3,
           "pitch": -9.1,
+          "at": [
+            0,
+            1.4,
+            0
+          ],
           "arriveView": {
             "yaw": -31,
             "pitch": -11.4
@@ -52,6 +2804,13 @@
       "label": "一樓玄關",
       "floor": "1f",
       "pano": "v1_1f_01",
+      "space": "1f-foyer",
+      "eye": [
+        -0.291,
+        1.55,
+        -1.062
+      ],
+      "panoYaw": -4.41,
       "initialView": {
         "yaw": -15,
         "pitch": -5
@@ -68,6 +2827,11 @@
           "kind": "door",
           "yaw": 160,
           "pitch": -20,
+          "at": [
+            0,
+            1.4,
+            0
+          ],
           "arriveView": {
             "yaw": 10,
             "pitch": -5
@@ -97,6 +2861,13 @@
       "label": "一樓大廳",
       "floor": "1f",
       "pano": "v2_117",
+      "space": "1f-hall",
+      "eye": [
+        -1.259,
+        1.55,
+        -4.779
+      ],
+      "panoYaw": 85.24,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -148,6 +2919,13 @@
       "label": "一樓餐廳",
       "floor": "1f",
       "pano": "v2_118",
+      "space": "1f-dining",
+      "eye": [
+        -1.345,
+        1.55,
+        -8.015
+      ],
+      "panoYaw": 5.96,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -167,7 +2945,12 @@
           "to": "1f_kitchen",
           "kind": "door",
           "yaw": 12.3,
-          "pitch": -10
+          "pitch": -10,
+          "at": [
+            -0.948,
+            1.4,
+            -9.808
+          ]
         }
       ],
       "infos": [
@@ -183,6 +2966,13 @@
       "label": "2F陽台",
       "floor": "2f",
       "pano": "v2_079",
+      "space": "2f-balcony",
+      "eye": [
+        -1.257,
+        4.762,
+        -13.315
+      ],
+      "panoYaw": 65.17,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -193,6 +2983,11 @@
           "kind": "door",
           "yaw": -127.7,
           "pitch": 0.9,
+          "at": [
+            -0.828,
+            4.595,
+            -11.615
+          ],
           "arriveView": {
             "yaw": 150.5,
             "pitch": -2.5
@@ -212,6 +3007,13 @@
       "label": "一樓廚房後面",
       "floor": "1f",
       "pano": "v2_121",
+      "space": "1f-passage",
+      "eye": [
+        -1.972,
+        1.55,
+        -14.988
+      ],
+      "panoYaw": -2.6,
       "initialView": {
         "yaw": -9.7,
         "pitch": -0.1
@@ -232,6 +3034,11 @@
           "kind": "door",
           "yaw": -175.8,
           "pitch": -16.2,
+          "at": [
+            -2.343,
+            1.4,
+            -13.5
+          ],
           "arriveView": {
             "yaw": 179.3,
             "pitch": -12.5
@@ -243,6 +3050,13 @@
       "label": "一樓花園",
       "floor": "1f",
       "pano": "v2_122",
+      "space": "garden",
+      "eye": [
+        -1.721,
+        1.55,
+        -17.492
+      ],
+      "panoYaw": -4.74,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -272,6 +3086,13 @@
       "label": "2F往下",
       "floor": "2f",
       "pano": "v2_071",
+      "space": "2f-corridor",
+      "eye": [
+        -0.039,
+        4.785,
+        -6.726
+      ],
+      "panoYaw": -179.52,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -281,7 +3102,12 @@
           "to": "2f-2",
           "kind": "door",
           "yaw": 112,
-          "pitch": -4
+          "pitch": -4,
+          "at": [
+            -1.659,
+            4.635,
+            -7.325
+          ]
         },
         {
           "to": "foyer",
@@ -298,6 +3124,11 @@
           "kind": "door",
           "yaw": 45.8,
           "pitch": -3.1,
+          "at": [
+            -1.826,
+            4.813,
+            -4.783
+          ],
           "arriveView": {
             "yaw": 103.6,
             "pitch": -12.6
@@ -319,6 +3150,13 @@
       "label": "2F往上",
       "floor": "2f",
       "pano": "v2_090",
+      "space": "2f-corridor",
+      "eye": [
+        0.037,
+        4.784,
+        -1.861
+      ],
+      "panoYaw": -10.2,
       "initialView": {
         "yaw": -19.3,
         "pitch": 18.5
@@ -356,6 +3194,13 @@
       "label": "2F 走道",
       "floor": "2f",
       "pano": "v2_084",
+      "space": "2f-corridor",
+      "eye": [
+        -1.066,
+        4.785,
+        -4.746
+      ],
+      "panoYaw": 176.94,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -376,6 +3221,11 @@
           "kind": "door",
           "yaw": 100.2,
           "pitch": 0,
+          "at": [
+            -1.826,
+            4.813,
+            -4.783
+          ],
           "arriveView": {
             "yaw": 161.7,
             "pitch": -19.3
@@ -396,6 +3246,11 @@
           "kind": "door",
           "yaw": 164,
           "pitch": -4,
+          "at": [
+            -1.659,
+            4.635,
+            -7.325
+          ],
           "arriveView": {
             "yaw": 15.6,
             "pitch": -9.2
@@ -417,6 +3272,13 @@
       "label": "3F 房間（陽臺窗）",
       "floor": "3f",
       "pano": "v2_104",
+      "space": "3f-bigroom",
+      "eye": [
+        -3.16,
+        7.867,
+        3.346
+      ],
+      "panoYaw": -158.6,
       "initialView": {
         "yaw": 0,
         "pitch": -5
@@ -436,7 +3298,12 @@
           "to": "hall3f",
           "kind": "door",
           "yaw": -127.8,
-          "pitch": -6.5
+          "pitch": -6.5,
+          "at": [
+            -0.772,
+            7.718,
+            -0.629
+          ]
         }
       ]
     },
@@ -444,6 +3311,13 @@
       "label": "三樓往上",
       "floor": "3f",
       "pano": "v2_106",
+      "space": "3f-corridor",
+      "eye": [
+        0.118,
+        7.867,
+        -1.65
+      ],
+      "panoYaw": 176.54,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -463,7 +3337,12 @@
           "to": "3f-3",
           "kind": "door",
           "yaw": 95,
-          "pitch": 6
+          "pitch": 6,
+          "at": [
+            -1.368,
+            7.718,
+            -1.812
+          ]
         },
         {
           "to": "3f-1",
@@ -487,6 +3366,13 @@
       "label": "3F大桌",
       "floor": "3f",
       "pano": "v2_092",
+      "space": "3f-table",
+      "eye": [
+        -2.196,
+        7.868,
+        -7.164
+      ],
+      "panoYaw": 1.81,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -497,6 +3383,11 @@
           "kind": "door",
           "yaw": 11.8,
           "pitch": -1.5,
+          "at": [
+            -1.655,
+            7.718,
+            -9.547
+          ],
           "arriveView": {
             "yaw": -0.6,
             "pitch": -11.9
@@ -527,6 +3418,11 @@
           "kind": "door",
           "yaw": 77.3,
           "pitch": 6,
+          "at": [
+            -1.097,
+            7.718,
+            -7.582
+          ],
           "arriveView": {
             "yaw": 0.5,
             "pitch": -10
@@ -537,6 +3433,11 @@
           "kind": "door",
           "yaw": 70,
           "pitch": 39,
+          "at": [
+            -1.1,
+            8.776,
+            -7.595
+          ],
           "arriveView": {
             "yaw": -110,
             "pitch": -10
@@ -548,6 +3449,13 @@
       "label": "3F 露臺",
       "floor": "3f",
       "pano": "v2_094",
+      "space": "3f-terrace",
+      "eye": [
+        -1.551,
+        7.804,
+        -11.052
+      ],
+      "panoYaw": -3.16,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -558,6 +3466,11 @@
           "kind": "door",
           "yaw": -177.5,
           "pitch": -8.6,
+          "at": [
+            -1.655,
+            7.718,
+            -9.547
+          ],
           "arriveView": {
             "yaw": 145.7,
             "pitch": -3.1
@@ -577,6 +3490,13 @@
       "label": "3F儲物間",
       "floor": "3f",
       "pano": "v2_108",
+      "space": "3f-loft",
+      "eye": [
+        -0.56,
+        8.92,
+        -8.55
+      ],
+      "panoYaw": -154,
       "initialView": {
         "yaw": 10,
         "pitch": -8
@@ -587,6 +3507,11 @@
           "kind": "door",
           "yaw": 62,
           "pitch": -14,
+          "at": [
+            -1.1,
+            8.776,
+            -7.595
+          ],
           "arriveView": {
             "yaw": -52.2,
             "pitch": -7.3
@@ -598,6 +3523,13 @@
       "label": "4F.書房",
       "floor": "4f",
       "pano": "v2_110",
+      "space": "4f-study",
+      "eye": [
+        -2.059,
+        10.783,
+        2.322
+      ],
+      "panoYaw": -178.58,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -608,6 +3540,11 @@
           "kind": "door",
           "yaw": 171.4,
           "pitch": -4.2,
+          "at": [
+            -2.352,
+            10.633,
+            0.436
+          ],
           "arriveView": {
             "yaw": 128,
             "pitch": -0.3
@@ -627,6 +3564,13 @@
       "label": "4F 衛生間",
       "floor": "4f",
       "pano": "v2_112",
+      "space": "4f-wc",
+      "eye": [
+        -1.82,
+        10.822,
+        -10.195
+      ],
+      "panoYaw": 90.86,
       "initialView": {
         "yaw": 90,
         "pitch": 0
@@ -637,6 +3581,11 @@
           "kind": "door",
           "yaw": -135,
           "pitch": -15,
+          "at": [
+            -0.851,
+            10.672,
+            -9.402
+          ],
           "arriveView": {
             "yaw": -103.4,
             "pitch": -18.2
@@ -648,6 +3597,13 @@
       "label": "1F廁所",
       "floor": "1f",
       "pano": "v2_120",
+      "space": "1f-restroom",
+      "eye": [
+        -3.349,
+        1.58,
+        -11.484
+      ],
+      "panoYaw": 3.15,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -658,6 +3614,11 @@
           "kind": "door",
           "yaw": 162,
           "pitch": -8,
+          "at": [
+            -2.827,
+            1.4,
+            -10.271
+          ],
           "arriveView": {
             "yaw": 0,
             "pitch": -8
@@ -669,6 +3630,13 @@
       "label": "1F廚房",
       "floor": "1f",
       "pano": "v2_119",
+      "space": "1f-kitchen",
+      "eye": [
+        -1.211,
+        1.55,
+        -11.277
+      ],
+      "panoYaw": 1.79,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -679,6 +3647,11 @@
           "kind": "door",
           "yaw": 180,
           "pitch": -15,
+          "at": [
+            -0.948,
+            1.4,
+            -9.808
+          ],
           "arriveView": {
             "yaw": -175.1,
             "pitch": -8.8
@@ -688,13 +3661,23 @@
           "to": "1f_restroom",
           "kind": "door",
           "yaw": -119.1,
-          "pitch": -17
+          "pitch": -17,
+          "at": [
+            -2.827,
+            1.4,
+            -10.271
+          ]
         },
         {
           "to": "passage",
           "kind": "door",
           "yaw": -25.2,
           "pitch": -10,
+          "at": [
+            -2.343,
+            1.4,
+            -13.5
+          ],
           "arriveView": {
             "yaw": -16.7,
             "pitch": -6.4
@@ -706,6 +3689,13 @@
       "label": "2F和室",
       "floor": "2f",
       "pano": "v2_085",
+      "space": "2f-washitsu",
+      "eye": [
+        -2.817,
+        4.963,
+        -4.761
+      ],
+      "panoYaw": 165.58,
       "initialView": {
         "yaw": -95,
         "pitch": -8
@@ -716,6 +3706,11 @@
           "kind": "door",
           "yaw": -100,
           "pitch": -10,
+          "at": [
+            -1.826,
+            4.813,
+            -4.783
+          ],
           "arriveView": {
             "yaw": -30,
             "pitch": -8
@@ -727,6 +3722,13 @@
       "label": "2F舊餐廳",
       "floor": "2f",
       "pano": "v2_073",
+      "space": "2f-dining",
+      "eye": [
+        -1.875,
+        4.745,
+        -7.793
+      ],
+      "panoYaw": 3.04,
       "initialView": {
         "yaw": -18.8,
         "pitch": 0.5
@@ -737,6 +3739,11 @@
           "kind": "door",
           "yaw": 170,
           "pitch": -5,
+          "at": [
+            -1.659,
+            4.635,
+            -7.325
+          ],
           "arriveView": {
             "yaw": -8.2,
             "pitch": -4.2
@@ -757,6 +3764,11 @@
           "kind": "door",
           "yaw": 94.5,
           "pitch": 6,
+          "at": [
+            -1.235,
+            4.595,
+            -7.749
+          ],
           "arriveView": {
             "yaw": 29.6,
             "pitch": 4.9
@@ -777,6 +3789,11 @@
           "kind": "door",
           "yaw": 137.3,
           "pitch": -10.5,
+          "at": [
+            -1.659,
+            4.635,
+            -7.325
+          ],
           "arriveView": {
             "yaw": 7.6,
             "pitch": -25.3
@@ -788,6 +3805,13 @@
       "label": "阿嬤房間",
       "floor": "2f",
       "pano": "v2_127",
+      "space": "2f-grandma",
+      "eye": [
+        -1.21,
+        4.782,
+        1.098
+      ],
+      "panoYaw": 179.01,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -819,6 +3843,13 @@
       "label": "2F廁所",
       "floor": "2f",
       "pano": "v2_075",
+      "space": "2f-toilet",
+      "eye": [
+        -0.391,
+        4.822,
+        -8.311
+      ],
+      "panoYaw": -42.48,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -829,6 +3860,11 @@
           "kind": "door",
           "yaw": -161,
           "pitch": -3,
+          "at": [
+            -1.235,
+            4.595,
+            -7.749
+          ],
           "arriveView": {
             "yaw": -18.8,
             "pitch": 0.5
@@ -840,6 +3876,13 @@
       "label": "2F舊廚房",
       "floor": "2f",
       "pano": "v2_077",
+      "space": "2f-kitchen",
+      "eye": [
+        -1.464,
+        4.746,
+        -10.591
+      ],
+      "panoYaw": -49.09,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -860,6 +3903,11 @@
           "kind": "door",
           "yaw": -23.7,
           "pitch": 3.2,
+          "at": [
+            -0.828,
+            4.595,
+            -11.615
+          ],
           "arriveView": {
             "yaw": 72.2,
             "pitch": -5.6
@@ -871,6 +3919,13 @@
       "label": "三樓往下",
       "floor": "3f",
       "pano": "v2_091",
+      "space": "3f-table",
+      "eye": [
+        -0.619,
+        7.868,
+        -6.228
+      ],
+      "panoYaw": 74.82,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -912,6 +3967,13 @@
       "label": "3F走道",
       "floor": "3f",
       "pano": "v1_3f_04",
+      "space": "3f-corridor",
+      "eye": [
+        -0.882,
+        7.867,
+        -3.755
+      ],
+      "panoYaw": 4.83,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -959,6 +4021,13 @@
       "label": "3F.大房間",
       "floor": "3f",
       "pano": "v1_3f_r1-2",
+      "space": "3f-bigroom",
+      "eye": [
+        -0.899,
+        7.867,
+        1.167
+      ],
+      "panoYaw": 89.03,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -994,6 +4063,13 @@
       "label": "3F.小房間",
       "floor": "3f",
       "pano": "v2_105",
+      "space": "3f-smallroom",
+      "eye": [
+        -2.964,
+        7.868,
+        -3.017
+      ],
+      "panoYaw": 22.84,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -1004,6 +4080,11 @@
           "kind": "door",
           "yaw": 160,
           "pitch": 0,
+          "at": [
+            -1.368,
+            7.718,
+            -1.812
+          ],
           "arriveView": {
             "yaw": 140,
             "pitch": 5
@@ -1015,6 +4096,13 @@
       "label": "4F.小房間",
       "floor": "4f",
       "pano": "v2_111",
+      "space": "4f-smallroom",
+      "eye": [
+        -1.828,
+        10.783,
+        -7.638
+      ],
+      "panoYaw": 91.13,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -1024,7 +4112,12 @@
           "to": "wc4",
           "kind": "door",
           "yaw": 120,
-          "pitch": -10
+          "pitch": -10,
+          "at": [
+            -0.851,
+            10.672,
+            -9.402
+          ]
         },
         {
           "to": "hall3f",
@@ -1037,6 +4130,11 @@
           "kind": "door",
           "yaw": -110,
           "pitch": -15,
+          "at": [
+            -1.046,
+            10.633,
+            -6.009
+          ],
           "arriveView": {
             "yaw": -65.7,
             "pitch": -0.1
@@ -1048,6 +4146,13 @@
       "label": "4F.大房間",
       "floor": "4f",
       "pano": "v2_109",
+      "space": "4f-bigroom",
+      "eye": [
+        -1.6,
+        10.783,
+        -1.2
+      ],
+      "panoYaw": 118.25,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -1058,6 +4163,11 @@
           "kind": "door",
           "yaw": 145,
           "pitch": -2,
+          "at": [
+            -1.046,
+            10.633,
+            -6.009
+          ],
           "arriveView": {
             "yaw": 126.7,
             "pitch": -13.8
@@ -1068,6 +4178,11 @@
           "kind": "door",
           "yaw": -85.9,
           "pitch": -3.6,
+          "at": [
+            -2.352,
+            10.633,
+            0.436
+          ],
           "arriveView": {
             "yaw": 74.1,
             "pitch": -6.4
@@ -1093,6 +4208,13 @@
       "label": "3F廁所",
       "floor": "3f",
       "pano": "v2_099",
+      "space": "3f-toilet",
+      "eye": [
+        -0.346,
+        7.828,
+        -8.121
+      ],
+      "panoYaw": -91.92,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -1103,6 +4225,11 @@
           "kind": "door",
           "yaw": 150,
           "pitch": 0,
+          "at": [
+            -1.097,
+            7.718,
+            -7.582
+          ],
           "arriveView": {
             "yaw": -134.4,
             "pitch": -3.1
@@ -1113,6 +4240,11 @@
           "kind": "door",
           "yaw": -90,
           "pitch": 0,
+          "at": [
+            -0.268,
+            7.678,
+            -8.529
+          ],
           "arriveView": {
             "yaw": -37.5,
             "pitch": 5.8
@@ -1124,6 +4256,13 @@
       "label": "3F浴室",
       "floor": "3f",
       "pano": "v2_100",
+      "space": "3f-bath",
+      "eye": [
+        -0.35,
+        7.828,
+        -8.916
+      ],
+      "panoYaw": -97.93,
       "initialView": {
         "yaw": 0,
         "pitch": 0
@@ -1134,6 +4273,11 @@
           "kind": "door",
           "yaw": 80,
           "pitch": 0,
+          "at": [
+            -0.268,
+            7.678,
+            -8.529
+          ],
           "arriveView": {
             "yaw": 139.3,
             "pitch": -9.7

@@ -1,0 +1,95 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      -2.72,
+      5.634,
+      -10.67
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -2.2,
+        4.79,
+        -10.6
+      ],
+      "min": [
+        -4.2,
+        3.29,
+        -11.54
+      ],
+      "max": [
+        0.51,
+        5.7,
+        -9.7
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.2,
+      3.29,
+      -11.69
+    ],
+    "max": [
+      0.51,
+      5.72,
+      -9.55
+    ]
+  },
+  "bytes": {
+    "first": 343493,
+    "shape": 420808,
+    "detail": 613002
+  },
+  "materials": {
+    "shell": [
+      "M_alu_dark",
+      "M_ceiling_panel_2f",
+      "M_concrete",
+      "M_glass_diamond_2f",
+      "M_glass_sea",
+      "M_glass_transom",
+      "M_paint_cream",
+      "M_tile_tan_20",
+      "M_tile_white_2f",
+      "M_tile_white_old_2f",
+      "M_wood_rose"
+    ],
+    "props": [
+      "M_bag_teal",
+      "M_bin_clear",
+      "M_brass",
+      "M_carton",
+      "M_cloth_cover_fd2a0eb5_9f7359",
+      "M_cloth_floral_1f",
+      "M_cloth_green",
+      "M_door_old_2f",
+      "M_film",
+      "M_film_clear",
+      "M_iron_black",
+      "M_keep_2f_kitchen",
+      "M_lamp_glass",
+      "M_paint_cream",
+      "M_plastic_aged",
+      "M_plastic_white",
+      "M_pouch",
+      "M_rubber_grey",
+      "M_steel",
+      "M_trim_3f",
+      "M_wicker",
+      "M_wood_oak",
+      "M_wood_rose",
+      "M_yellow"
+    ]
+  }
+}

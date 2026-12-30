@@ -8,7 +8,7 @@ import math
 
 import pytest
 
-from conftest import tour, two_way_pair, wait_node
+from conftest import photos_only, tour, two_way_pair, wait_node
 from edit_server import encode, quad_image
 
 SIZES = [(1000, 600), (390, 844), (844, 390)]
@@ -51,9 +51,9 @@ def direction(size, x, y):
     return {'yaw': math.degrees(math.atan(dx)), 'pitch': math.degrees(math.atan2(dy, math.hypot(1, dx)))}
 
 
-def open_room(page, base_url, size, infos, door=None):
-    """進到一個只有指定資訊點的房間。infos：[(x, y, 文字或欄位 dict)]；door：門的螢幕位置（預設在背後）。回傳 (房間, 隔壁)。"""
-    t = tour()
+def open_room(page, base_url, size, infos, door=None, photos=False):
+    """進到一個只有指定資訊點的房間。infos：[(x, y, 文字或欄位 dict)]；door：門的螢幕位置（預設在背後）；photos：拿掉 3D 資料，沒有切換按鈕。回傳 (房間, 隔壁)。"""
+    t = photos_only() if photos else tour()
     a, b = two_way_pair(t)
     node = t['nodes'][a]
     node['initialView'] = {'yaw': 0, 'pitch': 0}
@@ -85,7 +85,7 @@ def settle(page):
 
 
 def click_scene(page, x, y):
-    """點 3D 畫面：A-Frame 每一幀才更新游標指到什麼，所以移過去後要等一下再按。"""
+    """模擬滑鼠先移到目標、停留幾幀再按下。兩幀之間的快速點擊另有測試。"""
     page.mouse.move(x, y)
     frames(page)
     page.mouse.click(x, y)
@@ -131,9 +131,10 @@ def assert_usable(page, size, i=0):
     assert l >= 0 and t >= 0 and r <= size[0] and b <= size[1], f'框超出畫面：{(l, t, r, b)}'
     xl, xt, xr, xb = rect(page, close_btn(i))
     assert l <= xl and t <= xt and xr <= r and xb <= b, 'X 不在框內'
-    for sel in [close_btn(i), '#teleportBtn', '#hideBtn', '#aiBtn']:
+    buttons = ['#teleportBtn', '#hideBtn', '#aiBtn'] + ['#viewBtn'] * page.is_visible('#viewBtn')
+    for sel in [close_btn(i), *buttons]:
         assert hittable(page, sel), f'{sel} 被擋住'
-    for sel in ['#teleportBtn', '#hideBtn', '#aiBtn']:
+    for sel in buttons:
         bl, bt, br, bb = rect(page, sel)
         assert r <= bl or l >= br or b <= bt or t >= bb, f'框壓到 {sel}'
 

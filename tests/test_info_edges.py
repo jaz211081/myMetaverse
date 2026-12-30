@@ -13,10 +13,14 @@ EDGES = {
 }
 
 
+@pytest.mark.parametrize('photos', [True, False], ids=['只有環景', '有 3D 切換鈕'])
 @each_size
 @pytest.mark.parametrize('text', [SHORT, LONG], ids=['短文', '長文'])
-def test_edges_fit_on_open(page, base_url, size, text):
-    open_room(page, base_url, size, [(*at(*size), text) for at in EDGES.values()])
+def test_edges_fit_on_open(page, base_url, size, text, photos):
+    spots = {name: at(*size) for name, at in EDGES.items()}
+    if not photos:                                # 直向手機的切換鈕（到 294 px）佔住上緣中間，那個圖示往右移到按鈕旁邊
+        spots['上'] = (max(spots['上'][0], 322), 24)
+    open_room(page, base_url, size, [(*at, text) for at in spots.values()], photos=photos)
     home = page.evaluate("T.view()")
     for i, name in enumerate(EDGES):
         page.evaluate("([y, p]) => { T.lc.yawObject.rotation.y = y * Math.PI / 180; T.lc.pitchObject.rotation.x = p * Math.PI / 180; }", home)

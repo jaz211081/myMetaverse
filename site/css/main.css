@@ -7,6 +7,20 @@ html, body { margin: 0; height: 100%; font-family: "Microsoft JhengHei", system-
 }
 #loader.on { display: flex; }
 
+/* 啟動失敗：蓋住整個畫面，只留「重新載入」 */
+#loadSlow:not([hidden]), #loadError:not([hidden]) {
+  position: fixed; inset: 0; z-index: 20001; padding: 20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #1d1a18; color: #fff; font-size: 14pt; line-height: 1.6; text-align: center;
+}
+#loadSlow p, #loadError p { margin: 0 0 14px; }
+#loadError .load-error-detail { font-size: 10pt; opacity: .7; overflow-wrap: anywhere; }
+#loadError .load-error-detail:empty { display: none; }
+#loadSlow button, #loadError button {
+  padding: 10px 24px; border: 0; border-radius: 8px;
+  background: #1498b8; color: #fff; font-size: 14pt; cursor: pointer;
+}
+
 /* 穿門過場遮罩（z 在 canvas/載入提示之上、UI 之下） */
 #fade {
   position: fixed; inset: 0; background: #000;
@@ -49,6 +63,20 @@ html, body { margin: 0; height: 100%; font-family: "Microsoft JhengHei", system-
   border-radius: 12px; padding: 12px;
 }
 #teleportPanel.open { display: block; }
+
+/* 走路搖桿：只有觸控裝置、在 3D 空間裡才出現，預設關閉，在跳轉面板打開 */
+#stickToggle { display: none; margin: 12px 4px 0; padding-top: 10px; border-top: 1px solid #ccc; font-size: 11pt; cursor: pointer; }
+[data-view="3d"] #stickToggle.touch { display: block; }
+#joystick {
+  position: fixed; left: 22px; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 9000; display: none;
+  width: 116px; height: 116px; border-radius: 50%; touch-action: none;
+  background: rgba(0,0,0,.28); border: 2px solid rgba(255,255,255,.55);
+}
+[data-view="3d"] #joystick.on { display: block; }
+#joystick i {
+  position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px;
+  border-radius: 50%; background: rgba(255,255,255,.8);
+}
 .tp-floor { font-weight: bold; margin: 10px 4px 4px; color: #333; }
 .tp-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 .tp-room {

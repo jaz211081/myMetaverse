@@ -1,0 +1,72 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.7,
+        10.77,
+        -10.05
+      ],
+      "min": [
+        -4.2,
+        9.27,
+        -10.57
+      ],
+      "max": [
+        0.51,
+        11.31,
+        -9.5
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.3,
+      9.14,
+      -13.94
+    ],
+    "max": [
+      0.51,
+      12.28,
+      -9.4
+    ]
+  },
+  "bytes": {
+    "first": 982259,
+    "shape": 210881,
+    "detail": 0
+  },
+  "materials": {
+    "shell": [
+      "M_alu_brown_4f",
+      "M_alu_pale_4f",
+      "M_ceiling_panel_b",
+      "M_glass_clear_wc",
+      "M_glass_frosted",
+      "M_outside_wc",
+      "M_paint_white",
+      "M_palette_4fc",
+      "M_screen_4f",
+      "M_tile_wc_border",
+      "M_tile_wc_floor",
+      "M_tile_wc_wall",
+      "M_wood_orange"
+    ],
+    "props": [
+      "M_acrylic_olive",
+      "M_glass",
+      "M_heater_wc",
+      "M_keep_4f_wc",
+      "M_mat_wc",
+      "M_mirror",
+      "M_palette_4fc"
+    ]
+  }
+}

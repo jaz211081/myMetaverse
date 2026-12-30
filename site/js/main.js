@@ -9,17 +9,22 @@ import { initInfo } from './ui/info.js';
 import { initLightbox } from './ui/lightbox.js';
 import { initTeleport } from './ui/teleport.js';
 import { initHotspotToggle } from './ui/hotspot-toggle.js';
+import { initJoystick } from './ui/joystick.js';
 import { initChat } from './ui/chat.js';
+import { initViewSwitch } from './ui/view-switch.js';
 import { CONFIG } from './config.js';
 
 const $ = id => document.getElementById(id);
 const EDIT_MODE = new URLSearchParams(location.search).has('edit'); // ?edit=1：本機編輯模式
-const status = initStatus({ loader: $('loader'), toast: $('toast') });
+const status = initStatus({ loader: $('loader'), toast: $('toast'), failure: $('loadError'), slow: $('loadSlow') });
 
 async function boot() {
+  const state = document.documentElement.dataset;
+  state.startup = '導覽清單';
   const index = await loadTourIndex();
   const loc = router.readLocation();
   const tourId = index.tours.some(t => t.id === loc.tour) ? loc.tour : index.default;
+  state.startup = '導覽資料';
   const tour = await loadTour(tourId);
 
   const { errors, warnings } = validateTour(tour);
@@ -28,8 +33,10 @@ async function boot() {
   document.title = tour.title;
 
   const scene = document.querySelector('a-scene');
+  state.startup = '場景';
   if (!scene.hasLoaded) await new Promise(r => scene.addEventListener('loaded', r, { once: true }));
 
+  const drafts = loc.view === '3d' || loc.draft;       // 還沒完成的 3D 空間也看得到
   const viewer = createViewer({
     scene, tour,
     world: $('world'), camera: $('camera'), fade: $('fade'),
@@ -41,16 +48,33 @@ async function boot() {
     onInfo: (info, index) => { if (!EDIT_MODE && !scene.is('vr-mode')) emit('info:open', { info, index }); },
     onLoadStart: node => emit('loadstart', { node }),
     onLoadEnd: node => emit('loadend', { node }),
+    // 編輯模式量的是全景圖上的位置，所以一律用環景
+    // 網站預設先開照片，按了切換鈕（網址變成 view=3d）才用 3D
+    viewMode: !EDIT_MODE && loc.view === '3d' ? '3d' : 'pano',
+    drafts,
+    onPhoto: id => emit('photo:open', { id }),
+    quality: loc.quality,
+    loadAll: loc.load === 'all',
+    onStation: enterStation,
+    onNotice: text => emit('toast', text),
+    onFallback: node => {
+      document.documentElement.dataset.view = 'pano';
+      fallbackNotice = `${node.label}：3D 載入失敗，改用照片`;
+      if (!busy) showFallback();      // 換房途中：等 nodechange 之後再顯示，才不會被房間名稱蓋掉
+    },
   });
   initInfo({
     layer: $('infoLayer'), viewer, tour,
-    avoid: ['teleportBtn', 'hideBtn', 'aiBtn'].map($),
+    avoid: ['teleportBtn', 'hideBtn', 'viewBtn', 'aiBtn'].map($),
     avoidIfRoom: ['teleportPanel', 'aiWindow'].map($),
   });
   initLightbox({ dialog: $('lightbox') });
   scene.addEventListener('enter-vr', () => emit('info:closeall'));
   initTeleport({ button: $('teleportBtn'), panel: $('teleportPanel'), body: $('teleportBody'), tour });
   if (!EDIT_MODE) initHotspotToggle({ button: $('hideBtn') });   // 編輯模式要看得到標示才能選
+  if (!EDIT_MODE) initViewSwitch({ button: $('viewBtn'), viewer, tour });
+  initJoystick({ menu: $('teleportPanel') });
+  on('walk', ({ x, y }) => viewer.steer(x, y));
   on('hotspots:visible', ({ visible }) => viewer.setHotspotsVisible(visible));
   initChat({
     button: $('aiBtn'), win: $('aiWindow'), log: $('aiLog'), input: $('aiInput'),
@@ -58,29 +82,48 @@ async function boot() {
   });
 
   // 換房：過場中又有要求時只記住最後一個，過場結束再處理（例如過場中按了上一頁）
-  let current = null, busy = false, pending = null;
+  let current = null, busy = false, pending = null, fallbackNotice = null;
+  function showFallback() {
+    if (fallbackNotice) emit('toast', fallbackNotice);
+    fallbackNotice = null;
+  }
   async function navigate(req) {
     const node = tour.nodes[req.to];
     if (!node) { emit('toast', '找不到 ' + req.to); return; }
     if (busy) { pending = req; return; }
-    if (req.to === current) return;
+    // 切換照片／3D。上一頁、下一頁也可能換到另一種
+    const swap = current !== null && !!req.view && (req.view !== viewer.mode || (req.via === 'switch' && (req.view === '3d') !== viewer.in3d));
+    if (req.to === current && !swap) return;
+    const sameRoom = swap && (req.to === current || req.via === 'switch' || (node.space && node.space === tour.nodes[current].space));
     busy = true;
     // 點下去就寫網址：過場中按上一頁才不會被新網址蓋掉
     if (req.via === 'start') router.writeLocation(tour.id, req.to, 'replace');
+    else if (req.via === 'switch') router.writeLocation(tour.id, req.to, 'push', { mode: req.view, drafts });
     else if (req.via !== 'history') router.writeLocation(tour.id, req.to, 'push');
+    fallbackNotice = null;
     emit('transitionstart', { to: req.to });
     try {
+      if (current === null) state.startup = '第一個房間';
       await viewer.show(req.to, {
         view: req.arriveView || node.initialView,
         zoom: req.via === 'exit',
         first: current === null,
+        to: swap ? req.view : undefined,
+        keep: sameRoom,
+        level: req.level,
       });
+      if (current === null) delete state.startup;
       current = req.to;
+      document.documentElement.dataset.view = viewer.in3d ? '3d' : 'pano';   // CSS 用：搖桿只在 3D 出現
       document.documentElement.dataset.node = current; // 給測試與除錯看目前位置
       emit('nodechange', { id: current, node });
+      if (req.notice && !fallbackNotice) emit('toast', { text: req.notice, ms: 4000 });
+      showFallback();
     } catch (e) {
       console.error(e);
-      emit('toast', '載入失敗：' + node.label);
+      emit('transitionfail', { to: req.to });
+      if (current === null) status.fatal('載入失敗：' + node.label);      // 第一個房間就載不到：畫面是空的
+      else emit('toast', '載入失敗：' + node.label);
     } finally {
       busy = false;
     }
@@ -88,9 +131,20 @@ async function boot() {
   }
   on('navigate', navigate);
 
+  // 在 3D 空間裡走到另一個站點：沒有過場。同一個空間內只改網址、不增加上一頁紀錄，走進另一個空間才增加
+  function enterStation(id) {
+    const sameSpace = tour.nodes[current].space === tour.nodes[id].space;
+    emit('info:closeall');
+    router.writeLocation(tour.id, id, sameSpace ? 'replace' : 'push');
+    current = id;
+    document.documentElement.dataset.node = id;
+    emit('nodechange', { id, node: tour.nodes[id] });
+  }
+  on('image:open', () => viewer.halt());
+
   router.onHistory(l => {
     if (l.tour && l.tour !== tour.id) { location.reload(); return; }
-    if (l.node) emit('navigate', { to: l.node, via: 'history' });
+    if (l.node) emit('navigate', { to: l.node, via: 'history', view: l.view === '3d' ? '3d' : 'pano' });
   });
 
   if (EDIT_MODE) {

@@ -23,6 +23,21 @@ export function imageUrl(tour, imageId) {
   return `tours/${encodeURIComponent(tour.id)}/images/${encodeURIComponent(imageId)}.webp`;
 }
 
+// 3D 空間的檔案（格式見 docs/tour-schema.md「3D 空間」）
+export function spaceUrl(tour, spaceId, file) {
+  return `tours/${encodeURIComponent(tour.id)}/spaces/${encodeURIComponent(spaceId)}/${file}`;
+}
+
+// 窗外遠景共用包（spaces.<id>.far）
+export function farUrl(tour, farId) {
+  return `tours/${encodeURIComponent(tour.id)}/far/${encodeURIComponent(farId)}.glb`;
+}
+
+// 全屋共用的 3D 材質：materials.json 與它列出的貼圖
+export function materialUrl(tour, file) {
+  return `tours/${encodeURIComponent(tour.id)}/materials/${file}`;
+}
+
 export function floorLabel(tour, floorId) {
   const f = tour.floors.find(x => x.id === floorId);
   return f ? f.label : floorId;
@@ -38,10 +53,11 @@ export function nodesByFloor(tour) {
 // 輸出成 tour.json 文字：欄位順序固定、省略空陣列，讓編輯後的 git diff 乾淨。
 // 不認得的欄位原樣保留在最後。
 const KEY_ORDER = {
-  tour: ['schemaVersion', 'id', 'title', 'start', 'floors', 'aiNotes', 'nodes'],
-  node: ['label', 'floor', 'room', 'pano', 'initialView', 'exits', 'infos', 'objects'],
-  exit: ['to', 'kind', 'yaw', 'pitch', 'arriveView'],
-  info: ['type', 'yaw', 'pitch', 'text', 'image'],
+  tour: ['schemaVersion', 'id', 'title', 'start', 'floors', 'aiNotes', 'spaces', 'nodes'],
+  space: ['floor', 'status', 'baked', 'photo', 'generator', 'neighbors', 'sees', 'simple', 'far', 'hides', 'fixed', 'bodyRadius', 'outsideLight', 'viewLight', 'skyFrom', 'viewFade'],
+  node: ['label', 'floor', 'room', 'pano', 'space', 'eye', 'panoYaw', 'initialView', 'exits', 'infos', 'objects'],
+  exit: ['to', 'kind', 'yaw', 'pitch', 'at', 'arriveView'],
+  info: ['type', 'yaw', 'pitch', 'at', 'text', 'image'],
   view: ['yaw', 'pitch'],
 };
 function ordered(o, keys) {
@@ -53,6 +69,7 @@ function ordered(o, keys) {
 }
 export function serializeTour(t) {
   const out = ordered(t, KEY_ORDER.tour);
+  if (out.spaces) out.spaces = Object.fromEntries(Object.entries(out.spaces).map(([id, s]) => [id, ordered(s, KEY_ORDER.space)]));
   out.nodes = {};
   for (const [id, n] of Object.entries(t.nodes)) {
     const node = ordered(n, KEY_ORDER.node);

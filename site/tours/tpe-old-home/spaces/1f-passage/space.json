@@ -1,0 +1,75 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.9,
+        1.5,
+        -15
+      ],
+      "min": [
+        -4.3,
+        0,
+        -16.27
+      ],
+      "max": [
+        0.5,
+        2.6,
+        -13.57
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.3,
+      0,
+      -16.27
+    ],
+    "max": [
+      0.6,
+      3.58,
+      -13.5
+    ]
+  },
+  "bytes": {
+    "first": 394935,
+    "shape": 539162,
+    "detail": 855155
+  },
+  "materials": {
+    "shell": [
+      "M_concrete_stained",
+      "M_concrete_white",
+      "M_tile20",
+      "M_wall_plaster"
+    ],
+    "props": [
+      "M_bamboo",
+      "M_canopy_aged",
+      "M_cardboard",
+      "M_cloth_cover_af022438_4d97ca",
+      "M_cloth_crease",
+      "M_film_clear",
+      "M_foil_duct",
+      "M_grime_soft_1f",
+      "M_iron_green",
+      "M_keep_1f",
+      "M_keep_1f_passage",
+      "M_plastic_vermilion_passage",
+      "M_plate_dark_passage",
+      "M_sheet_grey_passage",
+      "M_steel_brushed",
+      "M_tarp_film",
+      "M_trim_3f",
+      "M_wood_rose"
+    ]
+  }
+}

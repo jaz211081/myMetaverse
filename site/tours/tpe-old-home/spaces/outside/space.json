@@ -1,0 +1,98 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1024x2048.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.9,
+        1.6,
+        5.6
+      ],
+      "min": [
+        -23.6,
+        -0.5,
+        3.6
+      ],
+      "max": [
+        45.1,
+        16.42,
+        14.91
+      ]
+    },
+    {
+      "file": "probe_1.ktx2",
+      "center": [
+        -1.9,
+        1.55,
+        2
+      ],
+      "min": [
+        -23.6,
+        -0.5,
+        -13.9
+      ],
+      "max": [
+        45.1,
+        16.42,
+        3.6
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -23.6,
+      -0.5,
+      -13.9
+    ],
+    "max": [
+      45.1,
+      16.42,
+      9
+    ]
+  },
+  "bytes": {
+    "first": 424583,
+    "shape": 1029126,
+    "detail": 1460737
+  },
+  "materials": {
+    "shell": [
+      "M_concrete_even",
+      "M_eave_peel",
+      "M_keep_outside_steel",
+      "M_paint_red_wall",
+      "M_palette_4fc",
+      "M_stain_crack",
+      "M_stain_drip",
+      "M_stain_rust",
+      "M_steel_door",
+      "M_terrazzo_b",
+      "M_terrazzo_fine",
+      "M_tile_brown",
+      "M_tile_green",
+      "M_tile_red",
+      "M_tile_white_brick",
+      "M_tile_yellow",
+      "M_wall_plaster"
+    ],
+    "props": [
+      "M_awning_aqua",
+      "M_awning_lime",
+      "M_awning_olive",
+      "M_awning_sheet",
+      "M_concrete_even",
+      "M_iron_rusty",
+      "M_keep_4o_plate",
+      "M_keep_outside",
+      "M_palette_4fc",
+      "M_steel_door"
+    ]
+  }
+}

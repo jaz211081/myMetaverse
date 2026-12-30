@@ -59,7 +59,7 @@ AFRAME.registerComponent('hotspot-marker', {
     tex.colorSpace = THREE.SRGBColorSpace;
     const mesh = new THREE.Mesh(
       new THREE.CircleGeometry(d.radius * (d.selected ? 1.2 : 1), 48),
-      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
     this.el.setObject3D('marker', mesh);
   },
 

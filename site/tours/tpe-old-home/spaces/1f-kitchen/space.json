@@ -1,0 +1,81 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -1.3,
+        1.5,
+        -11.3
+      ],
+      "min": [
+        -2.77,
+        0,
+        -13.43
+      ],
+      "max": [
+        0.51,
+        2.34,
+        -9.88
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -2.77,
+      0,
+      -13.5
+    ],
+    "max": [
+      0.51,
+      2.35,
+      -9.81
+    ]
+  },
+  "bytes": {
+    "first": 342725,
+    "shape": 389749,
+    "detail": 650464
+  },
+  "materials": {
+    "shell": [
+      "M_paint_beige",
+      "M_tile20",
+      "M_tile_kitchen_wall",
+      "M_trim_1f"
+    ],
+    "props": [
+      "M_alu_dark",
+      "M_edge_line",
+      "M_film_clear",
+      "M_glass",
+      "M_glass_frosted",
+      "M_hood",
+      "M_hood_flap",
+      "M_hood_plate_1f",
+      "M_hood_under",
+      "M_keep_1f",
+      "M_keep_1f_kitchen",
+      "M_laminate_1k",
+      "M_rubber_mat",
+      "M_screen_dark",
+      "M_seam_dark",
+      "M_seam_edge",
+      "M_steel_brushed",
+      "M_steel_front",
+      "M_tile_kitchen_wall",
+      "M_trim_3f",
+      "M_tube_cool",
+      "M_tube_warm",
+      "M_wood_orange",
+      "M_wood_rose"
+    ]
+  }
+}

@@ -35,7 +35,7 @@ AFRAME.registerComponent('cjk-label', {
     tex.colorSpace = THREE.SRGBColorSpace;
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(d.height * c.width / c.height, d.height),
-      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
     this.el.setObject3D('cjk', mesh);
   },
 

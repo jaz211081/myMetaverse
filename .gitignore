@@ -20,3 +20,6 @@ site/tours/*/images/*.part
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# Node 建置工具的套件（tools/build3d，照 package-lock.json 重裝即可）
+node_modules/

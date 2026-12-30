@@ -1,0 +1,98 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      -4.076,
+      8.885,
+      -4.9
+    ],
+    [
+      -4.076,
+      8.885,
+      -2.8
+    ],
+    [
+      -2.405,
+      7.87,
+      -5.253
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -2.75,
+        7.82,
+        -3.2
+      ],
+      "min": [
+        -4.2,
+        6.32,
+        -5.41
+      ],
+      "max": [
+        -1.45,
+        8.93,
+        -1.32
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.2,
+      6.32,
+      -5.41
+    ],
+    "max": [
+      -1.45,
+      8.93,
+      -1.32
+    ]
+  },
+  "bytes": {
+    "first": 190435,
+    "shape": 617228,
+    "detail": 796131
+  },
+  "materials": {
+    "shell": [
+      "M_ceiling_emboss_scroll_rich",
+      "M_floor_tile_marble",
+      "M_trim_3f",
+      "M_wallpaper_leafmarble",
+      "M_wallpaper_stripe"
+    ],
+    "props": [
+      "M_art_3f",
+      "M_cardboard",
+      "M_cloth_khaki_plain",
+      "M_cloth_mat",
+      "M_cloth_tie_blue",
+      "M_dark_sleeve",
+      "M_drawer_pane",
+      "M_foil_gold",
+      "M_foil_white",
+      "M_garment_film",
+      "M_glass_cabinet",
+      "M_goods",
+      "M_keep_3f_drawers",
+      "M_keep_3f_pile",
+      "M_keep_3f_smallroom",
+      "M_keep_3f_soft",
+      "M_keep_3f_table",
+      "M_lamp_glass",
+      "M_plush_beige",
+      "M_plush_black",
+      "M_plush_white",
+      "M_trim_3f",
+      "M_wood_door_red"
+    ]
+  }
+}

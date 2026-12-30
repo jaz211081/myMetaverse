@@ -2,6 +2,8 @@
 import json
 import math
 
+import pytest
+
 from conftest import tour, two_way_pair, wait_node
 from info_helpers import (HELPERS, LONG, SHORT, assert_closed, assert_on_anchor, assert_usable, box, center,
                           click_icon, click_scene, close_btn, each_size, frames, open_room, rect, settle)
@@ -103,6 +105,31 @@ def test_pitch_limit_pushes_box_inward(page, base_url, size):
     assert page.errors == []
 
 
+def test_mouse_click_between_frames(page, base_url):
+    """移到圖示後立刻點擊，即使上一幀還指著空白處也要打開。"""
+    open_room(page, base_url, (390, 844), [(195, 165, SHORT)])
+    page.mouse.move(100, 420)
+    frames(page)
+    # 暫停下一幀，讓真實滑鼠事件都落在兩幀之間。不能依賴下一次 raycaster 更新。
+    page.evaluate("T.scene.renderer.setAnimationLoop(null)")
+    page.mouse.click(195, 165)
+    assert page.evaluate("T.boxes()") == [0]
+    assert page.errors == []
+
+
+def test_mouse_leaves_icon_between_frames(page, base_url):
+    """放開時要用當下的位置，避免拖離圖示仍打開。"""
+    open_room(page, base_url, (390, 844), [(195, 420, SHORT)])
+    page.mouse.move(195, 420)
+    page.wait_for_function("document.querySelector('[cursor]').components.cursor.intersectedEl === T.icon(0)")
+    page.evaluate("T.scene.renderer.setAnimationLoop(null)")
+    page.mouse.down()
+    page.mouse.move(195, 165)
+    page.mouse.up()
+    assert page.evaluate("T.boxes()") == [], '拖離圖示時不應打開'
+    assert page.errors == []
+
+
 def test_touch_open_and_close_restores_pitch(browser, base_url):
     """觸控：點得開、按 X 關得掉。觸控拖曳不能上下轉，所以自動加的俯仰關閉時要還回去。"""
     size = (844, 390)
@@ -124,11 +151,12 @@ def test_touch_open_and_close_restores_pitch(browser, base_url):
         ctx.close()
 
 
+@pytest.mark.parametrize('photos, y', [(True, 24), (False, 100)], ids=['只有環景', '有 3D 切換鈕'])   # 直向手機的切換鈕佔住上緣中間，圖示擺在它下面
 @each_size
-def test_resize_keeps_box_reachable(page, base_url, size):
+def test_resize_keeps_box_reachable(page, base_url, size, photos, y):
     """原本整個框看得到的，改視窗大小（手機轉向）後 X 也要按得到。"""
     w, h = size
-    open_room(page, base_url, size, [(w / 2, 24, LONG)])
+    open_room(page, base_url, size, [(w / 2, y, LONG)], photos=photos)
     click_icon(page)
     page.set_viewport_size({'width': h, 'height': w})
     settle(page)

@@ -1,0 +1,96 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@low.ktx2",
+      "lm_open@1k.ktx2"
+    ],
+    "closed": [
+      "lm_closed@low.ktx2",
+      "lm_closed@1k.ktx2"
+    ]
+  },
+  "door": "2f-washitsu/door_shoji",
+  "backdrop": "backdrop.glb",
+  "lights": [
+    [
+      -2.993,
+      5.768,
+      -5.219
+    ]
+  ],
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -3.04,
+        4.91,
+        -5.12
+      ],
+      "min": [
+        -4.2,
+        3.41,
+        -6.95
+      ],
+      "max": [
+        -1.88,
+        5.82,
+        -3.3
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -4.2,
+      3.23,
+      -6.95
+    ],
+    "max": [
+      -1.77,
+      5.83,
+      -3.28
+    ]
+  },
+  "bytes": {
+    "first": 365552,
+    "shape": 541346,
+    "detail": 762053
+  },
+  "materials": {
+    "shell": [
+      "M_ceiling_emboss",
+      "M_floor_plank",
+      "M_shoji_paper",
+      "M_shoji_ranma_back",
+      "M_wall_plaster",
+      "M_wood_trim"
+    ],
+    "props": [
+      "M_brass",
+      "M_cloth_cover_603b6254_fed3c4",
+      "M_cloth_cover_7fb4b792_c282a5",
+      "M_film_clear",
+      "M_glass_smoke",
+      "M_keep_2f_washitsu",
+      "M_lamp_glass",
+      "M_paint_gold",
+      "M_plastic_white",
+      "M_shoji_paper",
+      "M_shoji_paper_back",
+      "M_trim_3f",
+      "M_wood_trim",
+      "M_ws_amber",
+      "M_ws_berry",
+      "M_ws_carpet",
+      "M_ws_cream",
+      "M_ws_mesh",
+      "M_ws_mocha",
+      "M_ws_packyellow",
+      "M_ws_pink",
+      "M_ws_plum",
+      "M_ws_silver",
+      "M_ws_steelblue",
+      "M_ws_tatami"
+    ]
+  }
+}

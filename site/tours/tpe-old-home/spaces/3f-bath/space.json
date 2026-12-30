@@ -1,0 +1,60 @@
+{
+  "range": 8,
+  "lightmaps": {
+    "open": [
+      "lm_open@512.ktx2"
+    ]
+  },
+  "backdrop": "backdrop.glb",
+  "probes": [
+    {
+      "file": "probe_0.ktx2",
+      "center": [
+        -0.25,
+        7.75,
+        -9
+      ],
+      "min": [
+        -1.05,
+        6.28,
+        -9.47
+      ],
+      "max": [
+        0.51,
+        8.34,
+        -8.57
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -1.05,
+      6.28,
+      -9.55
+    ],
+    "max": [
+      0.51,
+      8.34,
+      -8.57
+    ]
+  },
+  "bytes": {
+    "first": 272665,
+    "shape": 60235,
+    "detail": 0
+  },
+  "materials": {
+    "shell": [
+      "M_paint_aged",
+      "M_paint_white",
+      "M_tile_bath_white",
+      "M_tile_checker"
+    ],
+    "props": [
+      "M_glass_pebble",
+      "M_goods",
+      "M_keep_3f_bath",
+      "M_trim_3f"
+    ]
+  }
+}
