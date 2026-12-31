@@ -29,8 +29,8 @@
   "bounds": {
     "min": [
       -4.3,
-      9.14,
-      -13.94
+      3.5,
+      -13.97
     ],
     "max": [
       0.51,
@@ -39,8 +39,8 @@
     ]
   },
   "bytes": {
-    "first": 982259,
-    "shape": 210881,
+    "first": 955457,
+    "shape": 285692,
     "detail": 0
   },
   "materials": {
@@ -61,11 +61,17 @@
     ],
     "props": [
       "M_acrylic_olive",
+      "M_bulb_wc",
+      "M_drawer_wc",
       "M_glass",
+      "M_glass_shelf_wc",
       "M_heater_wc",
       "M_keep_4f_wc",
+      "M_keep_4f_wccart",
+      "M_keep_4f_wccloth",
+      "M_keep_4f_wclabels",
+      "M_keep_4f_wcmirror",
       "M_mat_wc",
-      "M_mirror",
       "M_palette_4fc"
     ]
   }

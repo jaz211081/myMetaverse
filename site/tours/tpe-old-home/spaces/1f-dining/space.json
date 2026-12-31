@@ -3,17 +3,10 @@
   "lightmaps": {
     "open": [
       "lm_open@low.ktx2",
-      "lm_open@2k.ktx2"
+      "lm_open@1k.ktx2"
     ]
   },
   "backdrop": "backdrop.glb",
-  "lights": [
-    [
-      -2.034,
-      2.806,
-      -7.789
-    ]
-  ],
   "probes": [
     {
       "file": "probe_0.ktx2",
@@ -47,12 +40,13 @@
     ]
   },
   "bytes": {
-    "first": 382080,
-    "shape": 824295,
-    "detail": 2571535
+    "first": 418414,
+    "shape": 839974,
+    "detail": 914591
   },
   "materials": {
     "shell": [
+      "M_board_warm_1f",
       "M_tile_polished",
       "M_trim_1f",
       "M_trim_3f",
@@ -60,32 +54,28 @@
       "M_wood_rose"
     ],
     "props": [
-      "M_altar_red",
+      "M_bamboo_photo_1f",
       "M_cardboard",
-      "M_cloth_cover_1c787ee9_7cfa30",
+      "M_cloth_crease",
       "M_coat_quilt_1f",
-      "M_coat_weave_1f",
       "M_concrete_stained",
-      "M_desk_iron",
+      "M_curtain_photo_1f",
       "M_film_clear",
+      "M_fruit_clear_1f",
       "M_glass",
-      "M_glass_bamboo",
-      "M_glass_bamboo_k",
-      "M_glass_frosted",
       "M_keep_1f",
       "M_keep_1f_dining",
-      "M_lace_door_1f",
-      "M_lamp_glass",
+      "M_leafglass_photo_1f",
+      "M_lite_dining_a",
+      "M_lite_dining_b",
       "M_petal_2700",
-      "M_petal_4600",
-      "M_table_edge",
-      "M_table_edge_2",
-      "M_table_green",
+      "M_petal_6500",
+      "M_petal_side",
+      "M_root_photo_1f",
       "M_table_stone_1f",
       "M_trim_3f",
       "M_wood_brown",
       "M_wood_orange",
-      "M_wood_root",
       "M_wood_rose"
     ]
   }

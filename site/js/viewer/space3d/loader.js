@@ -5,7 +5,7 @@
 import { farUrl, materialUrl, spaceUrl } from '../../core/tour.js';
 import { createCollider, positionsOf } from './collision.js';
 import { isDoor } from './doors.js';
-import { createSpaceMaterials, fadePlain, lightPlain, MAX_PROBES } from './materials.js';
+import { createSpaceMaterials, fadePlain, lightPlain, MAX_PROBES, softCut } from './materials.js';
 import { MIRROR_LAYER } from './reflection.js';
 import { addTone } from './tonemap.js';
 
@@ -292,8 +292,7 @@ export function createLoader({ THREE, renderer, tour, doors, phone }) {
           const m = o.material;
           m.toneMapped = false;
           if (m.map) m.map.anisotropy = Math.min(phone ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
-          // 輪廓用透明圖切，靠反鋸齒磨平。這樣輸出的 alpha 不到 1，寫進畫布會透出頁面底色、變成一圈白邊，所以只寫顏色，畫布原本的 alpha 不動
-          if (m.alphaTest > 0) Object.assign(m, { alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+          softCut(THREE, m);
           o.layers.enable(MIRROR_LAYER);
           photoMeshes.push(o);
         });
@@ -329,6 +328,7 @@ export function createLoader({ THREE, renderer, tour, doors, phone }) {
       return {
         group, collider, shape, project, detail, sharpen, floor, dispose,
         approach: e => materials && materials.approach(e),
+        glance: () => materials && materials.glance(),
         brightness(v, tint = WHITE, levels = null) {
           shade = [v, tint];
           if (photoMeshes.length) photoGain(v, tint);
@@ -367,7 +367,7 @@ export function createLoader({ THREE, renderer, tour, doors, phone }) {
         files.push(file);
         map = await pool.acquire(file, () => loadTexture(materialUrl(tour, file), true).catch(e => { console.warn(`[space3d] 貼圖 ${file} 載入失敗`, e); return null; }));
       } else console.warn(`[space3d] ${id}：materials.json 沒有 ${old.name} 的貼圖`);
-      o.material = new THREE.MeshBasicMaterial({ name: old.name, map, color: old.color, vertexColors: !!o.geometry.attributes.color, side: old.side });
+      o.material = new THREE.MeshBasicMaterial({ name: old.name, map, color: old.color, vertexColors: !!o.geometry.attributes.color, side: old.side, alphaTest: old.alphaTest });      // alphaTest：樹葉這種照貼圖透明度去背的
       o.material.color.multiplyScalar(scale);
       o.layers.enable(MIRROR_LAYER);
       old.dispose();

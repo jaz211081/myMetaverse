@@ -23,9 +23,9 @@
         -3.6
       ],
       "min": [
-        -0.45,
+        -0.46,
         3.23,
-        -5.82
+        -5.83
       ],
       "max": [
         0.51,
@@ -36,7 +36,7 @@
   ],
   "bounds": {
     "min": [
-      -0.43,
+      -0.46,
       3.22,
       -5.82
     ],
@@ -47,25 +47,27 @@
     ]
   },
   "bytes": {
-    "first": 269130,
-    "shape": 30128,
-    "detail": 497027
+    "first": 286899,
+    "shape": 32002,
+    "detail": 558211
   },
   "materials": {
     "shell": [
+      "M_beam_plain",
       "M_floor_mouth_soft_2f",
       "M_stain_scuff",
-      "M_terrazzo_stair",
+      "M_terrazzo_stair_2f",
       "M_wall_plaster",
-      "M_wood_panel_calm",
+      "M_wood_panel_matte",
       "M_wood_ply",
-      "M_wood_rose"
+      "M_wood_post",
+      "M_wood_post_up"
     ],
     "props": [
       "M_brass",
       "M_iron_black",
       "M_lamp_glass",
-      "M_paint_red_rail"
+      "M_paint_red_rail_23"
     ]
   }
 }

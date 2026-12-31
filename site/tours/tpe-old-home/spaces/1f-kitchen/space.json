@@ -36,46 +36,73 @@
     "max": [
       0.51,
       2.35,
-      -9.81
+      -9.8
     ]
   },
   "bytes": {
-    "first": 342725,
-    "shape": 389749,
-    "detail": 650464
+    "first": 345647,
+    "shape": 405055,
+    "detail": 651939
   },
   "materials": {
     "shell": [
-      "M_paint_beige",
+      "M_board_1f",
       "M_tile20",
       "M_tile_kitchen_wall",
       "M_trim_1f"
     ],
     "props": [
       "M_alu_dark",
+      "M_bag_pinkstripe_1f",
+      "M_button_rim_1f",
+      "M_cooker_body_1f",
+      "M_cooker_photo_1f",
+      "M_cooker_rim_1f",
+      "M_door_steel_1f",
+      "M_dryer_cream",
+      "M_dryer_steel",
+      "M_dustpan_1f",
       "M_edge_line",
-      "M_film_clear",
+      "M_faucet_1k",
+      "M_film_kit_1f",
+      "M_film_waste_1f",
       "M_glass",
-      "M_glass_frosted",
+      "M_glass_dark_1k",
+      "M_glove_1f",
       "M_hood",
       "M_hood_flap",
       "M_hood_plate_1f",
       "M_hood_under",
+      "M_hung_1f",
       "M_keep_1f",
       "M_keep_1f_kitchen",
+      "M_kick",
       "M_laminate_1k",
-      "M_rubber_mat",
-      "M_screen_dark",
+      "M_lid_1k",
+      "M_maker_cream_1f",
+      "M_maker_lid_1f",
+      "M_maker_window_1f",
+      "M_mat_mottled_1f",
+      "M_mesh_door_1f",
+      "M_plastic_lid_1f",
+      "M_plastic_wine_1f",
+      "M_plate_photo_1k",
       "M_seam_dark",
       "M_seam_edge",
       "M_steel_brushed",
       "M_steel_front",
+      "M_tag_1f",
       "M_tile_kitchen_wall",
       "M_trim_3f",
       "M_tube_cool",
       "M_tube_warm",
+      "M_wipes_1f",
       "M_wood_orange",
-      "M_wood_rose"
+      "M_wood_rose",
+      "M_wrap_kit_in",
+      "M_wrap_kit_left",
+      "M_wrap_kit_rear",
+      "M_wrap_kit_right"
     ]
   }
 }

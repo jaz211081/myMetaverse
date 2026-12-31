@@ -40,32 +40,33 @@
     ]
   },
   "bytes": {
-    "first": 214223,
-    "shape": 96402,
-    "detail": 332087
+    "first": 200850,
+    "shape": 106484,
+    "detail": 308156
   },
   "materials": {
     "shell": [
-      "M_glass_day_top_1f",
       "M_glass_frosted_out",
+      "M_glass_sky_top_1f",
+      "M_steel_door",
       "M_steel_warm_1f",
       "M_tile_polished",
       "M_trim_3f",
       "M_wall_plaster"
     ],
     "props": [
+      "M_atlas_foyer_a",
       "M_carpet_green",
-      "M_cloth_brick",
-      "M_cloth_taupe",
       "M_glass_door",
       "M_glass_front",
       "M_keep_1f",
-      "M_mesh_out",
+      "M_motorbag_photo_1f",
       "M_steel_brushed",
       "M_steel_door",
+      "M_steel_leaf_1f",
       "M_steel_warm_1f",
       "M_trim_3f",
-      "M_umbrella_yellow",
+      "M_wallbox_photo_1f",
       "M_wood_rose"
     ]
   }

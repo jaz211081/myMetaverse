@@ -7,11 +7,13 @@ const STOREY = 1;              // 高低差超過這麼多公尺：樓梯的另�
 const STAIRS = 4.5;            // 空間從地板到頂超過這麼多公尺：是樓梯
 const LEFT = 0.3;              // 離開剛站上的位置這麼多公尺：開始走了，看不到的隔壁才開始抓
 const SET_OFF = 0.4;           // 往上或往下走了這麼多公尺：確定要去那一頭
+const LEAVE = 1.6;             // 在樓梯上離開出發那層這麼多公尺：往下走時眼睛已經低於那層的地板，看不進房間了
 
 // speed：走路速度（公尺／秒）；loadAll：不等走近，全部馬上抓（驗收用）
 export function createAhead({ tour, loader, usableSpace, speed, loadAll }) {
   const hints = new Map();     // space id → { meta, defs }、null（沒有資料）或 undefined（還在讀）
   let under = null, from = 0;  // 腳下的空間，與踏進它時腳的高度
+  let left = false;            // 在樓梯上，已經離開出發的那一層
   let stand = null;            // 剛站上的位置；走開了就是 null
 
   function look(id) {
@@ -50,8 +52,13 @@ export function createAhead({ tour, loader, usableSpace, speed, loadAll }) {
     // 每一幀：腳踩在哪個空間（樓梯沒有站點，不會變成「目前空間」）
     step(id, p) {
       if (stand && Math.hypot(p.x - stand.x, p.y - stand.y, p.z - stand.z) > LEFT) stand = null;
-      if (id !== under) { under = id; from = p.y; }
+      if (id !== under) { under = id; from = p.y; left = false; }
+      const h = look(id), stairs = h && h.meta.bounds.max[1] - h.meta.bounds.min[1] >= STAIRS;
+      left = !!stairs && !loadAll && Math.abs(p.y - from) > (left ? LEAVE - SET_OFF : LEAVE);      // 往回走一段才算回來：站在交界不會一直重載
     },
+
+    // 在樓梯上已經離開出發的那一層：那層只留樓梯自己看得到的
+    leftFloor: () => left,
 
     // space 的隔壁裡，現在該抓外殼的，看得到的排前面
     first(space, p) {

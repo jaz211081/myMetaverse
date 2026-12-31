@@ -101,7 +101,7 @@ def photos_only():
     t = tour()
     t.pop('spaces', None)
     for n in t['nodes'].values():
-        for k in ('space', 'eye', 'panoYaw'):
+        for k in ('space', 'eye', 'panoYaw', 'photoEye', 'photoUp'):
             n.pop(k, None)
         for e in n.get('exits', []):
             e.pop('at', None)
@@ -137,3 +137,16 @@ def own_browser(test):
     def run(*args, **kw):
         return apart(test, *args, **kw)
     return run
+
+
+# 只看下載了什麼、算面數的測試用：WebGL 照常載入模型和貼圖，但「畫到螢幕上」的指令直接略過。
+# 軟體繪圖畫一幀整棟房子要好幾秒，這些測試不看畫面；three.js 自己數的面數和次數不受影響。
+# 畫到離屏的（環境反射圖、地板倒影）照畫。要看畫面的那一段先設 window.drawing = true。
+SKIP_DRAWING = """for (const c of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (c) {
+  const bind = c.prototype.bindFramebuffer;
+  c.prototype.bindFramebuffer = function (target, buffer) { if (target !== 0x8CA8) this.offscreen = !!buffer; bind.call(this, target, buffer); };       // 0x8CA8 是只讀的那一個
+  for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) {
+    const draw = c.prototype[k];
+    if (draw) c.prototype[k] = function (...a) { if (window.drawing || this.offscreen) draw.apply(this, a); };
+  }
+}"""

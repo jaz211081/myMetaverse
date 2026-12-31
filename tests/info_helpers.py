@@ -76,8 +76,13 @@ def frames(page, n=3):
 
 
 def settle(page):
-    """等自動轉視角（含改視窗大小後的延遲）結束。"""
-    page.wait_for_timeout(500)
+    """等自動轉視角（含改視窗大小後的延遲）結束。
+
+    網頁改大小後過 150 毫秒才開始轉。電腦忙時網頁的計時會晚到，所以用網頁自己的時鐘等：
+    先確定網頁收到改大小（畫過幾幀），再排一個更晚的計時，它到了，前面那個一定已經跑過。"""
+    frames(page)
+    page.evaluate("() => new Promise(done => setTimeout(done, 500))")
+    frames(page)
     last = None
     while (now := page.evaluate("T.view()")) != last:
         last = now

@@ -20,9 +20,9 @@
         -31
       ],
       "max": [
-        10.2,
+        17.5,
         16.03,
-        -13.58
+        -12.7
       ]
     }
   ],
@@ -33,39 +33,61 @@
       -31
     ],
     "max": [
-      10.2,
+      17.5,
       16.03,
       -13.58
     ]
   },
   "bytes": {
-    "first": 332180,
-    "shape": 66959,
-    "detail": 690446
+    "first": 413122,
+    "shape": 83667,
+    "detail": 716367
   },
   "materials": {
     "shell": [
+      "M_bar_blue",
       "M_canopy_jade",
       "M_concrete_stained",
       "M_concrete_white",
+      "M_groove",
       "M_house_pale",
       "M_iron_green",
+      "M_leaf_bush",
+      "M_leaf_bush_dark",
       "M_rear_facade",
       "M_roof_teal",
       "M_roof_tile",
       "M_sheet_red",
+      "M_sheet_rust_rear",
       "M_tile_yellow_2f",
       "M_trim_3f",
+      "M_wall_back",
       "M_wall_drip",
-      "M_wall_form_1f"
+      "M_wall_form_1f",
+      "M_wall_lime"
     ],
     "props": [
+      "M_aisle_green",
+      "M_aisle_red",
+      "M_aisle_wall",
+      "M_aisle_washer",
+      "M_bar_blue",
+      "M_chair_blue",
       "M_concrete_stained",
+      "M_edge_green",
       "M_motor_grey",
-      "M_net_1f",
-      "M_tank_1f",
+      "M_net_torn",
+      "M_rack",
+      "M_speck",
+      "M_tank_big",
       "M_tank_label",
-      "M_trim_3f"
+      "M_tank_ss",
+      "M_tray_cream",
+      "M_tray_grey",
+      "M_tray_pink",
+      "M_tray_rose",
+      "M_trim_3f",
+      "M_wall_drip"
     ]
   }
 }

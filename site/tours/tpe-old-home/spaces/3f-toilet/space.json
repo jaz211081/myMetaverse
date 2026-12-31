@@ -47,26 +47,31 @@
     ]
   },
   "bytes": {
-    "first": 309227,
-    "shape": 143184,
-    "detail": 665391
+    "first": 409410,
+    "shape": 282564,
+    "detail": 524406
   },
   "materials": {
     "shell": [
+      "M_3f_bath_tile",
       "M_paint_aged_cool",
       "M_paint_white",
       "M_plaster_old",
-      "M_tile_bath_white",
       "M_tile_checker"
     ],
     "props": [
       "M_acrylic_lit",
+      "M_case_clear",
       "M_glass",
       "M_goods",
+      "M_jug_blue",
       "M_keep_3f_bath",
+      "M_keep_3f_mirror",
+      "M_knob_bronze",
       "M_lamp_glass",
-      "M_paint_aged",
-      "M_trim_3f"
+      "M_paint_door",
+      "M_trim_3f",
+      "M_wash"
     ]
   }
 }

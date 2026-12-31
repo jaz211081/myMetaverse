@@ -2,6 +2,7 @@
 //
 // 灰模（和沒烘光的空間走同一條路）：
 // A：x 0～6、z -4～0。中間有箱子（擋路）、左後角有 0.15 m 平台（跨得上去）、左前角有 0.5 m 高台（上不去）。
+// E：和 A 一樣，門洞多一扇往屋裡開的轉軸門，檔案停在關上的位置。
 // B：x 6.2～10.2，和 A 之間有一個 1 m 寬的門洞（z -2.5～-1.5）。
 //
 // 烘好的空間（光影圖、反射圖、共用材質都用程式產生的小圖）：
@@ -50,6 +51,8 @@ const ROOMS = {
   ],
 };
 
+ROOMS['test-e'] = ROOMS['test-a'];
+
 // 拉門：[名稱, 關上時的 x0, x1, z, 打開時移動多少]。左右兩片固定，中間兩片滑到它們後面
 const LEAVES = [
   ['door_paper_fl', 2, 2.62, -2.07, 0],
@@ -65,6 +68,7 @@ const TINTS = { T_floor_red: { texture: 'T_floor', color: '#ff8080' } };
 const DEFS = {
   T_mirror: { basecolor: 'checker', roughness: 0.2 },
   T_floor: { basecolor: 'checker', normal: 'bump', roughness: 0.8, relief: true },
+  T_stain: { basecolor: 'stain', average: { basecolor: [40, 30, 20, 12] }, blend: true },
   T_floor_red: { basecolor: 'bump' },       // 自己名稱也有貼圖：要用 TINTS 指定的那組，不能被這個蓋掉
   T_paper: {
     basecolor: 'paper', average: { basecolor: [236, 229, 214, 206] }, roughness: 0.7, blend: true,
@@ -87,6 +91,7 @@ const META = {
 const IMAGES = {
   checker: [8, 8, (x, y) => ((x + y) % 2 ? [150, 90, 60, 255] : [110, 60, 40, 255])],
   paper: [8, 8, x => (x % 4 ? [230, 220, 200, 190] : [255, 255, 255, 255])],
+  stain: [8, 8, x => [40, 30, 20, x ? 0 : 96]],
   bump: [8, 8, x => [x % 4 < 2 ? 80 : 176, 128, 230, 255]],
   'lm_open@low': [4, 4, () => [110, 100, 90, 255]],
   lm_open: [16, 16, () => [110, 100, 90, 255]],
@@ -118,6 +123,7 @@ export function testRoom({ THREE, name }) {
       }
       group.add(box(materials[mat], ...size));
     }
+    if (testRoom.stain && name === 'test-c') group.add(box(new THREE.MeshStandardMaterial({ name: 'T_stain' }), 1, 2, 1, 2, -1.96, -1.95));
     return group;
   }
   // 和匯出的 GLB 一樣：門停在打開的位置
@@ -130,10 +136,20 @@ export function testRoom({ THREE, name }) {
     return leaf;
   }
 
+  // 轉軸門：軸在門洞的 z -2.5 那一邊
+  function gate(prefix = '') {
+    const g = new THREE.Group();
+    g.name = `${prefix}door_gate_a`;
+    g.userData = { turn_at: [6.1, 0, -2.5], turn_closed: 0, turn_open: -80 };
+    g.add(box(new THREE.MeshStandardMaterial({ name: 'T_wall' }), 6.08, 6.12, 0, 2.1, -2.5, -1.5));
+    return g;
+  }
+
   const scenes = {
     shell: room,
     col() {
       const g = room();
+      if (name === 'test-e') g.add(gate('col_'));
       if (name !== 'test-d') return g;
       for (const l of LEAVES) {
         const [, x0, x1, z, open] = l;
@@ -157,8 +173,10 @@ export function testRoom({ THREE, name }) {
       g.add(mesh, outside, street);
       return g;
     },
-    props() {
+    async props() {
+      if (name === 'test-d') await testRoom.slow;                // 測試用：家具慢慢才到
       const g = new THREE.Group();
+      if (name === 'test-e') g.add(gate());
       if (name === 'test-d') LEAVES.forEach(l => g.add(door(l)));
       if (testRoom.leaf) for (const marked of [true, false]) {
         const o = box(new THREE.MeshStandardMaterial({ name: 'T_wall' }), 0, 0.1, 0, 1, 0, 0.1);
@@ -171,6 +189,7 @@ export function testRoom({ THREE, name }) {
   };
   async function texture(file, srgb) {
     testRoom.loads.push(`${name}/${file}`);
+    if (testRoom.lost.includes(file)) throw new Error('測試：貼圖抓不到');
     if (file === 'paper') await testRoom.hold;               // 測試用：貼圖慢慢才到
     const [w, h, pixel] = IMAGES[file], data = new Uint8Array(w * h * 4);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set(pixel(x, y), (y * w + x) * 4);
@@ -183,6 +202,8 @@ export function testRoom({ THREE, name }) {
   return { scene: async s => scenes[s](), meta: META[name] || null, defs: DEFS, texture, shared: texture };
 }
 testRoom.loads = [];
+testRoom.lost = [];        // 測試用：這幾張貼圖載入失敗
+testRoom.stain = false;    // 測試用：牆上多一片污漬
 testRoom.leaf = false;     // 測試用：放兩件家具，prop_leaf 標了 extras.mirror，prop_box 沒標
 testRoom.lend = null;      // 測試用：{ material, space }，那個材質借別間的反射圖
 testRoom.follow = null;    // 測試用：{ material, space }，那個材質的明暗跟別間

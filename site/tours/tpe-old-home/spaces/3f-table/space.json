@@ -7,13 +7,6 @@
     ]
   },
   "backdrop": "backdrop.glb",
-  "lights": [
-    [
-      -2.268,
-      8.78,
-      -7.148
-    ]
-  ],
   "probes": [
     {
       "file": "probe_0.ktx2",
@@ -47,9 +40,9 @@
     ]
   },
   "bytes": {
-    "first": 367771,
-    "shape": 858368,
-    "detail": 2556327
+    "first": 473657,
+    "shape": 1476046,
+    "detail": 2071584
   },
   "materials": {
     "shell": [
@@ -68,20 +61,75 @@
       "M_alu_taupe",
       "M_art_3f",
       "M_bag_clear",
+      "M_bag_film",
+      "M_bag_teal",
+      "M_bin_milk",
+      "M_brass_bright",
+      "M_camo",
       "M_cardboard",
-      "M_cloth_leaf",
+      "M_cloth_wine",
+      "M_collar",
       "M_door_gauze",
+      "M_drawer_canvas",
+      "M_drawer_clear",
       "M_glass_door_stair",
       "M_glass_frosted",
       "M_glass_window",
       "M_goods",
+      "M_handle_silver",
       "M_hose_dark",
+      "M_hut_print",
+      "M_keep_3f_shirt",
       "M_keep_3f_table",
-      "M_lamp_glass",
+      "M_keep_3f_table_lab",
+      "M_keep_3f_tablecloth",
+      "M_lace_trim",
+      "M_lid_cream",
+      "M_lid_red",
+      "M_lid_red_clear",
+      "M_log_dark",
+      "M_log_light",
+      "M_log_red",
+      "M_mat_sage",
+      "M_nonwoven_red",
+      "M_pack_blue",
+      "M_pack_darkred",
+      "M_pack_navy",
+      "M_redbag_print",
+      "M_reflect_tape",
+      "M_shade_fog",
+      "M_shirt_sage3",
+      "M_shirt_tan",
+      "M_sling_ink",
+      "M_sling_pack",
+      "M_sling_pouch",
+      "M_sling_red",
+      "M_sling_rim",
+      "M_sling_sand",
+      "M_table_prints",
+      "M_table_stain",
+      "M_tape_khaki",
       "M_tile_checker",
+      "M_towel_coral",
       "M_trim_3f",
+      "M_vac_ball",
+      "M_vac_blue",
+      "M_vac_blue_hi",
+      "M_vac_cup",
+      "M_vac_dark",
+      "M_vac_grey",
+      "M_vac_hood",
+      "M_water",
+      "M_water_base",
+      "M_water_base_in",
+      "M_water_in",
+      "M_water_jug",
+      "M_water_jug_top",
       "M_wicker",
-      "M_wood_door_red"
+      "M_wire_olive",
+      "M_wood_door_red",
+      "M_wood_post",
+      "M_wood_post_line"
     ]
   }
 }

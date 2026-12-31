@@ -12,8 +12,19 @@ permissions:
   contents: read
 
 jobs:
+  # 分組同時跑，全部的組都過才部署。「其他」跑沒有被點名的檔，新加的測試不會漏掉
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: 其他, run: "tests --ignore=tests/test_space3d.py --ignore=tests/test_first_download.py --ignore=tests/test_stairs_budget.py" }
+          - { name: 3D 空間, run: "tests/test_space3d.py" }
+          - { name: 首次下載（橫拿）, run: "tests/test_first_download.py -k landscape" }
+          - { name: 首次下載（直拿）, run: "tests/test_first_download.py -k 'not landscape'" }
+          - { name: 樓梯, run: "tests/test_stairs_budget.py" }
+    name: 測試：${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +32,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r tests/requirements.txt
       - run: python -m playwright install --with-deps chromium
-      - run: python -m pytest tests -q
+      - run: python -m pytest ${{ matrix.run }} -q
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -8,6 +8,8 @@ const RUN = 2.2;   // 公尺／秒
 const MOUSE_SPEED = -0.002;
 const touchSpeed = canvas => Math.PI / canvas.clientWidth;
 const TAP_PX = 6, TAP_MS = 400;
+const RISE = 1.3;              // 從拍照的鏡頭位置回到站立高度：公尺／秒，至少 RISE_MIN 秒、最多 RISE_MAX 秒
+const RISE_MIN = 0.4, RISE_MAX = 1.4;
 const ARRIVE = 0.05;           // 離目的地這麼近就算到了
 const KEYS = {
   KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
@@ -20,6 +22,9 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
   const feet = new THREE.Vector3(), held = new Set(), pointers = new Map();
   let enabled = false, running = false, target = null, ground = null;
   let still = false;            // 固定站點：只能轉頭，不能走
+  // 從照片切過來：鏡頭先停在拍照的位置（可能很低、相機可能歪一點），一開始走才平順回到站立高度
+  let lens = null;              // { shift: 離站立的眼睛多遠, tilt: 相機歪多少, time: 回去要幾秒, left: 還剩多少（1～0）, going }
+  const stand = new THREE.Vector3(), shift = new THREE.Vector3(), tilt = new THREE.Quaternion(), UPRIGHT = new THREE.Quaternion();
   let stick = null;             // 搖桿推到哪裡 { x: 右, y: 前 }，長度 0～1
   let oldTouchAction = '';
 
@@ -87,8 +92,12 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
   }
 
   function apply() {
-    rig.position.set(feet.x, feet.y + BODY.eye, feet.z);
+    const k = lens ? lens.left * lens.left * (3 - 2 * lens.left) : 0;
+    stand.set(feet.x, feet.y + BODY.eye, feet.z);
+    if (lens) { shift.copy(lens.shift).multiplyScalar(k); tilt.slerpQuaternions(UPRIGHT, lens.tilt, k); } else { shift.set(0, 0, 0); tilt.identity(); }
+    rig.position.copy(stand).add(shift);
     rig.rotation.set(look.pitch.rotation.x, look.yaw.rotation.y, 0, 'YXZ');
+    if (lens) rig.quaternion.premultiply(tilt);
   }
 
   return {
@@ -96,6 +105,8 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
     halt,
     get ground() { return ground; },        // 站在哪個空間
     feet,                                   // 腳的位置（只能讀）
+    stand, shift, tilt,                     // 站著的眼睛；鏡頭離它多遠、歪多少（只能讀，平常是 0）
+    get leaning() { return !!lens; },       // 鏡頭還在拍照的位置，或正在回到站立高度
 
     // 搖桿：x 向右、y 向前，各 -1～1；放開時給 (0, 0)
     steer(x, y) {
@@ -106,13 +117,19 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
 
     // 站到 eye（眼睛位置）。地面以碰撞模型為準，找不到地面才用眼高往下推。
     // fixed：固定站點（天花太低、站不直的地方），眼睛就在 eye，不看地面也不能走
-    place(eye, spaceId, fixed = false) {
+    // photo（{ at, tilt }）：從照片切過來，鏡頭先停在拍照的位置
+    place(eye, spaceId, fixed = false, photo = null) {
       halt();
+      lens = null;
       still = fixed;
       feet.set(eye.x, eye.y - BODY.eye, eye.z);
       const hit = fixed ? null : collision.ground(feet);
       if (hit) feet.y = hit.point.y;
       ground = hit ? hit.id : spaceId;
+      if (photo) {
+        const away = photo.at.clone().sub(new THREE.Vector3(feet.x, feet.y + BODY.eye, feet.z));
+        lens = { shift: away, tilt: photo.tilt, time: Math.min(RISE_MAX, Math.max(RISE_MIN, away.length() / RISE)), left: 1, going: false };
+      }
       apply();
     },
 
@@ -135,6 +152,7 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
           else { const s = Math.min(dist, len) / len; dx = tx * s; dz = tz * s; }
         }
         if (dx || dz) {
+          if (lens) lens.going = true;
           const r = collision.move(feet, dx, dz);
           if (r.ground) ground = r.ground;
           // 走過去的路上被擋住：不找路，停在那裡
@@ -143,6 +161,10 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
             if (target.stuck > 0.2) target = null;
           }
         }
+      }
+      if (lens && lens.going) {
+        lens.left = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : lens.left - Math.min(dt, 0.1) / lens.time;
+        if (lens.left <= 0) lens = null;
       }
       apply();
     },

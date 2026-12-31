@@ -12,15 +12,25 @@ const DARK = 0.3;            // 光影圖的值低於這個，反射跟著變暗
 const PROBE_BLEND = 0.4;     // 兩張反射圖的交界前後各多寬慢慢換過去（公尺）
 const MIRROR_BLUR = 120;     // 粗糙度² × 這個值 → 倒影模糊的級數（起始值，打樣時對照片調）
 const MIRROR_BEND = 0.12;    // 法線把倒影扭動多少
+const BUMP_NOISE = [0.006, 0.04];  // 法線偏這麼少（前者以下）的當成平的，到後者完全照原樣。貼圖壓縮的誤差大約在這個範圍
+const BUMP_GLOSS = [0.25, 0.5];    // 只管亮面：粗糙度到前者全管，超過後者不管
 
 const PAPER_FRONT = 0.35;    // 紙門的光最多有多少算這側反射的：暗處這側的光也弱，不能全算反射。燈直接照到的那面在 materials.json 用 paper.most 調高
 const LAMP_CLIP = 0.3;         // 光影圖最亮只記到 range（8），燈旁邊其實更亮：5 以上往上推，8 推成約 11，才會是白的不是灰的
 const AT_ONCE = 6;           // 家具貼圖同時抓幾個檔
+const STAIN_ALPHA = 64;       // 底色圖平均透明度（0～255）低於這個值的當作污漬
+
+// 照貼圖透明度去背的材質（樹葉、照片輪廓）：靠反鋸齒磨平邊緣。這樣輸出的 alpha 不到 1，寫進畫布會透出頁面底色、變成一圈白邊，所以只寫顏色，畫布原本的 alpha 不動
+export function softCut(THREE, m) {
+  if (m.alphaTest > 0) Object.assign(m, { alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+}
 const SAMPLES = 1500;        // 算畫面占比時，一個模型最多看幾個三角形
 const MINOR = 0.003;         // 隔壁外殼的貼圖，走到抓得完的地方都還占不到畫面這麼多：先用平均色
 const BLUR = 1.25;           // 小圖的一格在螢幕上超過這麼多點就看得出糊：換成大圖
 const BLURRED = 0.005;       // 糊掉的地方占不到畫面這麼多：先不換
 const RECHECK = 0.2;         // 走了這麼多公尺才重算一次要不要換
+const GLANCE = 0.002;        // 站在門口看隔壁：一種家具材質占得到畫面這麼多，就先貼小圖（掛畫、匾額只有平均色會是一整塊灰）
+const GLANCE_BYTES = 80000;  // 沒有小圖的，整組貼圖不超過這個大小就直接抓（512 的蕾絲門簾、花紗約 75,000）
 const VIEW = 1.72;           // 75° 正方形畫面的立體角
 const LAMP_AMBIENT = 0.25;   // 四周反彈光相當於多強的燈（1／公尺²）：越小，凹凸的明暗越明顯
 
@@ -250,7 +260,10 @@ function patchedChunks(THREE) {
 			#else
 				vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );
 			#endif`, 'getIBLRadiance');
-  return (chunks = { lights, env });
+  // 亮面：法線圖壓縮後，平的地方也會有一點點亂數，倒影就變成一格一格的雜點。很小的凹凸當成平的；真的凹凸和不亮的表面不變
+  const bumps = swap(THREE.ShaderChunk.normal_fragment_maps, /mapN\.xy \*= normalScale;/, `mapN.xy *= normalScale;
+	mapN.xy *= mix( smoothstep( ${BUMP_NOISE[0].toFixed(3)}, ${BUMP_NOISE[1].toFixed(3)}, length( mapN.xy ) ), 1.0, smoothstep( ${BUMP_GLOSS[0].toFixed(2)}, ${BUMP_GLOSS[1].toFixed(2)}, roughnessFactor ) );`, 'normalScale');
+  return (chunks = { lights, env, bumps });
 }
 
 // 一個空間的材質。
@@ -276,7 +289,7 @@ export function createSpaceMaterials({ THREE, defs, meta, textures, mirror, borr
   const all = new Set(), used = [], pending = [], standIns = new Set(), waiting = [], surfaces = [];
   const follows = new Map();   // 空間 id → 那個空間的亮度：材質 extras 的 lightAs 用（大門朝外那一面跟騎樓一樣亮，不跟屋裡壓暗）
   let minor = [], soft = [];   // soft：底色現在用小圖的
-  let checked = null;
+  let checked = null, glanced = null;
   let light = null, env = null, gone = false, detail = null;
 
   async function texture(file, srgb) {
@@ -295,6 +308,10 @@ export function createSpaceMaterials({ THREE, defs, meta, textures, mirror, borr
     standIns.add(t);
     return t;
   }
+
+  // 污漬、水痕：疊在牆上的薄片，幾乎全透明，平均透明度不到四分之一（紗和玻璃都高得多）。
+  // 沒有底色圖就沒有透明的地方，會變成一大片實心色塊蓋住牆，所以載不到時整層不畫
+  const isStain = def => !!def.basecolor && (def.average?.basecolor?.[3] ?? 255) < STAIN_ALPHA;
 
   // 真的貼圖到了就換上（real 裡沒有的不動），著色器相同，不會閃。載不到的繼續用平均色
   function fill(m, stand, real) {
@@ -412,13 +429,26 @@ export function createSpaceMaterials({ THREE, defs, meta, textures, mirror, borr
     await Promise.all([...pending, ...Array.from({ length: AT_ONCE }, lane)]);
   }
 
+  // 去背的材質沒有底色圖就會變成整片方塊，和污漬一樣不畫
+  const needsMap = (src, def) => src.alphaTest > 0 || isStain(def);
+
+  // 底色只抓一次：站在門口時可能已經先抓過
+  function once(load) {
+    let color = null;
+    return slots => {
+      if (!color) { const got = load(slots); if (slots.includes(0)) color = got; return got; }
+      const rest = slots.filter(i => i !== 0);
+      return rest.length ? Promise.all([color, load(rest)]) : color;
+    };
+  }
+
   // later：不等貼圖，先用平均色，記在這個清單裡（waiting 或 minor）
   async function make(src, lit, later, meshes) {
     // 變色版：貼圖用 extras.texture 那個材質的，顏色乘 GLB 裡的；自己名稱的設定可以再覆蓋，但貼圖一律用指定的那組（自己名稱可能也有舊貼圖，別間在用）
     const base = src.userData.texture;
     if (base && !defs[base]) console.warn(`[space3d] ${src.name} 要用 ${base} 的貼圖，但 materials.json 沒有`);
     const from = defs[base], def = { ...from, ...defs[src.name], ...(from && { basecolor: from.basecolor, normal: from.normal, arm: from.arm, average: from.average, small: from.small }) };
-    const files = [def.basecolor, def.normal, def.arm], stand = later && ['basecolor', 'normal', 'arm'].map((k, i) => (files[i] ? standIn(k, def.average) : null));
+    const files = [def.basecolor, def.normal, def.arm], stand = later && ['basecolor', 'normal', 'arm'].map((k, i) => (files[i] ? standIn(k, k === 'basecolor' && src.alphaTest > 0 && def.average?.basecolor ? { basecolor: [...def.average.basecolor.slice(0, 3), 0] } : def.average) : null));      // 去背的先整片不畫，貼圖到了才出現
     const ready = !stand || files.some((f, i) => f && !stand[i]);
     // 隔壁的底色先用小圖；大圖別間已經載好的直接用
     const mild = () => viewer && def.small && !textures.has(def.basecolor);
@@ -436,9 +466,11 @@ export function createSpaceMaterials({ THREE, defs, meta, textures, mirror, borr
       color: map && !base ? 0xffffff : src.color, map, normalMap, aoMap: arm, roughnessMap: arm, metalnessMap: def.metal ? arm : null,
       roughness: def.roughness ?? (arm ? 1 : src.roughness), metalness: def.metalness ?? (arm ? +!!def.metal : src.metalness),
       emissive: src.emissive, emissiveIntensity: src.emissiveIntensity, side: src.side,
-      opacity: def.opacity ?? src.opacity, transparent: !!def.blend || src.transparent,
+      opacity: def.opacity ?? src.opacity, transparent: !!def.blend || src.transparent, alphaTest: src.alphaTest,
     });
     mine = m;
+    softCut(THREE, m);
+    if (ready && !map && needsMap(src, def)) m.visible = false;
     if (def.normalScale !== undefined) m.normalScale.setScalar(def.normalScale);
     // 半透明的紙、窗紗：只混色、不寫深度，後面的東西才看得到
     if (m.transparent) m.depthWrite = false;
@@ -460,12 +492,13 @@ export function createSpaceMaterials({ THREE, defs, meta, textures, mirror, borr
     if (as && !follows.has(as)) follows.set(as, { light: { value: 1 }, tint: { value: [1, 1, 1] } });
     const gain = follows.get(as) || { light: uniforms.spaceLight, tint: uniforms.spaceTint };
     m.onBeforeCompile = shader => {
-      const { lights, env: envPars } = patchedChunks(THREE);
+      const { lights, env: envPars, bumps } = patchedChunks(THREE);
       Object.assign(shader.uniforms, uniforms, own);
       addTone(shader);
       shader.vertexShader = VERTEX_PARS + swap(shader.vertexShader, /#include <project_vertex>/, VERTEX_MAIN, 'project_vertex');
       let f = shader.fragmentShader;
       f = swap(f, /#include <envmap_common_pars_fragment>/, PROBE_PARS, 'envmap_common_pars');
+      f = swap(f, /#include <normal_fragment_maps>/, bumps, 'normal_fragment_maps');
       f = swap(f, /#include <envmap_physical_pars_fragment>/, envPars, 'envmap_physical_pars');
       f = swap(f, /#include <lights_fragment_maps>/, lights, 'lights_fragment_maps');
       shader.fragmentShader = FRAGMENT_PARS + f;
@@ -473,9 +506,9 @@ export function createSpaceMaterials({ THREE, defs, meta, textures, mirror, borr
     };
     all.add(m);
     if (!ready) {
-      const load = slots => get(slots).then(real => fill(m, stand, real));
+      const load = slots => get(slots).then(real => { fill(m, stand, real); if (slots.includes(0) && !real[0] && !gone && needsMap(src, def)) m.visible = false; });
       if (files.every(f => !f || textures.has(f))) pending.push(load([0, 1, 2]));      // 別間已經載好的直接用
-      else later.push({ load, meshes, bytes: def.bytes || 0 });
+      else later.push({ load: once(load), meshes, bytes: def.bytes || 0, quick: !!def.basecolor && (!!def.small || def.bytes <= GLANCE_BYTES) });
     }
     return m;
   }
@@ -517,6 +550,14 @@ export function createSpaceMaterials({ THREE, defs, meta, textures, mirror, borr
       const now = minor.filter(w => !eye || share(w.meshes, eye.position(), eye.lead(w.bytes)) >= MINOR);
       minor = minor.filter(w => !now.includes(w));
       now.forEach(w => w.load([0, 1, 2]));
+    },
+
+    // 看得到的隔壁：還沒走近，先給看得出來的家具貼小圖的底色。站的位置變了才重算
+    glance() {
+      const from = viewer && viewer.position();
+      if (!from || detail || glanced && glanced.distanceTo(from) < RECHECK) return;
+      glanced = from.clone();
+      for (const w of waiting) if (w.quick && !w.seen && share(w.meshes, from, 0) >= GLANCE) { w.seen = true; w.load([0]); }
     },
 
     // 去抓家具的貼圖；全部換好才完成。camera：現在的鏡頭，看得最明顯的先抓

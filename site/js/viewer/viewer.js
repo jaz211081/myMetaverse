@@ -143,6 +143,7 @@ export function createViewer(opts) {
   let no3d = false;            // 顯示卡重設過：這次瀏覽都改用環景
   let stale3d = false;         // 沒在顯示 3D 時顯示卡重設過：載好的空間要重做
   let yawOffset = SKY_YAW_OFFSET;
+  let leaned = false;          // 上一幀鏡頭還在拍照的位置（標記要跟著移）
   let mode = opts.viewMode === '3d' ? '3d' : 'pano';
   let sightAt = 0;
   let walkable = false;        // 3D：可以走動（過場中不行）
@@ -242,7 +243,9 @@ export function createViewer(opts) {
   // 3D：標記或說明框的位置（全屋座標）。有量過 at 就用它，否則從站點的眼睛沿著環景的方向放在 dist 公尺外
   function pointOf(item, dist) {
     if (item.at) return new THREE.Vector3(...item.at);
-    return dirVector(item).multiplyScalar(dist).add(new THREE.Vector3(...tour.nodes[currentId].eye));
+    const v = dirVector(item).multiplyScalar(dist);
+    if (space3d.leaning) v.applyQuaternion(space3d.tilt).add(space3d.shift);     // 鏡頭還在拍照的位置：和照片裡同一個方向
+    return v.add(new THREE.Vector3(...tour.nodes[currentId].eye));
   }
   // 從鏡頭看過去的方向（單位向量）。環景：固定方向；3D：會隨著走動改變
   const sightVector = dir => (in3d ? pointOf(dir, INFO_DIST).sub(camera.object3D.position).normalize() : dirVector(dir));
@@ -309,6 +312,8 @@ export function createViewer(opts) {
   function updateSight() {
     if (!hotspotsEl) return;
     const eye = camera.object3D.position, check = performance.now() - sightAt > SIGHT_MS;
+    if (space3d.leaning || leaned) for (const m of hotspotsEl.children) if (m.spot) m.object3D.position.copy(m.spot());
+    leaned = space3d.leaning;
     if (check) sightAt = performance.now();
     for (const m of hotspotsEl.children) {
       const o = m.object3D, dx = o.position.x - eye.x, dy = o.position.y - eye.y, dz = o.position.z - eye.z;
@@ -463,9 +468,12 @@ export function createViewer(opts) {
       const w = toWorldYaw(ex.yaw);
       return { position: posAt(w, p - EXIT_LABEL_BELOW, EXIT_DIST), rotation: faceCam(w, p) };
     }
+    return { position: labelPoint(ex).toArray().map(n => n.toFixed(3)).join(' ') };
+  }
+  function labelPoint(ex) {
     const v = pointOf(ex, EXIT_DIST);
     v.y -= EXIT_DIST * Math.tan(EXIT_LABEL_BELOW * D2R);
-    return { position: v.toArray().map(n => n.toFixed(3)).join(' ') };
+    return v;
   }
 
   const isSelected = (kind, i) => selection && selection.kind === kind && selection.index === i;
@@ -493,6 +501,7 @@ export function createViewer(opts) {
         marker.addEventListener('mouseenter', () => name.setAttribute('visible', true));
         marker.addEventListener('mouseleave', () => name.setAttribute('visible', false));
       }
+      if (in3d && !ex.at) { marker.spot = () => pointOf(ex, EXIT_DIST); name.spot = () => labelPoint(ex); }
       hotspotsEl.append(marker, name);
     });
 
@@ -503,6 +512,7 @@ export function createViewer(opts) {
       });
       marker.setAttribute('hotspot-marker', { icon: 'info', radius: INFO_RADIUS, selected: isSelected('info', i) });
       marker.addEventListener('click', () => opts.onInfo && opts.onInfo(info, i));
+      if (in3d && !info.at) marker.spot = () => pointOf(info, INFO_DIST);
       hotspotsEl.appendChild(marker);
     });
     applyOpenInfos();
@@ -533,8 +543,9 @@ export function createViewer(opts) {
       await prepare3d(s, nodeId);
       if (myToken !== token) return null;
       yawOffset = -(tour.nodes[nodeId].panoYaw || 0);
+      const fromPhoto = !in3d && currentId === nodeId;       // 剛才看的就是這一站的照片
       setMode(true);
-      s.enter(nodeId);
+      s.enter(nodeId, fromPhoto);
       return true;
     } catch (e) {
       if (myToken !== token) return null;

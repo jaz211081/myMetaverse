@@ -52,34 +52,51 @@
     ]
   },
   "bytes": {
-    "first": 344934,
-    "shape": 104899,
-    "detail": 647410
+    "first": 503191,
+    "shape": 188591,
+    "detail": 529977
   },
   "materials": {
     "shell": [
-      "M_ceiling_emboss_scroll",
+      "M_3f_hall_ceiling",
       "M_floor_tile_marble",
+      "M_keep_3f_greenwall",
+      "M_keep_3f_hallstain",
+      "M_molding_hall",
+      "M_skirt_hall",
       "M_stair_step",
       "M_trim_3f",
-      "M_wallpaper_green",
-      "M_wallpaper_rib",
+      "M_wallpaper_rib_soft",
       "M_wallpaper_stripe",
-      "M_wallpaper_vine"
+      "M_wallpaper_vine",
+      "M_well_edge"
     ],
     "props": [
+      "M_bell_brass",
+      "M_can_lime",
+      "M_can_red",
       "M_cardboard",
       "M_cloth_hearts",
       "M_cloth_sheer",
+      "M_fan_blade",
+      "M_fan_grille",
+      "M_fan_ivory",
+      "M_frame_green_dull",
+      "M_frame_olive",
+      "M_fridge_clear",
       "M_glass_pebble",
       "M_goods",
       "M_keep_3f_corridor",
       "M_keep_3f_corridor_high",
+      "M_keep_3f_corridor_lab",
       "M_keep_3f_smallroom",
       "M_lamp_glass",
+      "M_pad_blue",
       "M_paint_white",
       "M_pink_plastic",
-      "M_trim_3f"
+      "M_sheer_edge",
+      "M_trim_3f",
+      "M_wood_post"
     ]
   }
 }

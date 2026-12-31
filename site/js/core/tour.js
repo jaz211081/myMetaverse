@@ -54,8 +54,8 @@ export function nodesByFloor(tour) {
 // 不認得的欄位原樣保留在最後。
 const KEY_ORDER = {
   tour: ['schemaVersion', 'id', 'title', 'start', 'floors', 'aiNotes', 'spaces', 'nodes'],
-  space: ['floor', 'status', 'baked', 'photo', 'generator', 'neighbors', 'sees', 'simple', 'far', 'hides', 'fixed', 'bodyRadius', 'outsideLight', 'viewLight', 'skyFrom', 'viewFade'],
-  node: ['label', 'floor', 'room', 'pano', 'space', 'eye', 'panoYaw', 'initialView', 'exits', 'infos', 'objects'],
+  space: ['floor', 'status', 'baked', 'photo', 'generator', 'neighbors', 'sees', 'simple', 'far', 'hides', 'autoDoors', 'fixed', 'bodyRadius', 'outsideLight', 'viewLight', 'skyFrom', 'viewFade'],
+  node: ['label', 'floor', 'room', 'pano', 'space', 'eye', 'panoYaw', 'photoEye', 'photoUp', 'initialView', 'exits', 'infos', 'objects'],
   exit: ['to', 'kind', 'yaw', 'pitch', 'at', 'arriveView'],
   info: ['type', 'yaw', 'pitch', 'at', 'text', 'image'],
   view: ['yaw', 'pitch'],

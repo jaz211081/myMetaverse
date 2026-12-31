@@ -52,7 +52,7 @@ export function validateTour(t) {
       if (!spaces[nb]) err(`${at}.neighbors：「${nb}」不存在`);
       else if (!(spaces[nb].neighbors || []).includes(id)) err(`${at}.neighbors：「${nb}」沒有把 ${id} 列為相鄰`);
     }
-    for (const v of s.sees || []) if (!(s.neighbors || []).includes(v)) err(`${at}.sees：「${v}」要先列在 neighbors`);
+    for (const v of s.sees || []) if (v === id || !spaces[v] || ![id, ...(s.neighbors || [])].some(n => ((spaces[n] || {}).neighbors || []).includes(v))) err(`${at}.sees：「${v}」要是隔壁，或隔壁的隔壁`);
     if (s.far !== undefined && !(Array.isArray(s.far) && s.far.every(f => isStr(f) && /^far-[a-z0-9-]+$/.test(f)))) err(`${at}.far：要是遠景包名稱的清單，名稱是 far- 開頭`);
     if (s.simple !== undefined && !(Array.isArray(s.simple) && s.simple.every(v => v !== id && spaces[v]))) err(`${at}.simple：要是別的空間 id 的清單`);
     for (const [nb, h] of Object.entries(s.hides || {}).flatMap(([nb, v]) => [v].flat().map(h => [nb, h]))) {
@@ -60,6 +60,13 @@ export function validateTour(t) {
       if (!spaces[nb] || ![id, ...(s.neighbors || [])].some(n => ((spaces[n] || {}).neighbors || []).includes(nb))) err(`${at}.hides：「${nb}」要是隔壁，或隔壁的隔壁`);
       if (!h || !Array.isArray(h.parts) || !h.parts.length || !h.parts.every(isStr)) err(`${at}.hides.${nb}：parts 要是物件名稱的清單`);
       if (!Array.isArray(a) || a.length !== 4 || !a.every(isNum) || a[0] >= a[2] || a[1] >= a[3]) err(`${at}.hides.${nb}：area 要是 [x 最小, z 最小, x 最大, z 最大]`);
+    }
+    for (const [name, d] of Object.entries(s.autoDoors || {})) {
+      const where = `${at}.autoDoors.${name}`;
+      if (!/^door_/.test(name)) err(`${where}：名稱要是 door_ 開頭的門`);
+      if (!d || !Array.isArray(d.at) || d.at.length !== 3 || !d.at.every(isNum)) err(`${where}：at 要是門口地面的 [x, y, z]`);
+      if (!d || !(isNum(d.near) && d.near >= 0.6 && d.near <= 3)) err(`${where}：near 要在 0.6～3 公尺`);
+      for (const k of ['openFrom', 'behind']) if (d && d[k] !== undefined && !(Array.isArray(d[k]) && d[k].every(v => v !== id && spaces[v]))) err(`${where}：${k} 要是別的空間 id 的清單`);
     }
     if (s.photo !== undefined && typeof s.photo !== 'boolean') err(`${at}：photo 必須是 true 或 false`);
     if (s.fixed !== undefined && typeof s.fixed !== 'boolean') err(`${at}：fixed 必須是 true 或 false`);
@@ -87,6 +94,8 @@ export function validateTour(t) {
     if ((n.space === undefined) !== (n.eye === undefined)) err(`${at}：space 與 eye 要一起出現`);
     if (n.eye !== undefined && !isPoint(n.eye)) err(`${at}：eye 必須是 3 個數字 [x, y, z]`);
     if (n.panoYaw !== undefined && !isNum(n.panoYaw)) err(`${at}：panoYaw 必須是數字`);
+    if (n.photoEye !== undefined && (!isPoint(n.photoEye) || !isPoint(n.eye) || Math.hypot(...n.photoEye.map((v, i) => v - n.eye[i])) > 2)) err(`${at}：photoEye 必須是 [x, y, z]，離 eye 2 公尺以內`);
+    if (n.photoUp !== undefined && (!isPoint(n.photoUp) || !n.photoEye || Math.abs(Math.hypot(...n.photoUp) - 1) > 0.01 || n.photoUp[2] < 0.98)) err(`${at}：photoUp 必須是長度 1、偏離正上方 11 度以內的 [右, 前, 上]，並和 photoEye 一起出現`);
     if (!isStr(n.label)) err(`${at}：缺少 label`);
     if (!floorIds.has(n.floor)) err(`${at}：floor「${n.floor}」不在 floors 裡`);
     if (!isStr(n.pano)) err(`${at}：缺少 pano`);

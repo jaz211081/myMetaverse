@@ -40,9 +40,9 @@
     ]
   },
   "bytes": {
-    "first": 352141,
-    "shape": 571846,
-    "detail": 762449
+    "first": 447891,
+    "shape": 849088,
+    "detail": 750253
   },
   "materials": {
     "shell": [
@@ -54,25 +54,60 @@
       "M_wall_weather"
     ],
     "props": [
+      "M_alu_old",
+      "M_bag_stripe",
+      "M_bamboo_broom",
+      "M_basin_pink",
       "M_basin_teal",
+      "M_basin_turquoise",
+      "M_basket_green",
+      "M_board_dry",
+      "M_broom_green",
+      "M_broom_pink",
+      "M_bucket_red",
+      "M_carton_fold",
+      "M_carton_ink",
+      "M_carton_pink",
+      "M_carton_tape",
       "M_concrete_stained",
       "M_concrete_white",
-      "M_glass_dirty",
+      "M_crate_wood",
+      "M_garden_stripe",
+      "M_gate_grey",
       "M_grime_soft_1f",
       "M_hose",
+      "M_iron_rust",
       "M_keep_1f",
+      "M_keep_garden_leaf",
       "M_leaf_1f",
       "M_leaf_light",
+      "M_lime_haze",
       "M_motor_grey",
       "M_net_black",
+      "M_net_strip",
       "M_net_teal",
+      "M_pipe_blue",
+      "M_pipe_worn",
+      "M_plant_soil",
+      "M_plant_stone",
+      "M_planter_grey",
+      "M_planter_pink",
+      "M_post_dark",
       "M_post_old",
+      "M_pvc_blue",
+      "M_ram_pipe",
+      "M_sheet_frost",
+      "M_sink_steel",
       "M_soil",
-      "M_steel_aged",
       "M_stem",
+      "M_stem_dark",
+      "M_tank_side",
+      "M_tarp_film",
+      "M_tray_orange",
       "M_trim_3f",
       "M_wall_drip",
-      "M_wall_form_1f"
+      "M_wall_form_1f",
+      "M_wood_ply"
     ]
   }
 }

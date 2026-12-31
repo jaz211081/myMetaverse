@@ -30,42 +30,61 @@
   "bounds": {
     "min": [
       -4.3,
-      3.21,
+      3.02,
       -14.4
     ],
     "max": [
-      0.64,
+      2.19,
       6.3,
       -11.61
     ]
   },
   "bytes": {
-    "first": 357395,
-    "shape": 411825,
-    "detail": 765968
+    "first": 378429,
+    "shape": 614965,
+    "detail": 828833
   },
   "materials": {
     "shell": [
       "M_plaster_old",
-      "M_tile_lime_lay",
+      "M_tile_lime_grey",
       "M_tile_yellow_fine_2f"
     ],
     "props": [
+      "M_bal_film_pink",
+      "M_bal_hose",
+      "M_bal_hosecream",
       "M_bal_lens",
       "M_bal_maroon",
+      "M_bal_peach",
       "M_bal_pink",
       "M_bal_purple",
       "M_bal_silver",
+      "M_bal_slide",
+      "M_bal_slide_p",
       "M_bal_steel",
+      "M_bal_trim",
+      "M_bal_yellow",
       "M_brass",
       "M_canopy_rust",
+      "M_cloth_balcony_2f",
+      "M_cloth_denim_worn",
       "M_cloth_pinkish",
+      "M_cloth_quilt_2b",
+      "M_cloth_sheet_2f",
+      "M_film_crumple",
+      "M_glass_dusty",
+      "M_glass_haze_2b",
+      "M_hose_rib_2f",
       "M_iron_grey_2f",
+      "M_keep_2b_sink",
       "M_keep_2f_balcony",
+      "M_keep_2f_balcony_cab",
       "M_plastic_white",
-      "M_rubber_grey",
+      "M_rubber_grey_balcony",
       "M_tile_yellow_fine_2f",
       "M_trim_3f",
+      "M_wall_weather",
       "M_wood_rose"
     ]
   }

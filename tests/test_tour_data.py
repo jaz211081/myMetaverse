@@ -1,4 +1,5 @@
 """導覽資料驗證：直接在瀏覽器裡跑 site/js/core/validate.js（驗證邏輯只有那一份）。"""
+import hashlib
 import json
 import subprocess
 import warnings
@@ -143,6 +144,31 @@ def test_hides_reach_neighbors_of_neighbors(page, base_url):
     assert errors == [0, 0, 1]
 
 
+def test_sees_reach_neighbors_of_neighbors(page, base_url):
+    """sees：穿過隔壁看得到的隔壁的隔壁也能列（廁所門外先是餐廳、再過去是走道）；再遠的、自己、不存在的不行。"""
+    page.goto(base_url + 'tours/index.json')
+    errors = page.evaluate("""async () => {
+      const { validateTour } = await import('/js/core/validate.js'), s = (neighbors, more) => ({ status: 'draft', floor: '1f', neighbors, ...more });
+      const run = seen => validateTour({ schemaVersion: 1, id: 't', title: 't', start: 'n', floors: [{ id: '1f', label: '1F' }], nodes: { n: { label: 'n', floor: '1f', pano: 'p' } },
+        spaces: { a: s(['b'], { sees: [seen] }), b: s(['a', 'c']), c: s(['b', 'd']), d: s(['c']) } }).errors.filter(e => e.includes('.sees'));
+      return ['b', 'c', 'd', 'a', 'x'].map(k => run(k).length);
+    }""")
+    assert errors == [0, 0, 1, 1, 1]
+
+
+def test_no_duplicate_textures():
+    """3D 共用材質裡，同一種用途（底色、法線、粗糙度、縮小版）的貼圖內容不可重複：同一張圖只下載一次。用 materials.json 都指到同一個檔來修。"""
+    for folder in SITE.glob('tours/*/materials'):
+        maps = json.loads((folder / 'materials.json').read_text(encoding='utf-8'))
+        same = {}
+        for m in maps.values():
+            for use in ('basecolor', 'normal', 'arm', 'small'):
+                if m.get(use):
+                    same.setdefault((use, hashlib.sha256((folder / m[use]).read_bytes()).hexdigest()), set()).add(m[use])
+        again = [sorted(v) for v in same.values() if len(v) > 1]
+        assert not again, f'{folder.parent.name}：內容相同的貼圖 {again}'
+
+
 def test_space_validation(page, base_url):
     page.goto(base_url + 'tours/index.json')
     good = {'space': 's', 'eye': [0, 1.55, 0], 'panoYaw': 12.5}
@@ -194,3 +220,59 @@ def test_baked_space_files(page, base_url):
     for change in bad:
         meta = {k: v for k, v in {**GOOD_META, **change}.items() if v is not None}
         assert any('space.json' in m for m in page.evaluate(check, meta)), change
+
+
+# 遠景和別間的簡化版：一個檔最多 15,000 個三角形、只畫 1 次。例外寫明檔名和數字，要加新的先問過
+FAR_LIMIT = (15000, 1)
+FAR_EXCEPTIONS = {'far-street.glb': (22000, 4)}      # 對街：樓房、街道、樹葉（照貼圖去背）、柏油各畫一次；三角形目前 21,993。2026-12-31 黛安同意，只限這個檔
+
+
+def test_far_files_stay_light():
+    for path in sorted((SITE / 'tours').glob('*/far/*.glb')):
+        data = path.read_bytes()
+        doc = json.loads(data[20:20 + int.from_bytes(data[12:16], 'little')])
+        parts = [p for n in doc['nodes'] if 'mesh' in n for p in doc['meshes'][n['mesh']]['primitives']]
+        triangles = sum(doc['accessors'][p['indices']]['count'] // 3 for p in parts)
+        most, draws = FAR_EXCEPTIONS.get(path.name, FAR_LIMIT)
+        assert triangles <= most and len(parts) <= draws, f'{path.name}：{triangles} 個三角形、畫 {len(parts)} 次，上限 {most}、{draws}'
+
+
+ATLASES = Path(__file__).with_name('atlas_versions.json')     # 裝新檔時一起更新，見檔案裡的 note
+
+
+def glb_materials(path):
+    data = path.read_bytes()
+    return json.loads(data[20:20 + int.from_bytes(data[12:16], 'little')]).get('materials', [])
+
+
+def test_atlas_matches_model():
+    """圖集（M_keep_*：一張圖放很多東西，每樣東西各取一塊）要和模型同一版。
+    2026-12-31：一樓廁所的模型照新圖集排好，材質卻還標著借用舊的那張，門上的字和花磚都貼錯。"""
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    known = json.loads(ATLASES.read_text(encoding='utf-8'))['rooms']
+    problems = []
+    for folder in sorted((SITE / 'tours').glob('*/spaces/*')):
+        materials = folder.parents[1] / 'materials'
+        defs, meta = json.loads((materials / 'materials.json').read_text(encoding='utf-8')), json.loads((folder / 'space.json').read_text(encoding='utf-8'))
+        now = {}
+        for part in ('shell', 'props'):
+            path = folder / f'{part}.glb'
+            if not path.is_file():
+                continue
+            used = set()
+            for m in glb_materials(path):
+                name, base = m['name'], (m.get('extras') or {}).get('texture') or m['name']
+                used.add(base)
+                if name.startswith('M_keep_') and base != name and (defs.get(name) or {}).get('basecolor'):
+                    problems.append(f'{folder.name}/{part}：{name} 有自己的圖集，卻貼成 {base}')
+            # space.json 的清單決定先抓哪些貼圖、要多早抓：有貼圖的都要列到，不能多也不能少
+            listed = {b for b in used if (defs.get(b) or {}).get('basecolor')} ^ {m for m in meta['materials'][part] if (defs.get(m) or {}).get('basecolor')}
+            if listed:
+                problems.append(f'{folder.name}/space.json 的 {part} 材質清單和模型不同：{sorted(listed)}')
+            files = sorted(defs[b]['basecolor'] for b in used if b.startswith('M_keep_') and b in defs)
+            if files:
+                now[f'{part}.glb'] = sha(path)
+                now.update({f: sha(materials / f) for f in files})
+        if now != known.get(f'{folder.parents[1].name}/{folder.name}', {}):
+            problems.append(f'{folder.name}：模型或圖集換過，要確認兩者同一版，再更新 {ATLASES.name}')
+    assert not problems, '\n'.join(problems)

@@ -52,45 +52,39 @@
     ]
   },
   "bytes": {
-    "first": 365552,
-    "shape": 541346,
-    "detail": 762053
+    "first": 378571,
+    "shape": 523743,
+    "detail": 811572
   },
   "materials": {
     "shell": [
-      "M_ceiling_emboss",
-      "M_floor_plank",
+      "M_ceiling_emboss_lit",
+      "M_floor_plank_bold",
       "M_shoji_paper",
-      "M_shoji_ranma_back",
       "M_wall_plaster",
       "M_wood_trim"
     ],
     "props": [
-      "M_brass",
-      "M_cloth_cover_603b6254_fed3c4",
+      "M_cloth_cover_603b6254_f1b8ce",
       "M_cloth_cover_7fb4b792_c282a5",
       "M_film_clear",
       "M_glass_smoke",
       "M_keep_2f_washitsu",
       "M_lamp_glass",
-      "M_paint_gold",
-      "M_plastic_white",
+      "M_paint_gold_washitsu_photo_frame",
+      "M_plastic_white_washitsu_switch",
       "M_shoji_paper",
-      "M_shoji_paper_back",
       "M_trim_3f",
+      "M_wood_closet_strip",
       "M_wood_trim",
       "M_ws_amber",
-      "M_ws_berry",
-      "M_ws_carpet",
-      "M_ws_cream",
-      "M_ws_mesh",
+      "M_ws_film",
       "M_ws_mocha",
-      "M_ws_packyellow",
       "M_ws_pink",
+      "M_ws_pinkcloth",
       "M_ws_plum",
-      "M_ws_silver",
-      "M_ws_steelblue",
-      "M_ws_tatami"
+      "M_ws_slate",
+      "M_ws_vent"
     ]
   }
 }

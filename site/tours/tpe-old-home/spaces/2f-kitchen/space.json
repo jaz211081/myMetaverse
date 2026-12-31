@@ -32,6 +32,24 @@
         5.7,
         -9.7
       ]
+    },
+    {
+      "file": "../2f-dining/probe_0.ktx2",
+      "center": [
+        -2.6,
+        4.79,
+        -8.7
+      ],
+      "min": [
+        -4.2,
+        3.29,
+        -9.7
+      ],
+      "max": [
+        -1.28,
+        5.7,
+        -7.42
+      ]
     }
   ],
   "bounds": {
@@ -47,49 +65,49 @@
     ]
   },
   "bytes": {
-    "first": 343493,
-    "shape": 420808,
-    "detail": 613002
+    "first": 414339,
+    "shape": 508787,
+    "detail": 764177
   },
   "materials": {
     "shell": [
       "M_alu_dark",
-      "M_ceiling_panel_2f",
-      "M_concrete",
+      "M_ceiling_plank_2f",
       "M_glass_diamond_2f",
+      "M_glass_diamond_worn",
       "M_glass_sea",
+      "M_glass_sea_out",
       "M_glass_transom",
+      "M_glass_transom_out",
+      "M_keep_2t_window",
+      "M_paint_backdoor",
+      "M_paint_backdoor_out",
       "M_paint_cream",
-      "M_tile_tan_20",
+      "M_tile_tan_lay",
+      "M_tile_tan_soft",
       "M_tile_white_2f",
-      "M_tile_white_old_2f",
       "M_wood_rose"
     ],
     "props": [
-      "M_bag_teal",
-      "M_bin_clear",
-      "M_brass",
+      "M_bags_2f",
+      "M_bin_clear_kitchen",
       "M_carton",
-      "M_cloth_cover_fd2a0eb5_9f7359",
-      "M_cloth_floral_1f",
+      "M_cloth_cover_3776c1e2_81fc14",
       "M_cloth_green",
-      "M_door_old_2f",
+      "M_cloth_sheet_2f",
+      "M_cloth_sheet_2i",
+      "M_door_dirty_2f",
       "M_film",
       "M_film_clear",
-      "M_iron_black",
+      "M_film_crumple",
       "M_keep_2f_kitchen",
+      "M_keep_2f_kitchen_chair",
       "M_lamp_glass",
-      "M_paint_cream",
       "M_plastic_aged",
-      "M_plastic_white",
       "M_pouch",
       "M_rubber_grey",
-      "M_steel",
       "M_trim_3f",
-      "M_wicker",
-      "M_wood_oak",
-      "M_wood_rose",
-      "M_yellow"
+      "M_wood_oak"
     ]
   }
 }

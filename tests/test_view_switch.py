@@ -85,6 +85,41 @@ def test_every_spot_round_trip(page, base_url, capsys):
         print('\n  ' + '\n  '.join(lines))
 
 
+LENS = """(() => { const c = document.querySelector('#camera').object3D; c.updateMatrixWorld(); const e = c.matrixWorld.elements;
+  return { at: c.position.toArray(), up: [e[4], e[5], e[6]] }; })()"""
+
+
+def test_3d_starts_at_the_photo_lens_and_rises_when_walking(page, base_url):
+    """從照片切到 3D：先停在拍照的高度和傾斜，畫面才對得上；一開始走才平順回到站立高度。直接打開 3D 就是站著。"""
+    t, a, *_ = ready_tour()
+    n = t['nodes'][a]
+    x, y, z = n['eye']
+    tilt = math.radians(2)
+    n.update(photoEye=[x + 0.1, 0.4, z], photoUp=[math.sin(tilt), 0, math.cos(tilt)])      # 貼近地面拍，相機向一側歪 2 度
+    open_at(page, base_url, t, a, view=None)
+    switch(page, '3d')
+    low = page.evaluate(LENS)
+    assert low['at'] == pytest.approx([x + 0.1, 0.4, z], abs=0.001)
+    # 照片正中央朝房子的 -Z（panoYaw）：鏡頭朝那裡、不俯仰時，真正的「上」在畫面裡要偏右 2 度
+    look(page, 0, 0)
+    seen = page.evaluate("""() => { const c = document.querySelector('#camera').object3D; c.updateMatrixWorld();
+      const v = new THREE.Vector3(0, 1, 0).transformDirection(c.matrixWorld.clone().invert()); return [v.x, v.y, v.z]; }""")
+    yaw = math.radians(n['panoYaw'])       # 看 -Z 時，圖片座標的「右」就是畫面的右，再轉 panoYaw
+    assert seen == pytest.approx([math.sin(tilt) * math.cos(yaw), math.cos(tilt), -math.sin(tilt) * math.sin(yaw)], abs=0.002)
+    page.wait_for_timeout(300)
+    assert page.evaluate(LENS)['at'][1] == pytest.approx(0.4, abs=0.001), '站著不動、只轉頭：不升高'
+    heights = page.evaluate("""() => new Promise(done => { const c = document.querySelector('#camera').object3D, out = [], end = performance.now() + 2500;
+      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', key: 'w', bubbles: true })); setTimeout(() => document.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', key: 'w', bubbles: true })), 200);
+      const f = () => { out.push(c.position.y); performance.now() < end ? requestAnimationFrame(f) : done(out); }; f(); })""")
+    assert heights[-1] == pytest.approx(EYE, abs=0.01) and all(b >= a - 1e-6 for a, b in zip(heights, heights[1:])), '放開也會升到底，不會上下跳'
+    assert any(0.5 < h < 1.4 for h in heights), '慢慢升，不是一下跳上去'
+    assert page.evaluate(LENS)['up'][1] > 0 and abs(math.hypot(*page.evaluate(LENS)['up']) - 1) < 1e-6
+    switch(page, 'pano', a)
+    open_at(page, base_url, t, a)
+    assert page.evaluate(POS)[1] == pytest.approx(EYE, abs=0.01), '不是從照片切過來的，直接站著'
+    no_errors(page)
+
+
 def test_goes_to_nearest_photo_in_same_space(page, base_url):
     t, a, _, c, _ = ready_tour()
     t['nodes'][c]['eye'] = [2.2, EYE, -3.3]

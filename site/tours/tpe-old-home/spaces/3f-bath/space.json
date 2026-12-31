@@ -39,22 +39,28 @@
     ]
   },
   "bytes": {
-    "first": 272665,
-    "shape": 60235,
+    "first": 293937,
+    "shape": 194634,
     "detail": 0
   },
   "materials": {
     "shell": [
+      "M_3f_bath_tile",
       "M_paint_aged",
       "M_paint_white",
-      "M_tile_bath_white",
       "M_tile_checker"
     ],
     "props": [
+      "M_bottle_blue",
+      "M_case_clear",
+      "M_glass_bath_r",
       "M_glass_pebble",
       "M_goods",
+      "M_hose_grey",
       "M_keep_3f_bath",
-      "M_trim_3f"
+      "M_loofah",
+      "M_trim_3f",
+      "M_wash"
     ]
   }
 }

@@ -7,13 +7,6 @@
     ]
   },
   "backdrop": "backdrop.glb",
-  "lights": [
-    [
-      -2.45,
-      11.582,
-      -4.1
-    ]
-  ],
   "probes": [
     {
       "file": "probe_0.ktx2",
@@ -47,13 +40,13 @@
     ]
   },
   "bytes": {
-    "first": 330069,
-    "shape": 706230,
-    "detail": 625068
+    "first": 316594,
+    "shape": 789317,
+    "detail": 576024
   },
   "materials": {
     "shell": [
-      "M_ceiling_relief_4f",
+      "M_ceiling_big_lit",
       "M_floor_tile_marble",
       "M_molding_cream",
       "M_palette_4fc",
@@ -66,7 +59,6 @@
     "props": [
       "M_brass",
       "M_cloth_chair",
-      "M_cloth_cover_2da6b93c_184a0d",
       "M_cloth_crease",
       "M_cloth_folded_1e9e0dcd_b804bf",
       "M_cloth_folded_1f1dce80_f54db2",
@@ -75,15 +67,19 @@
       "M_cloth_folded_9e2a8876_ea912e",
       "M_cloth_folded_ca7a3f09_e87339",
       "M_cloth_peony",
-      "M_cloth_pillow_91147bc9_a99144",
-      "M_keep_4f_bed3",
+      "M_fan_guard",
+      "M_film_clear",
+      "M_glass_cab_4f",
+      "M_keep_4f_bed4",
+      "M_keep_4f_bigbags",
       "M_keep_4f_bigroom",
-      "M_keep_4f_curtain_big3",
-      "M_keep_4f_sheet",
+      "M_keep_4f_curtain_big6",
+      "M_keep_4f_sheet2",
+      "M_keep_4f_things",
       "M_lace_trim",
-      "M_lamp_glass",
       "M_palette_4fc",
-      "M_plastic_white",
+      "M_quilt_4f_photo",
+      "M_suit_4f",
       "M_wood_amber",
       "M_wood_brown"
     ]

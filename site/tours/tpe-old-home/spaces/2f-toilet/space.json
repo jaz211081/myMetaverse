@@ -19,12 +19,12 @@
       "file": "probe_0.ktx2",
       "center": [
         -0.34,
-        4.77,
+        4.81,
         -8.44
       ],
       "min": [
         -1.19,
-        3.27,
+        3.31,
         -9.55
       ],
       "max": [
@@ -36,8 +36,8 @@
   ],
   "bounds": {
     "min": [
-      -1.24,
-      3.27,
+      -1.26,
+      3.32,
       -9.63
     ],
     "max": [
@@ -47,32 +47,32 @@
     ]
   },
   "bytes": {
-    "first": 327099,
-    "shape": 203470,
-    "detail": 695021
+    "first": 195976,
+    "shape": 250777,
+    "detail": 748303
   },
   "materials": {
     "shell": [
+      "M_keep_2t_window",
       "M_paint_door_wc_toilet",
       "M_paint_ivory_toilet",
-      "M_tile_beige_wc",
+      "M_tile_beige_wc_fine",
       "M_tile_beige_wc_floor",
-      "M_wc_ceiling_toilet",
-      "M_wc_night_toilet"
+      "M_wc_ceiling_toilet"
     ],
     "props": [
       "M_ceramic_blue_toilet",
       "M_ceramic_sky_toilet",
-      "M_cloth_pinkish",
-      "M_film",
+      "M_crate",
       "M_keep_2f_toilet",
       "M_lamp_glass",
       "M_mirror",
       "M_paint_leaf_wc_toilet",
+      "M_pipe_dark",
       "M_pipe_grey_toilet",
-      "M_steel",
+      "M_shelf_glass",
       "M_trim_3f",
-      "M_wc_teal",
+      "M_wc_panel",
       "M_yellow"
     ]
   }

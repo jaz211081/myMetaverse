@@ -9,9 +9,9 @@
   "backdrop": "backdrop.glb",
   "lights": [
     [
-      -3.632,
-      2.156,
-      -11.508
+      -3.619,
+      2.155,
+      -11.511
     ]
   ],
   "probes": [
@@ -47,28 +47,29 @@
     ]
   },
   "bytes": {
-    "first": 324373,
-    "shape": 208187,
-    "detail": 731231
+    "first": 326028,
+    "shape": 281730,
+    "detail": 741733
   },
   "materials": {
     "shell": [
+      "M_keep_1r_border",
       "M_paint_beige_restroom",
-      "M_tile20_green_wc",
-      "M_tile_restroom_green_mix",
-      "M_tile_restroom_pale",
-      "M_trim_1f",
-      "M_trim_3f"
+      "M_tile_restroom_pale_b",
+      "M_tile_wc1_floor",
+      "M_tile_wc1_green"
     ],
     "props": [
+      "M_bottle_red",
       "M_ceramic_gloss_restroom",
+      "M_draw_1f_restroom",
       "M_glass",
       "M_glass_shower_1f_restroom",
       "M_keep_1f",
+      "M_keep_1f_restroom",
       "M_lamp_glass",
-      "M_mirror",
-      "M_trim_3f",
-      "M_wood_rose"
+      "M_mirror_wc1",
+      "M_trim_3f"
     ]
   }
 }

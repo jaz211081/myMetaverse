@@ -12,6 +12,7 @@
   },
   "door": "2f-washitsu/door_shoji",
   "backdrop": "backdrop.glb",
+  "mirror": "M_floor_herringbone",
   "lights": [
     [
       -1.12,
@@ -20,7 +21,7 @@
     ],
     [
       -0.453,
-      5.708,
+      5.718,
       -1.139
     ]
   ],
@@ -75,17 +76,19 @@
     ]
   },
   "bytes": {
-    "first": 364033,
-    "shape": 35635,
-    "detail": 1494454
+    "first": 384809,
+    "shape": 43390,
+    "detail": 1555484
   },
   "materials": {
     "shell": [
       "M_ceiling_emboss_lit",
-      "M_floor_herringbone_calm",
+      "M_floor_herringbone",
       "M_floor_plank",
       "M_plank_nose_corridor",
+      "M_trim_3f",
       "M_wall_gloss",
+      "M_wood_maple",
       "M_wood_panel_calm",
       "M_wood_ply",
       "M_wood_trim"
@@ -93,10 +96,12 @@
     "props": [
       "M_door_flower_red_2f",
       "M_door_octagon_2f",
-      "M_fabric_sheer_rust",
       "M_keep_2f_corridor",
+      "M_lace_pale",
       "M_lamp_glass",
-      "M_plastic_white",
+      "M_net_hem",
+      "M_net_vine_2f",
+      "M_plastic_white_corridor",
       "M_stool_coffee",
       "M_trim_3f",
       "M_wood_ply",

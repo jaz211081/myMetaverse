@@ -7,6 +7,7 @@ import { BODY, createCollision } from './collision.js';
 import { createControls, WALK } from './controls.js';
 import { createAhead } from './ahead.js';
 import { createDoors } from './doors.js';
+import { createAutoDoors } from './auto-doors.js';
 import { createReflection } from './reflection.js';
 import { createQuality } from './quality.js';
 import { blenderAgX } from './tonemap.js';
@@ -35,12 +36,14 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
   const far = new Map();       // 遠景包 id → { group, dispose }、LOADING 或 null（載不到）。載過就留著
   let life = 0;                // dispose 過就加 1：之前要的遠景不要再放進場景
   let active = false, node = null, space = null, previous = null, stood = null;      // stood：腳踩的空間，換了要重算替身
+  let gone = false;            // 樓梯上已經離開出發的那一層（見 resting）
 
   const doors = createDoors({
     THREE,
     touches: (feet, list) => collision.touches(feet, list),
     onChange(key, ratio) { for (const s of loaded.values()) if (s.lights && s.lights.door === key) s.lights.mix(ratio); },
   });
+  const auto = createAutoDoors({ spaces: tour.spaces, doors });
   const collision = createCollision({
     THREE, colliders: () => [...[...loaded].map(([id, s]) => ({ id, collider: s.collider })), ...doors.colliders()],
     radiusOf: id => (tour.spaces[id] && tour.spaces[id].bodyRadius) || BODY.radius,
@@ -93,7 +96,12 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
       const mark = markAt(x, y, hit && Math.abs(hit.normal.y) > 0.6 ? hit.point : null);
       if (mark) { if (onPhoto) onPhoto(mark); return null; }
       const door = doors.pick(caster);
-      if (door && door.distance < DOOR_REACH && (!hit || door.distance < hit.distance + 0.15)) { toggleDoor(door.key); return null; }
+      if (door && door.distance < DOOR_REACH && (!hit || door.distance < hit.distance + 0.15)) {
+        const spot = auto.spot(door.key);        // 自動門不用點開：走過去就會開
+        if (spot) return new THREE.Vector3(spot[0], controls.feet.y, spot[2]);
+        toggleDoor(door.key);
+        return null;
+      }
       return hit && Math.abs(hit.normal.y) > 0.6 && hit.point.y < rig.position.y ? hit.point : null;
     },
   });
@@ -129,12 +137,14 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     if (!walking) return;
     s.approach(id === space ? null : eyeOf(id));
     if (id === space && loadSimple()) return;       // 家具檔大（可到 1 MB），解壓也慢：門洞外先有東西看，再輪到它
-    if (!s.shaping) s.shaping = s.shape().then(() => { cullByBox(THREE, s.group); s.done = true; });
+    if (!s.shaping) s.shaping = s.shape().then(() => { cullByBox(THREE, s.group); s.done = true; showBackdrops(); });
+    // 站在這裡就看得到的隔壁：這間的家具都有貼圖以後，隔壁的掛畫、匾額先貼小圖，不用等人走近
+    if (id !== space && s.done && loaded.get(space)?.dressed && [space, controls.ground].some(h => (tour.spaces[h]?.sees || []).includes(id))) s.glance();
     if (s.sharpening || (id !== space && !ahead.detail(id, controls.feet))) return;
     if (s.done && !s.projecting) s.projecting = s.project().then(() => cullByBox(THREE, s.group));      // 照片投影：家具出來以後才抓，不用等隔壁
     const near = nearbySpaces();
     if (id === space && near.length && !settled(near[0])) return;
-    s.detail(camera());
+    s.dressing ||= s.detail(camera()).then(() => { s.dressed = true; });
     if ((id !== space && !loadAll) || !s.done || !near.every(settled)) return;       // 高品質光影圖：走進去才抓
     s.sharpening = s.detail().then(() => s.sharpen()).then(() => { performance.mark(`space3d:detail:${id}`); if (id === space) performance.mark('space3d:furnished'); });
   }
@@ -148,7 +158,6 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
         loaded.set(id, s);
         furnish(id, s);
         if (s.lights) { s.lights.mix(doors.ratio(s.lights.door)); if (doors.needsClosed(s.lights.door)) matchDoor(s); }   // 等待時門又動了
-        s.group.visible = active;
         cullByBox(THREE, s.group);
         s.group.userData.hideFrom = hideBlocked(id, s);       // 放在 userData：驗收工具把鏡頭擺到別的位置時也要呼叫
         scene.add(s.group);
@@ -169,11 +178,22 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
   }
 
   // 墊底模型：真的那間還沒載好才顯示；對街那塊（backdrop_far-street）等遠景包。兩個空間都有同一間的替身時，只用目前空間的。
-  // 有顏色的簡化版（simple 清單，檔案 far/far-<空間 id>.glb，全棟共用一份）：真的那間沒載時顯示，載好就換成真的
+  // 有顏色的簡化版（simple 清單，檔案 far/far-<空間 id>.glb，全棟共用一份）：真的那間沒載時顯示，載好就換成真的。
+  // 門窗在家具檔，比外殼晚到：家具到齊才換，不然會先看到沒有門窗的空房間。人已經走進去的一定畫真的
+  // 樓梯沒有站點，走到另一頭以前 space 都還是出發的那間，樓上樓下會同時畫。離開那層後，樓梯看不到的房間改畫簡化版；
+  // 真的留在記憶體，折返時馬上換回來，不用重載
+  // 已經走到另一頭時，上一間（留著方便折返）不是這間的隔壁，也一樣。
+  const resting = id => {
+    const here = controls.ground || space, { sees = [], neighbors = [] } = tour.spaces[here] || {};
+    return (gone || here === space && id === previous) && id !== space && id !== here && ![...sees, ...neighbors].includes(id);
+  };
   function showBackdrops() {
     const shown = new Set();
     const simple = simples();
-    for (const [id, f] of far) if (hasFar(id)) f.group.visible = active && (farOf(space).includes(id) || simple.includes(id) && !loaded.has(id.slice(4)));
+    const here = controls.ground || space;
+    const bare = id => id !== space && id !== here && loaded.has(id) && (!loaded.get(id).done || resting(id)) && simple.includes(`far-${id}`) && hasFar(`far-${id}`);
+    for (const [id, s] of loaded) s.group.visible = active && !bare(id);
+    for (const [id, f] of far) if (hasFar(id)) f.group.visible = active && (farOf(space).includes(id) || simple.includes(id) && (!loaded.has(id.slice(4)) || bare(id.slice(4))));
     const covered = id => [...farOf(space), ...simple].some(f => hasFar(f) && (f === id || f === `far-${id}`));       // 這間沒列的不會畫，替身要留著
     for (const [id, s] of [...loaded].sort(([a], [b]) => (b === space) - (a === space))) {
       for (const b of s.backdrops) {
@@ -243,7 +263,7 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
   function loadSimple() {
     if (!walking) return false;
     const ids = simples();
-    for (const id of ids) if (!far.has(id) && !loaded.has(id.slice(4))) fetchFar(id);
+    for (const id of ids) if (!far.has(id) && (!loaded.has(id.slice(4)) || resting(id.slice(4)))) fetchFar(id);
     return ids.some(id => far.get(id) === LOADING);
   }
   function fetchFar(id) {
@@ -280,6 +300,16 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
   }
 
   const spaceOf = id => tour.nodes[id].space;
+  // 拍照時的鏡頭：位置 photoEye；photoUp 是真正的「上」在照片裡的方向 [右, 前, 上]，換成相機歪多少。沒量過就是 null
+  function lensOf(n) {
+    if (!n.photoEye) return null;
+    const tilt = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+    if (n.photoUp) {
+      const [right, front, up] = n.photoUp;
+      tilt.setFromUnitVectors(new THREE.Vector3(right, up, -front).normalize().applyAxisAngle(UP, (n.panoYaw || 0) * Math.PI / 180), UP);
+    }
+    return { at: new THREE.Vector3(...n.photoEye), tilt };
+  }
 
   // 腳下這個空間的隔壁裡，沒有任何出口量過位置的（樓梯、直接相通的空間）：不知道多近才算近，一進來就載
   function openNeighbors() {
@@ -297,7 +327,7 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     ahead.step(here, controls.feet);
     const known = [...new Set([space, here].flatMap(id => ahead.first(id, controls.feet)))].filter(id => id !== space);
     const sees = (tour.spaces[space].sees || []).filter(id => usableSpace(id) && !ahead.knows(id));
-    return known.concat(sees, [...new Set(farther())].filter(id => !ahead.knows(id)));
+    return known.concat(sees, [...new Set(farther())].filter(id => !ahead.knows(id))).filter(id => !auto.shuts(id, here));
   }
   function farther() {
     return [].concat(openNeighbors(), (tour.nodes[node].exits || [])
@@ -310,14 +340,14 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     const here = controls.ground;
     let best = null;
     for (const [id, n] of Object.entries(tour.nodes)) {
-      if (n.space !== here || !usable(id) || Math.abs(n.eye[1] - rig.position.y) > SAME_LEVEL) continue;
-      const d = Math.hypot(n.eye[0] - rig.position.x, n.eye[1] - rig.position.y, n.eye[2] - rig.position.z);
+      if (n.space !== here || !usable(id) || Math.abs(n.eye[1] - controls.stand.y) > SAME_LEVEL) continue;
+      const d = Math.hypot(n.eye[0] - controls.stand.x, n.eye[1] - controls.stand.y, n.eye[2] - controls.stand.z);
       if (!best || d < best.d) best = { id, d };
       if (id === node) best.current = d;
     }
     if (!best || best.id === node) return;
     const e = tour.nodes[node].eye;
-    const now = Math.hypot(e[0] - rig.position.x, e[1] - rig.position.y, e[2] - rig.position.z);
+    const now = Math.hypot(e[0] - controls.stand.x, e[1] - controls.stand.y, e[2] - controls.stand.z);
     if (here === space && now - best.d < STATION_MARGIN) return;
     setSpace(here);
     node = best.id;
@@ -349,17 +379,17 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
       }
     },
 
-    // 站到 nodeId（要先 prepare）
-    enter(nodeId) {
+    // 站到 nodeId（要先 prepare）。fromPhoto：從同一站的照片切過來，鏡頭先停在拍照的位置，畫面才對得上
+    enter(nodeId, fromPhoto = false) {
       active = true;
       node = nodeId;
       scene.add(sky);
       applyQuality();
-      controls.place(new THREE.Vector3(...tour.nodes[nodeId].eye), spaceOf(nodeId), !!tour.spaces[spaceOf(nodeId)].fixed);   // 先站好：setSpace 要看腳下是哪個空間
+      controls.place(new THREE.Vector3(...tour.nodes[nodeId].eye), spaceOf(nodeId), !!tour.spaces[spaceOf(nodeId)].fixed, fromPhoto && !vr ? lensOf(tour.nodes[nodeId]) : null);   // 先站好：setSpace 要看腳下是哪個空間
       ahead.arrive(controls.feet);
+      auto.arrive(controls.ground || spaceOf(nodeId), controls.feet);
       setSpace(spaceOf(nodeId));
       exposure?.enter(space);
-      for (const s of loaded.values()) s.group.visible = true;
       showFar();
     },
 
@@ -389,7 +419,11 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     showMarks(on) { marksOn = on; marks.show(on && !vr); },
 
     // 眼睛的位置與腳下的空間（樓梯沒有站點，所以不能只看目前的 node）
-    get here() { return { space: controls.ground || space, eye: rig.position.toArray() }; },
+    get here() { return { space: controls.ground || space, eye: controls.stand.toArray() }; },
+    // 鏡頭還在拍照的位置時，沒有量過位置的標記也跟著移
+    get leaning() { return controls.leaning; },
+    get shift() { return controls.shift; },
+    get tilt() { return controls.tilt; },
 
     // 切到照片後（已經 leave）：只留 keep 這個空間，馬上切回來不用重載；隔壁已經在 leave() 釋放，遠景在這裡釋放
     park(keep) {
@@ -410,6 +444,7 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
       if (!active) return;
       controls.update(dt);
       if (controls.ground !== stood) { stood = controls.ground; showBackdrops(); }      // 踏上樓梯：換成樓梯那份簡化版清單
+      auto.update(controls.ground || space, controls.feet, matchMedia('(prefers-reduced-motion: reduce)').matches);
       doors.update(dt, controls.feet);
       if (exposure) {
         exposure.update(controls.ground || space, dt);
@@ -431,6 +466,7 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
         if (quality.tick(dt)) applyQuality();
         checkStation();
       } else quality.restart();
+      if (ahead.leftFloor() !== gone) { gone = !gone; showBackdrops(); }
       const simpler = loadSimple();
       for (const [id, s] of loaded) furnish(id, s);
       for (const id of nearbySpaces()) {

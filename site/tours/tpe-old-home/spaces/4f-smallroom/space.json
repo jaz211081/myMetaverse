@@ -40,13 +40,13 @@
     ]
   },
   "bytes": {
-    "first": 333185,
-    "shape": 533770,
-    "detail": 648848
+    "first": 334813,
+    "shape": 656451,
+    "detail": 631192
   },
   "materials": {
     "shell": [
-      "M_ceiling_relief_4f",
+      "M_ceiling_small_lit2",
       "M_floor_tile_marble",
       "M_molding_cream",
       "M_palette_4fc",
@@ -56,23 +56,29 @@
       "M_wood_orange"
     ],
     "props": [
-      "M_cloth_cover_3dc405c6_1e921b",
-      "M_cloth_folded_2b04296f_7f727b",
-      "M_cloth_folded_5658d1d8_c9751f",
+      "M_basket_blue_4f",
+      "M_bedding_4f_photo",
+      "M_board_mauve",
+      "M_cloth_4f_fanphoto",
+      "M_cloth_4f_smallfloral",
+      "M_cloth_folded_5658d1d8_73e333",
       "M_cloth_folded_6a6b4eef_d87746",
-      "M_cloth_folded_723d5e3f_660611",
-      "M_cloth_folded_89284937_996bbf",
-      "M_cloth_folded_949e21c1_f51bfe",
-      "M_cloth_folded_95dc0c54_c18fe6",
-      "M_cloth_folded_b024f327_997ee2",
+      "M_cloth_folded_95dc0c54_b0396b",
       "M_cloth_night",
+      "M_cloth_wait_26282b",
+      "M_cloth_wait_34363a",
+      "M_cloth_wait_e0dcd0",
       "M_film_clear",
+      "M_jacket_4f",
+      "M_keep_4f_smallcrops",
       "M_keep_4f_smallroom",
       "M_lace_trim",
-      "M_net_haze_c",
+      "M_mattress_4f",
+      "M_net_star_4f_c",
       "M_palette_4fc",
       "M_shoji_floral_4f",
       "M_tub_clear",
+      "M_tub_milk",
       "M_wood_orange",
       "M_wood_trim"
     ]

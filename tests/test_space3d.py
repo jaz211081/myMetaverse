@@ -5,6 +5,7 @@
 """
 import json
 import struct
+from pathlib import Path
 
 import pytest
 
@@ -541,6 +542,41 @@ def far_glb(page):
     page.route('**/materials/materials.json', lambda r: r.fulfill(json={}))
 
 
+@pytest.mark.parametrize('lost', [False, True], ids=['貼圖正常', '貼圖抓不到'])
+def test_room_keeps_cutout_leaves(page, base_url, lost):
+    """房間裡的樹葉（檔案標 MASK）照貼圖透明度去背、邊緣磨平；貼圖抓不到就不畫，不會變成一片片方塊。沒標的不受影響。"""
+    floor, leaf = [[0, 0, 0], [6, 0, 0], [6, 0, -4], [0, 0, -4]], [[3, 0, -2], [4, 0, -2], [4, 1, -2], [3, 1, -2]]
+    t, a, *_ = make_tour()
+    del t['spaces']['test-a']['generator']
+    t['spaces']['test-a']['baked'] = True
+    page.route('**/spaces/test-a/space.json', lambda r: r.fulfill(json={'range': 8, 'materials': {'shell': ['M_solid'], 'props': ['M_leaf']}, 'bytes': {'first': 1, 'shape': 1, 'detail': 1}, 'bounds': {'min': [0, 0, -4], 'max': [6, 3, 0]}}))
+    page.route('**/spaces/test-a/*.glb', lambda r: r.fulfill(content_type='model/gltf-binary', body=glb([leaf], name='M_leaf', alphaMode='MASK', doubleSided=True)
+               if 'props' in r.request.url else glb([floor], name='M_solid')))
+    page.route('**/materials/materials.json', lambda r: r.fulfill(json={'M_leaf': {'basecolor': 'leaf.ktx2', 'average': {'basecolor': [86, 89, 59, 200]}}}))
+    picture = next((Path(__file__).parents[1] / 'site/tours').glob('*/materials/M_street_leaf_basecolor@*.ktx2')).read_bytes()
+    page.route('**/materials/leaf.ktx2', lambda r: r.fulfill(status=404) if lost else r.fulfill(body=picture, content_type='image/ktx2'))
+    enter(page, base_url, t, a, extra=HIGH)
+    look = """() => { const v = {}; document.querySelector('a-scene').object3D.traverse(o => { const m = o.material; if (o.isMesh && /^M_(leaf|solid)$/.test(m.name)) v[m.name] = [m.visible, m.alphaTest, m.alphaToCoverage, m.transparent, !!m.map?.isCompressedTexture]; }); return v; }"""
+    want = {'M_leaf': [not lost, 0.5, True, False, not lost], 'M_solid': [True, 0, False, False, False]}
+    page.wait_for_function(f"want => JSON.stringify(Object.entries(({look})()).sort()) === JSON.stringify(Object.entries(want).sort())", arg=want)
+
+
+def test_far_pack_keeps_cutout_leaves(page, base_url):
+    """遠景的樹葉照貼圖的透明度去背：檔案標 MASK 的材質，換成網站的材質後裁切值要留著；沒標的不裁。"""
+    t, a, *_ = make_door_tour()
+    t['spaces']['test-c'].update(sees=['test-d'], far=['far-leaf', 'far-solid'])
+    quad = [[0, 0, -30], [9, 0, -30], [9, 9, -30], [0, 9, -30]]
+    page.route('**/far/*.glb', lambda r: r.fulfill(content_type='model/gltf-binary',
+               body=glb([quad], name='M_leaf', alphaMode='MASK') if 'far-leaf' in r.request.url else glb([quad], name='M_solid')))
+    page.route('**/materials/materials.json', lambda r: r.fulfill(json={}))
+    enter(page, base_url, t, a, extra=HIGH)
+    door_ready(page)
+    page.wait_for_function(f"{FAR}.length === 2")
+    cut = """(() => { const v = {}; for (const g of document.querySelector('a-scene').object3D.children) if (/^far:/.test(g.name)) g.traverse(o => { if (o.isMesh) v[o.material.name] = o.material.alphaTest; }); return v; })()"""
+    assert page.evaluate(cut) == {'M_leaf': 0.5, 'M_solid': 0}
+    no_errors(page)
+
+
 def test_far_pack_loads_last_and_stays(page, base_url):
     """窗外遠景：這間和看得到的隔壁載好後才載；只在看得到的空間顯示；離開再回來不重載；對街的替身跟著藏。"""
     t, a, b, c, d = make_door_tour()
@@ -593,6 +629,32 @@ def test_simple_version_until_real_space_loads(page, base_url):
     assert page.evaluate(PIECES)['test-d'] is False and len(asked) == 1
     assert page.evaluate(BACKGROUND) == DARK, '只有簡化版的空間看不到屋外，背景不是天空'
     no_errors(page)
+
+
+def test_simple_version_stays_until_furniture_arrives(page, base_url):
+    """隔壁的門窗在家具檔：外殼先到時不能換掉簡化版，不然會先看到沒有門窗的空房間。走進去就一定畫真的。"""
+    t, a, b, c, d = make_door_tour()
+    t['spaces']['test-c'].update(sees=['test-d'], simple=['test-d'])
+    far_glb(page)
+    page.add_init_script("window.slow = new Promise(r => { window.letGo = r; }); window.addEventListener('DOMContentLoaded', () => import('/js/viewer/space3d/test-room.js').then(m => { m.testRoom.slow = window.slow; }))")
+    enter(page, base_url, t, a, extra=HIGH)
+    page.wait_for_function(f"{SPACES}.includes('space:test-d')")
+    frames(page)
+    real = "document.querySelector('a-scene').object3D.children.find(o => o.name === 'space:test-d').visible"
+    assert page.evaluate(real) is False and page.evaluate(FAR) == [['far-test-d', True]], '家具還沒到，仍畫簡化版'
+    page.evaluate('window.letGo()')
+    page.wait_for_function(f"{real} && !{FAR}[0][1]")
+    no_errors(page)
+
+
+@pytest.mark.parametrize('lost', [[], ['stain', 'checker']], ids=['貼圖正常', '貼圖抓不到'])
+def test_stain_is_hidden_when_its_texture_fails(page, base_url, lost):
+    """污漬是疊在牆上的透明薄片：底色圖抓不到時整層不畫，不能變成實心黑塊。其他材質照舊畫素色。"""
+    t, a, *_ = make_door_tour()
+    page.add_init_script("window.addEventListener('DOMContentLoaded', () => import('/js/viewer/space3d/test-room.js').then(m => { m.testRoom.stain = true; m.testRoom.lost = %s; }))" % json.dumps(lost))
+    enter(page, base_url, t, a, extra=HIGH)
+    seen = page.evaluate("""() => { const v = {}; document.querySelector('a-scene').object3D.traverse(o => { if (o.isMesh && /^T_(stain|floor)$/.test(o.material.name)) v[o.material.name] = o.material.visible; }); return v; }""")
+    assert seen == {'T_stain': not lost, 'T_floor': True}
 
 
 def test_simple_version_comes_before_visible_neighbor(page, base_url):
@@ -941,6 +1003,32 @@ SOFT = """async () => {
 }"""
 
 
+GLANCE = """async () => {
+  const THREE = await import('three'), { createSpaceMaterials } = await import('/js/viewer/space3d/materials.js');
+  const asked = [], average = { basecolor: [9, 9, 9], arm: [255, 128, 0] }, textures = { has: () => false, release() {}, acquire: async f => { asked.push(f); return new THREE.Texture(); } };
+  const defs = { M_photos: { basecolor: 'photos', small: 'photos-small', arm: 'photos-arm', bytes: 4e5, average }, M_tiny: { basecolor: 'tiny', small: 'tiny-small', bytes: 4e5, average },
+    M_light: { basecolor: 'light', bytes: 3e4, average }, M_heavy: { basecolor: 'heavy', bytes: 4e5, average } };
+  const at = new THREE.Vector3(), eye = { position: () => at.clone(), lead: () => 0, sharp: () => 1 };
+  const materials = createSpaceMaterials({ THREE, defs, meta: {}, textures, eye }), root = new THREE.Group();
+  for (const [name, w] of [['M_photos', 1], ['M_tiny', 0.05], ['M_light', 1], ['M_heavy', 1]]) {
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshStandardMaterial({ name })); o.position.z = -5; root.add(o);
+  }
+  await materials.dress(root, true);
+  const before = [...asked];
+  materials.glance(); materials.glance();
+  const seen = [...asked];
+  await materials.showDetail(new THREE.PerspectiveCamera());
+  return { before, seen: seen.sort(), rest: asked.slice(seen.length).sort() };
+}"""
+
+
+def test_visible_neighbor_pictures_are_not_blank(page, base_url):
+    """站在門口看得到的隔壁：掛畫、匾額先貼小圖，不是一整塊灰。小到看不出來的、只有大圖的等走近。同一張底色只抓一次。"""
+    page.goto(base_url)
+    page.wait_for_function('window.THREE')
+    assert page.evaluate(GLANCE) == {'before': [], 'seen': ['light', 'photos-small'], 'rest': ['heavy', 'photos-arm', 'tiny-small']}
+
+
 def test_neighbor_uses_small_color_until_close(page, base_url):
     """隔壁的底色先用小圖，看得出糊之前才換大圖；大圖到了才換。走進去、或一開始就站在裡面的一律用大圖。只縮底色。"""
     page.goto(base_url)
@@ -971,7 +1059,9 @@ AHEAD = """async () => {
   a.arrive(at(-3.8, 0)); a.step('hall', at(-3.8, 0));
   const standing = a.first('hall', at(-3.8, 0));
   a.step('hall', at(-3.4, 0));
-  return { ...out, top, loft, standing, moved: a.first('hall', at(-3.8, 0)) };
+  const moved = a.first('hall', at(-3.8, 0)), left = [];
+  for (const [id, y] of [['room', 3], ['hall', 3], ['hall', 1.5], ['hall', 1.3], ['hall', 1.7], ['hall', 1.9], ['hall', 1.3], ['room', 0], ['room', 3]]) { a.step(id, at(1, y)); left.push(a.leftFloor()); }
+  return { ...out, top, loft, standing, moved, left };
 }"""
 
 
@@ -986,6 +1076,7 @@ def test_neighbors_start_loading_just_in_time(page, base_url):
     assert 'up' in r['top'] and r['grey'] is False
     assert r['loft'] == ['up']
     assert ('closed' in r['standing'], 'closed' in r['moved']) == (False, True), '剛站上、還沒走動：看不到的隔壁不抓'
+    assert r['left'] == [False, False, False, True, True, False, True, False, False], '樓梯上離開出發那層 1.6 公尺才算，往回走 0.4 公尺才取消；房間裡不算'
 
 
 def test_open_door_can_be_walked_through(page, base_url):
@@ -1015,6 +1106,57 @@ def test_door_can_start_closed(page, base_url):
       const plain = createDoors({ THREE, touches: () => false, onChange() {} }); plain.addLeaves('x', root('door_glass_a')); out.push(plain.ratio(key));
       return out; }""")
     assert got == [[0, 0, pytest.approx(-1.2)], 1, [pytest.approx(1.2), 1, 0], 1]
+
+
+def gate_tour(eye):
+    """a 在有轉軸門的 E，b 在門外的 B：平常關著，走近才開；人在 B 就一直開著。"""
+    t, a, b, c, d = make_tour(eye=eye, generator='test-e')
+    t['spaces']['test-a']['autoDoors'] = {'door_gate': {'at': [6.1, 0, -2], 'near': 1.2, 'openFrom': ['test-b'], 'behind': ['test-b']}}
+    return t, a, b
+
+
+GATE = "(() => { let r = null; document.querySelector('a-scene').object3D.traverse(o => { if (o.name === 'door_gate_a') r = +(o.rotation.y * 180 / Math.PI).toFixed(1); }); return r; })()"
+
+
+def test_auto_door_opens_on_approach(page, base_url):
+    """屋裡的站點門是關的、門外不載入；走近才開、才載入，走得出去；走遠就關。"""
+    t, a, b = gate_tour((3.8, EYE, -2))
+    enter(page, base_url, t, a)
+    page.wait_for_function(f"{GATE} === 0")
+    page.wait_for_timeout(600)
+    assert page.evaluate(SPACES) == ['space:test-a'], '門關著，門外不該載入'
+    page.keyboard.down('w')
+    wait_node(page, b)
+    page.wait_for_function(f"{GATE} === -80")
+    page.wait_for_function(f"{POS}[0] > 8")                   # 離門超過 1.7 公尺，人在門外：還是開著
+    page.keyboard.up('w')
+    assert page.evaluate(GATE) == -80
+    page.keyboard.down('s')
+    page.wait_for_function(f"{POS}[0] < 4")
+    page.keyboard.up('s')
+    page.wait_for_function(f"{GATE} === 0")                   # 走回屋裡、離開門口：關上
+    no_errors(page)
+
+
+def test_auto_door_state_follows_station(page, base_url):
+    """站點離門不到 1.2 公尺：先關著，轉頭或往屋裡走都不開，往門走近才開。門外的站點一進去就開著。"""
+    t, a, b = gate_tour((5.2, EYE, -2))
+    enter(page, base_url, t, a)
+    page.wait_for_function(f"{GATE} === 0")
+    page.keyboard.down('s')
+    page.wait_for_function(f"{POS}[0] < 5")
+    page.keyboard.up('s')
+    page.wait_for_timeout(300)
+    assert page.evaluate(GATE) == 0
+    page.keyboard.down('w')
+    page.wait_for_function(f"{GATE} === -80 && {POS}[0] > 6.5")
+    page.keyboard.up('w')
+    enter(page, base_url, t, b)
+    page.wait_for_function(f"{GATE} === -80")
+    navigate(page, a)
+    wait_node(page, a)
+    page.wait_for_function(f"{GATE} === 0")
+    no_errors(page)
 
 
 def test_close_door_blocks_and_loads_second_light(page, base_url):
