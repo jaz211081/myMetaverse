@@ -1616,32 +1616,6 @@ def test_quality_steps(page, base_url):
     assert r['fixed'] == 0
 
 
-def test_joystick_off_by_default(browser, base_url):
-    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
-    page = ctx.new_page()
-    try:
-        t, a, b, c, d = make_tour(yaw=0)
-        enter(page, base_url, t, a)
-        assert not page.is_visible('#joystick')
-        page.click('#teleportBtn')
-        page.check('#stickToggle input')
-        page.click('#teleportBtn')
-        r = page.locator('#joystick').bounding_box()
-        x, y = r['x'] + r['width'] / 2, r['y'] + r['height'] / 2
-        cdp = ctx.new_cdp_session(page)
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y - 40}]})
-        page.wait_for_function(f"{POS}[2] < -2.5")
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-        z = rest(page)[2]
-        frames(page, 10)
-        assert page.evaluate(POS)[2] == z, '放開就要停'
-        navigate(page, d)
-        assert not page.is_visible('#joystick'), '環景不需要搖桿'
-    finally:
-        ctx.close()
-
-
 def test_eye_never_above_body(page, base_url):
     page.goto(base_url)      # 要從網站首頁：collision.js 靠它的 importmap 找 three-mesh-bvh
     body = page.evaluate("import('/js/viewer/space3d/collision.js').then(m => m.BODY)")

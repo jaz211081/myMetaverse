@@ -64,17 +64,22 @@ async function boot() {
       if (!busy) showFallback();      // 換房途中：等 nodechange 之後再顯示，才不會被房間名稱蓋掉
     },
   });
+  initJoystick({ menu: $('teleportPanel') });
   initInfo({
     layer: $('infoLayer'), viewer, tour,
     avoid: ['teleportBtn', 'hideBtn', 'viewBtn', 'aiBtn'].map($),
-    avoidIfRoom: ['teleportPanel', 'aiWindow'].map($),
+    avoidIfRoom: ['teleportPanel', 'aiWindow', 'joystick'].map($),
   });
   initLightbox({ dialog: $('lightbox') });
   scene.addEventListener('enter-vr', () => emit('info:closeall'));
+  for (const [type, worn] of [['stateadded', true], ['stateremoved', false]]) scene.addEventListener(type, e => {
+    if (e.detail !== 'vr-mode') return;
+    document.documentElement.toggleAttribute('data-vr', worn);
+    emit('vrmode', { on: worn });
+  });
   initTeleport({ button: $('teleportBtn'), panel: $('teleportPanel'), body: $('teleportBody'), tour });
   if (!EDIT_MODE) initHotspotToggle({ button: $('hideBtn') });   // 編輯模式要看得到標示才能選
   if (!EDIT_MODE) initViewSwitch({ button: $('viewBtn'), viewer, tour });
-  initJoystick({ menu: $('teleportPanel') });
   on('walk', ({ x, y }) => viewer.steer(x, y));
   on('hotspots:visible', ({ visible }) => viewer.setHotspotsVisible(visible));
   initChat({

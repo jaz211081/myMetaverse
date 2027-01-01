@@ -18,6 +18,7 @@ from conftest import SITE, SKIP_DRAWING, tour
 LIMIT = 15_000_000
 QUIET = 3                                      # 這麼多秒沒有下載，就是載完了
 AS_IS = {'.ktx2', '.webp', '.jpg', '.png'}     # 本來就壓過，GitHub Pages 不再壓
+TEXT = {'.html', '.js', '.css', '.json', '.svg'}
 
 
 def stations():
@@ -28,6 +29,8 @@ def stations():
 @functools.lru_cache(None)
 def sent(path):
     data = (SITE / path).read_bytes()
+    if (SITE / path).suffix in TEXT:       # Windows 取出檔案時換行會變成 CRLF，線上送出的是 LF
+        data = data.replace(b'\r\n', b'\n')
     return len(data) if (SITE / path).suffix in AS_IS else min(len(data), len(gzip.compress(data, 6)))
 
 

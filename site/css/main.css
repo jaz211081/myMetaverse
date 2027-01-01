@@ -68,18 +68,21 @@ html, body { margin: 0; height: 100%; font-family: "Microsoft JhengHei", system-
 }
 #teleportPanel.open { display: block; }
 
-/* 走路搖桿：只有觸控裝置、在 3D 空間裡才出現，預設關閉，在跳轉面板打開 */
+/* 走路搖桿：手機、平板在 3D 空間裡才出現，可以在跳轉面板關掉。戴眼鏡時不出現 */
 #stickToggle { display: none; margin: 12px 4px 0; padding-top: 10px; border-top: 1px solid #ccc; font-size: 11pt; cursor: pointer; }
 [data-view="3d"] #stickToggle.touch { display: block; }
 #joystick {
-  position: fixed; left: 22px; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 9000; display: none;
-  width: 116px; height: 116px; border-radius: 50%; touch-action: none;
-  background: rgba(0,0,0,.28); border: 2px solid rgba(255,255,255,.55);
+  position: fixed; left: calc(24px + env(safe-area-inset-left)); bottom: calc(30px + env(safe-area-inset-bottom)); z-index: 9000; display: none;
+  width: 124px; height: 124px; box-sizing: border-box; border-radius: 50%;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  background: rgba(0,0,0,.3); border: 2px solid rgba(255,255,255,.7); box-shadow: 0 0 0 1px rgba(0,0,0,.45);      /* 白圈外再一圈黑：亮的、暗的背景都看得清楚 */
 }
+#joystick.held { background: rgba(0,0,0,.42); }
 [data-view="3d"] #joystick.on { display: block; }
+[data-vr] #joystick.on { display: none; }
 #joystick i {
-  position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px;
-  border-radius: 50%; background: rgba(255,255,255,.8);
+  position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; pointer-events: none;
+  border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 1px rgba(0,0,0,.45), 0 1px 5px rgba(0,0,0,.4);
 }
 .tp-floor { font-weight: bold; margin: 10px 4px 4px; color: #333; }
 .tp-grid { display: flex; flex-wrap: wrap; gap: 6px; }

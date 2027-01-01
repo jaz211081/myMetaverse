@@ -57,7 +57,7 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
     pointers.delete(e.pointerId);
     if (!p || p.dragged || pointers.size || performance.now() - p.t > TAP_MS) return;
     const to = onTap(e.clientX, e.clientY);
-    if (!to || still) return;
+    if (!to || still || stick) return;       // 正在推搖桿：點到地面不算，放開搖桿才會真的停
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) jump(to);
     else target = { point: to.clone(), stuck: 0 };
   };

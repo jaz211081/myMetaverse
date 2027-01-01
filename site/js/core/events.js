@@ -14,6 +14,7 @@
 //   image:close     （無）                         全螢幕圖片已關閉
 //   hotspots:visible { visible }                   顯示／隱藏所有標示（門、資訊點）
 //   walk            { x, y }                       手機搖桿：x 向右、y 向前，各 -1～1；放開是 (0, 0)
+//   vrmode          { on }                         戴上／離開 VR 眼鏡（同時設定 <html data-vr>，CSS 用）
 //   photo:open      { id }                         點了 3D 地上的拍照點記號：切到那裡的照片
 //   toast           string 或 { text, ms, again }  顯示短訊息（ms：顯示多久；again：附「重試」按鈕，按了呼叫它，不會自己消失）
 
