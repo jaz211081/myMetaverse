@@ -671,6 +671,32 @@ def test_simple_version_until_real_space_loads(page, base_url):
     no_errors(page)
 
 
+def test_simple_version_waits_for_its_place(page, base_url):
+    """只在某個地點附近才看得到的簡化版（simpleNear）：站得遠不下載，走近才抓；還沒到之前素色替身留著。
+    真的隔壁什麼時候載好由測試決定（window.letGo），電腦快慢、多走幾步都不影響結果。"""
+    t, a, *_ = make_door_tour(eye=(6.8, EYE, -0.3))
+    t['spaces']['test-c'].update(simple=['test-d'], simpleNear={'test-d': [4.8, 0, -0.3]})
+    far_glb(page)
+    asked = []
+    page.on('request', lambda r: asked.append(r.url) if '/far/' in r.url else None)
+    page.add_init_script("window.slow = new Promise(r => { window.letGo = r; }); window.addEventListener('DOMContentLoaded', () => import('/js/viewer/space3d/test-room.js').then(m => { m.testRoom.slow = window.slow; }))")
+    enter(page, base_url, t, a, extra=HIGH)
+    page.wait_for_timeout(1500)
+    frames(page)
+    assert asked == [] and page.evaluate(PIECES)['test-d'] is True
+    page.keyboard.down('a')
+    page.wait_for_function(f"{FAR}.length === 1")
+    page.wait_for_function(f"{SPACES}.includes('space:test-d')")          # 走到真的隔壁也開始載（外殼到了，家具還被擋著）
+    page.keyboard.up('a')
+    frames(page)
+    assert page.evaluate(FAR) == [['far-test-d', True]] and page.evaluate(PIECES)['test-d'] is False and len(asked) == 1, '真的隔壁還沒載好：一定要看到簡化版'
+    page.evaluate('window.letGo()')
+    real = "document.querySelector('a-scene').object3D.children.find(o => o.name === 'space:test-d').visible"
+    page.wait_for_function(f"{real} && !{FAR}[0][1]")
+    assert page.evaluate(PIECES)['test-d'] is False and len(asked) == 1
+    no_errors(page)
+
+
 def test_simple_version_stays_until_furniture_arrives(page, base_url):
     """隔壁的門窗在家具檔：外殼先到時不能換掉簡化版，不然會先看到沒有門窗的空房間。走進去就一定畫真的。"""
     t, a, b, c, d = make_door_tour()
@@ -1199,6 +1225,143 @@ def test_auto_door_state_follows_station(page, base_url):
     no_errors(page)
 
 
+def stall_tour(eye=(0.5, EYE, -2), auto=True):
+    """a 在窄走道，c 在隔間裡，b 在盡頭的門外。同一個空間有兩扇自動門：隔間的門往人這邊開，另一扇通到隔壁空間。"""
+    t, a, b, c, d = make_tour(eye=eye, generator='test-f')
+    t['nodes'][c]['eye'] = [4.6, EYE, -2]
+    t['nodes'][c]['exits'].append({'to': b, 'yaw': 90, 'at': [6.1, 1.4, -2]})
+    if auto:
+        t['spaces']['test-a']['autoDoors'] = {'door_stall': {'at': [2.5, 0, -2], 'near': 1.2},
+                                              'door_gate': {'at': [6.1, 0, -2], 'near': 1.2, 'openFrom': ['test-b'], 'behind': ['test-b']}}
+    return t, a, b, c
+
+
+STALL = GATE.replace('door_gate_a', 'door_stall_a')
+
+
+def walk_stall(page, base_url):
+    """走進隔間、走到底、再走出來，兩扇門各開各的。"""
+    t, a, b, c = stall_tour()
+    enter(page, base_url, t, a)
+    page.wait_for_function(f"{STALL} === 0 && {GATE} === 0")
+    page.keyboard.down('w')
+    page.wait_for_function(f"{STALL} === -80 && {POS}[0] > 3.2")     # 走近會開，走得進去
+    assert page.evaluate(GATE) == 0, '只開走近的那一扇'
+    page.wait_for_function(f"{POS}[0] > 4.3")
+    page.keyboard.up('w')
+    page.wait_for_function(f"{STALL} === 0")                          # 走遠會關
+    page.keyboard.down('w')
+    wait_node(page, b)                                                # 同一個空間的另一扇門照樣開
+    page.keyboard.up('w')
+    assert page.evaluate(STALL) == 0
+    enter(page, base_url, t, c)                                       # 一開始就在隔間裡：門關著，走出來會開
+    page.wait_for_function(f"{STALL} === 0")
+    page.keyboard.down('s')
+    page.wait_for_function(f"{STALL} === -80 && {POS}[0] < 1.5")
+    page.wait_for_function(f"{POS}[0] < 0.7")
+    page.keyboard.up('s')
+    page.wait_for_function(f"{STALL} === 0")
+    no_errors(page)
+
+
+def test_two_auto_doors_in_one_space(page, base_url):
+    walk_stall(page, base_url)
+
+
+def test_auto_doors_on_phone(browser, base_url):
+    """手機寬度：同樣走一遍；點門片會走過去，門自己開。"""
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    try:
+        phone = ctx.new_page()
+        phone.errors = []
+        phone.on('pageerror', lambda e: phone.errors.append(str(e)))
+        phone.on('console', lambda m: phone.errors.append(m.text) if m.type == 'error' else None)
+        walk_stall(phone, base_url)
+        t, a, *_ = stall_tour()
+        enter(phone, base_url, t, a)
+        phone.wait_for_function(f"{STALL} === 0")
+        phone.touchscreen.tap(195, 422)
+        phone.wait_for_function(f"{STALL} === -80 && {POS}[0] > 2.3")
+        no_errors(phone)
+    finally:
+        ctx.close()
+
+
+def test_slim_area_only_there(page, base_url):
+    """slim：身體半徑只在那一小塊改小，外面維持原值，進出慢慢變。"""
+    t, a, *_ = make_tour()
+    enter(page, base_url, t, a)
+    got = page.evaluate("""async () => {
+      const { radiusAt, BODY } = await import('/js/viewer/space3d/collision.js');
+      const s = { slim: { area: [2, -3, 4, -1], radius: 0.15 } }, at = (x, z) => +radiusAt(s, { x, z }).toFixed(3);
+      return { base: BODY.radius, inside: [at(2, -2), at(3, -1), at(4, -3)], blend: at(1.875, -2), outside: [at(1.75, -2), at(0, -2), at(3, -0.7)],
+        plain: radiusAt(undefined, { x: 3, z: -2 }), own: +radiusAt({ bodyRadius: 0.18 }, { x: 3, z: -2 }).toFixed(3) };
+    }""")
+    assert got == {'base': 0.22, 'inside': [0.15] * 3, 'blend': 0.185, 'outside': [0.22] * 3, 'plain': 0.22, 'own': 0.18}
+
+
+@pytest.mark.parametrize('slim', [False, True], ids=['原本', '改小'])
+def test_slim_area_lets_through_narrow_gap(page, base_url, slim):
+    """隔間裡 0.34 公尺寬的縫：沒設定走不過去，設定了才過得去，走得出來；外面照原本的距離貼牆。"""
+    t, a, b, c = stall_tour()
+    t['spaces']['test-a']['generator'] = 'test-g'
+    if slim:
+        t['spaces']['test-a']['slim'] = {'area': [3.6, -2.6, 4.8, -1.4], 'radius': 0.15}
+    t['nodes'][a]['eye'] = [0.5, EYE, -1.57]
+    enter(page, base_url, t, a)
+    page.wait_for_function(f"{STALL} === 0")
+    page.keyboard.down('w')
+    page.wait_for_function(f"{POS}[0] > 1")
+    assert page.evaluate(f"{POS}[2]") == pytest.approx(-1.62, abs=0.01), '外面要維持原本的身體大小'
+    if not slim:
+        page.wait_for_timeout(4000)
+        page.keyboard.up('w')
+        assert rest(page)[0] < 3.95
+        return
+    page.wait_for_function(f"{POS}[0] > 5")
+    page.keyboard.up('w')
+    page.keyboard.down('s')
+    page.wait_for_function(f"{POS}[0] < 1")
+    page.keyboard.up('s')
+    no_errors(page)
+
+
+def test_closed_turning_door_blocks(page, base_url):
+    """關著的轉軸門走不過去。"""
+    t, a, *_ = stall_tour(auto=False)
+    enter(page, base_url, t, a)
+    page.wait_for_function(f"{STALL} === 0")
+    page.keyboard.down('w')
+    page.wait_for_function(f"{POS}[0] > 2.2")
+    page.wait_for_timeout(800)
+    page.keyboard.up('w')
+    assert page.evaluate(f"{POS}[0]") < 2.3
+    no_errors(page)
+
+
+def test_opening_door_does_not_trap(page, base_url):
+    """站在門片掃過的角落（牆和打開的門片中間）：門開的時候人不被推走、走得出來；離開後門片照樣擋人。"""
+    t, a, *_ = stall_tour(eye=(1.9, EYE, -2.37))
+    enter(page, base_url, t, a)
+    page.wait_for_function(f"{STALL} === 0")
+    page.keyboard.down('w')
+    page.wait_for_function(f"{STALL} < 0")
+    page.keyboard.up('w')
+    page.wait_for_function(f"{STALL} === -80")
+    before = rest(page)
+    page.evaluate(f"() => {{ window.side = 0; (function f() {{ window.side = Math.max(window.side, Math.abs({POS}[2] - {before[2]})); requestAnimationFrame(f); }})(); }}")
+    page.keyboard.down('s')
+    page.wait_for_function(f"{POS}[0] < 1.2")
+    page.keyboard.up('s')
+    assert page.evaluate('window.side') < 0.05, '往後走時被門片推到旁邊'
+    assert page.evaluate(STALL) == -80
+    page.keyboard.down('w')
+    page.wait_for_timeout(1500)
+    page.keyboard.up('w')
+    assert rest(page)[0] < 1.5, '離開過以後，打開的門片要擋得住人'
+    no_errors(page)
+
+
 def test_close_door_blocks_and_loads_second_light(page, base_url):
     t, a, b, *_ = make_door_tour(eye=(2.4, EYE, -1.2))         # 面對打開時停在左邊的門片
     enter(page, base_url, t, a, extra=HIGH)
@@ -1230,6 +1393,67 @@ def test_light_follows_door(page, base_url):
     page.wait_for_function(f"{DOOR}('door_paper_l') === 2.6")
     frames(page)
     assert brightness(page.screenshot(clip=clip)) < brightness(before) * 0.8
+
+
+def closed_light_case(page, base_url, setup):
+    """面對和式門，先照 setup 改測試房間。回傳 (站點, 量牆面亮度的函式)。"""
+    page.add_init_script("window.closedLight = new Promise(r => { window.letGo = r; }); window.addEventListener('DOMContentLoaded', () => import('/js/viewer/space3d/test-room.js').then(({ testRoom }) => { %s }))" % setup)
+    t, a, b, c, d = make_door_tour(eye=(2.4, EYE, -1.2))
+    enter(page, base_url, t, a, extra=HIGH)
+    door_ready(page)
+    return a, d, lambda: brightness(page.screenshot(clip={'x': 60, 'y': 380, 'width': 60, 'height': 60}))
+
+
+def toggle(page, x):
+    page.mouse.click(500, 300)
+    page.wait_for_function(f"{DOOR}('door_paper_l') === {x}", timeout=10000)
+    frames(page)
+
+
+def closed_loads(page):
+    return sorted(x for x in page.evaluate(LOADS) if 'closed' in x)
+
+
+def test_toggling_again_downloads_nothing(page, base_url):
+    """同一扇門反覆開關：關門的光影只抓一次。"""
+    closed_light_case(page, base_url, '')
+    for _ in range(3):
+        toggle(page, 2.6)
+        toggle(page, 2.1)
+    assert closed_loads(page) == ['test-c/lm_closed', 'test-d/lm_closed']
+    no_errors(page)
+
+
+def test_door_works_without_closed_light(page, base_url):
+    """關門的光影載不到：門照樣開關，牆面維持開門時的亮度，不會變黑。"""
+    *_, wall = closed_light_case(page, base_url, "testRoom.lost = ['lm_closed'];")
+    before = wall()
+    for _ in range(2):
+        toggle(page, 2.6)
+        assert wall() == pytest.approx(before, rel=0.05)
+        toggle(page, 2.1)
+    assert wall() == pytest.approx(before, rel=0.05)
+    no_errors(page)
+
+
+def test_door_works_while_closed_light_is_slow(page, base_url):
+    """關門的光影一直沒到：門還是會動，離開再回來也進得去，畫面不變黑；到了以後牆面才變暗。"""
+    a, d, wall = closed_light_case(page, base_url, 'testRoom.holdClosed = window.closedLight;')
+    before = wall()
+    toggle(page, 2.6)
+    assert wall() == pytest.approx(before, rel=0.05)
+    toggle(page, 2.1)
+    toggle(page, 2.6)
+    navigate(page, d)
+    navigate(page, a)
+    door_ready(page)
+    assert page.evaluate(f"{DOOR}('door_paper_l')") == pytest.approx(2.6)
+    assert wall() == pytest.approx(before, rel=0.05)
+    page.evaluate('window.letGo()')
+    page.wait_for_timeout(500)
+    frames(page)
+    assert wall() < before * 0.8, '晚到的光影要補上'
+    no_errors(page)
 
 
 def brightness(png):

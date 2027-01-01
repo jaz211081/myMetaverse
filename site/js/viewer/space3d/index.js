@@ -3,7 +3,7 @@
 //
 // 座標是全屋座標（公尺，Y 朝上，-Z 朝屋內），見 docs/tour-schema.md「3D 空間」。
 import { createLoader } from './loader.js';
-import { BODY, createCollision } from './collision.js';
+import { createCollision, radiusAt } from './collision.js';
 import { createControls, WALK } from './controls.js';
 import { createAhead } from './ahead.js';
 import { createDoors } from './doors.js';
@@ -21,6 +21,7 @@ const SAME_LEVEL = 1;          // 站點高低差在這以內才算同一層：�
 const PRELOAD_DIST = 3;        // 離通往隔壁的出口這麼近就先載入隔壁（不知道隔壁多大時才用，見 ahead.js）
 const DOOR_REACH = 3;          // 離門這麼近才點得到（更遠就當作點地板）
 const LOADING = 'loading';
+const DOOR_HOLD_MS = 1500;     // 關門的光影最多等這麼久，還沒到門就先動，到了再補上
 const DOOR_WAIT_MS = 400;      // 關門的光影要下載這麼久以上才提示
 
 // tour：導覽資料；usable(nodeId)：這個 node 現在能不能用 3D 顯示；usableSpace(spaceId)：這個空間能不能走進去
@@ -46,7 +47,7 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
   const auto = createAutoDoors({ spaces: tour.spaces, doors });
   const collision = createCollision({
     THREE, colliders: () => [...[...loaded].map(([id, s]) => ({ id, collider: s.collider })), ...doors.colliders()],
-    radiusOf: id => (tour.spaces[id] && tour.spaces[id].bodyRadius) || BODY.radius,
+    radiusOf: (id, feet) => radiusAt(tour.spaces[id], feet),
   });
   const tone = blenderAgX(THREE);
   const sky = createSky(THREE);       // enter() 才放進場景：dispose() 之後（顯示卡重設）還會再用
@@ -106,14 +107,15 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     },
   });
 
-  // 開關門。「關上」那組光影第一次碰門才下載，載完門才動（載不到也照樣動，只是光不變）
+  // 開關門。「關上」那組光影第一次碰門才下載，先等一下讓門和光一起變；太慢或載不到門也照樣動，光影到了才換
+  const soon = job => Promise.race([job, new Promise(r => setTimeout(r, DOOR_HOLD_MS))]);
   const opening = new Set();
   async function toggleDoor(key) {
     if (opening.has(key)) return;
     opening.add(key);
     const wait = setTimeout(() => onNotice && onNotice('門的光影載入中…'), DOOR_WAIT_MS);
     try {
-      await Promise.all([...loaded.values()].map(s => s.lights && s.lights.door === key && s.lights.prepare()));
+      await soon(Promise.all([...loaded.values()].map(s => s.lights && s.lights.door === key && s.lights.prepare())));
     } finally {
       clearTimeout(wait);
       opening.delete(key);
@@ -124,7 +126,7 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
   // 剛載入的空間：門如果是關著的，光影要一致
   async function matchDoor(s) {
     if (!s.lights) return;
-    if (doors.needsClosed(s.lights.door) || opening.has(s.lights.door)) await s.lights.prepare();
+    if (doors.needsClosed(s.lights.door) || opening.has(s.lights.door)) await soon(s.lights.prepare());
     s.lights.mix(doors.ratio(s.lights.door));
   }
 
@@ -261,11 +263,16 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     const id = farOf(space).find(f => !far.has(f));
     if (id && [space, ...(tour.spaces[space].sees || []).filter(usableSpace)].every(settled)) fetchFar(id);
   }
+  // 只在某個地點附近才看得到的簡化版（simpleNear）：走近那裡才抓。腳下那間也列了、沒寫地點的，照樣馬上抓
+  const due = id => [space, controls.ground || space].some(h => {
+    const { simpleNear = {} } = tour.spaces[h] || {}, at = simpleNear[id.slice(4)];
+    return simpleOf(h).includes(id) && (!at || ahead.reaches(at, controls.feet));
+  });
   // 簡化版很小（一份約 0.1 MB）：能走動就一起抓，抓完這間的家具和隔壁才開始載，免得搶網路，讓深色擋板停太久。真的那間已經載好的不用抓。
   // 回傳還有沒有在抓的
   function loadSimple() {
     if (!walking) return false;
-    const ids = simples();
+    const ids = simples().filter(id => far.has(id) || due(id));
     for (const id of ids) if (!far.has(id) && (!loaded.has(id.slice(4)) || resting(id.slice(4)))) fetchFar(id);
     return ids.some(id => far.get(id) === LOADING);
   }

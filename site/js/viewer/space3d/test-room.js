@@ -52,6 +52,25 @@ const ROOMS = {
 };
 
 ROOMS['test-e'] = ROOMS['test-a'];
+// 窄走道，中間 x 2.5 的隔牆有一扇往人這邊（-x）開的門，盡頭 x 6.1 是通到 B 的門
+ROOMS['test-f'] = [
+  ['floor', 0, 6.2, -0.1, 0, -2.6, -1.4],
+  ['wall', 0, 6.2, 2.6, 2.7, -2.6, -1.4],
+  ['wall', -0.2, 0, 0, 2.6, -2.6, -1.4],
+  ['wall', 0, 6.2, 0, 2.6, -2.8, -2.6],
+  ['wall', 0, 6.2, 0, 2.6, -1.4, -1.2],
+  ['wall', 2.45, 2.55, 0, 2.6, -2.6, -2.5],
+  ['wall', 2.45, 2.55, 0, 2.6, -1.5, -1.4],
+  ['wall', 2.45, 2.55, 2.1, 2.6, -2.5, -1.5],
+  ['wall', 6, 6.2, 0, 2.6, -2.6, -2.5],
+  ['wall', 6, 6.2, 0, 2.6, -1.5, -1.4],
+  ['wall', 6, 6.2, 2.1, 2.6, -2.5, -1.5],
+];
+// 同上，隔間裡多一塊擋住大半的東西，旁邊只剩 0.34 公尺
+ROOMS['test-g'] = [...ROOMS['test-f'], ['box', 4, 4.4, 0, 0.9, -2.6, -1.74]];
+// 各測試房間的轉軸門：[名稱, 轉軸的 x]
+const GATES = { 'test-e': [['door_gate_a', 6.1]], 'test-f': [['door_gate_a', 6.1], ['door_stall_a', 2.5]] };
+GATES['test-g'] = GATES['test-f'];
 
 // 拉門：[名稱, 關上時的 x0, x1, z, 打開時移動多少]。左右兩片固定，中間兩片滑到它們後面
 const LEAVES = [
@@ -137,11 +156,11 @@ export function testRoom({ THREE, name }) {
   }
 
   // 轉軸門：軸在門洞的 z -2.5 那一邊
-  function gate(prefix = '') {
+  function gate([id, x], prefix = '') {
     const g = new THREE.Group();
-    g.name = `${prefix}door_gate_a`;
-    g.userData = { turn_at: [6.1, 0, -2.5], turn_closed: 0, turn_open: -80 };
-    g.add(box(new THREE.MeshStandardMaterial({ name: 'T_wall' }), 6.08, 6.12, 0, 2.1, -2.5, -1.5));
+    g.name = prefix + id;
+    g.userData = { turn_at: [x, 0, -2.5], turn_closed: 0, turn_open: -80 };
+    g.add(box(new THREE.MeshStandardMaterial({ name: 'T_wall' }), x - 0.02, x + 0.02, 0, 2.1, -2.5, -1.5));
     return g;
   }
 
@@ -149,7 +168,7 @@ export function testRoom({ THREE, name }) {
     shell: room,
     col() {
       const g = room();
-      if (name === 'test-e') g.add(gate('col_'));
+      for (const d of GATES[name] || []) g.add(gate(d, 'col_'));
       if (name !== 'test-d') return g;
       for (const l of LEAVES) {
         const [, x0, x1, z, open] = l;
@@ -176,7 +195,7 @@ export function testRoom({ THREE, name }) {
     async props() {
       if (name === 'test-d') await testRoom.slow;                // 測試用：家具慢慢才到
       const g = new THREE.Group();
-      if (name === 'test-e') g.add(gate());
+      for (const d of GATES[name] || []) g.add(gate(d));
       if (name === 'test-d') LEAVES.forEach(l => g.add(door(l)));
       if (testRoom.leaf) for (const marked of [true, false]) {
         const o = box(new THREE.MeshStandardMaterial({ name: 'T_wall' }), 0, 0.1, 0, 1, 0, 0.1);
@@ -190,6 +209,7 @@ export function testRoom({ THREE, name }) {
   async function texture(file, srgb) {
     testRoom.loads.push(`${name}/${file}`);
     if (testRoom.lost.includes(file)) throw new Error('測試：貼圖抓不到');
+    if (file === 'lm_closed') await testRoom.holdClosed;     // 測試用：關門的光影慢慢才到
     if (file === 'paper') await testRoom.hold;               // 測試用：貼圖慢慢才到
     const [w, h, pixel] = IMAGES[file], data = new Uint8Array(w * h * 4);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set(pixel(x, y), (y * w + x) * 4);

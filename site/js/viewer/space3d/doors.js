@@ -62,6 +62,8 @@ export function createDoors({ THREE, touches, onChange }) {
     door.passable = !door.blocks.length || door.ratio === 1 || gapOf(door) >= DOOR.minGap;
   }
 
+  const inLeaf = (d, feet) => touches(feet, d.blocks.map(b => ({ id: d.space, collider: b.opened })));
+
   return {
     // 看得到的門片（props.glb 的節點）
     addLeaves(spaceId, root) {
@@ -113,7 +115,7 @@ export function createDoors({ THREE, touches, onChange }) {
       const out = [];
       for (const d of doors.values()) {
         for (const b of d.blocks) {
-          if (d.turns) { out.push({ id: d.space, collider: d.passable ? b.opened : b.collider }); continue; }
+          if (d.turns) { out.push({ id: d.space, collider: d.passable ? b.opened : b.collider, body: !(d.passable && d.within) }); continue; }
           out.push({ id: d.space, collider: b.collider, offset: b.offset, body: d.passable });
           if (!d.passable) out.push({ id: d.space, collider: b.collider, offset: b.shut, ray: false });
         }
@@ -143,6 +145,8 @@ export function createDoors({ THREE, touches, onChange }) {
 
     update(dt, feet) {
       for (const d of doors.values()) {
+        // 轉軸門打開時門片掃到人：門照開，打開的門片先不擋這個人，等人離開門片才算數（不然會被推進牆裡或夾在牆和門片中間）
+        if (d.within) d.within = d.passable && inLeaf(d, feet);
         if (d.ratio === d.to) continue;
         // 有人站在門口：不夾人，退回打開
         if (d.to === 0 && touches(feet, d.blocks.map(b => ({ id: d.space, collider: b.collider, offset: b.shut })))) {
@@ -151,7 +155,9 @@ export function createDoors({ THREE, touches, onChange }) {
         }
         d.t += dt;
         d.ratio = d.t >= d.seconds ? d.to : d.from + (d.to - d.from) * ease(d.t / d.seconds);
+        const shut = !d.passable;
         apply(d);
+        if (d.turns && shut && d.passable) d.within = inLeaf(d, feet);
         onChange(d.key, d.ratio);
       }
     },

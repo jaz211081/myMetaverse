@@ -183,12 +183,12 @@ def test_space_validation(page, base_url):
     many = lambda *rules: {'neighbors': ['s'], 'hides': {'s': [{'parts': p, 'area': a} for p, a in rules]}}
     assert page.evaluate(VALIDATE_SPACE, [many((['x'], [0, -2, 1, 1]), (['y'], [0, -2, 1, 0])), good])['errors'] == []
     assert len(page.evaluate(VALIDATE_SPACE, [many((['x'], [0, -2, 1, 1]), (['y'], [1, 0, 0, 1])), good])['errors']) == 1
-    assert page.evaluate(VALIDATE_SPACE, [{'fixed': True, 'outsideLight': 0.4, 'bodyRadius': 0.13}, good])['errors'] == []
+    assert page.evaluate(VALIDATE_SPACE, [{'fixed': True, 'outsideLight': 0.4, 'bodyRadius': 0.13, 'slim': {'area': [0, 0, 1, 1], 'radius': 0.15}}, good])['errors'] == []
     assert page.evaluate(VALIDATE_SPACE, [{'outsideLight': 4.5}, good])['errors'] == []
     for space, node in [
-        ({'status': 'done'}, good), ({'floor': '9f'}, good), ({'neighbors': ['nope']}, good), ({'sees': ['nope']}, good), ({'far': 'far-street'}, good), ({'simple': ['nope']}, good), ({'simple': ['s']}, good), ({'simple': 's'}, good),
+        ({'status': 'done'}, good), ({'floor': '9f'}, good), ({'neighbors': ['nope']}, good), ({'sees': ['nope']}, good), ({'far': 'far-street'}, good), ({'simple': ['nope']}, good), ({'simple': ['s']}, good), ({'simple': 's'}, good), ({'simpleNear': {'s': [0, 0, 0]}}, good), ({'simpleNear': []}, good),
         (hides('nope', ['x'], [0, 0, 1, 1]), good), (hides('s', [], [0, 0, 1, 1]), good), (hides('s', 'x', [0, 0, 1, 1]), good), (hides('s', ['x'], [1, 0, 0, 1]), good), (hides('s', ['x'], [0, 0, 1]), good), ({'far': ['street']}, good),
-        ({'fixed': 'yes'}, good), ({'bodyRadius': 0.1}, good), ({'bodyRadius': 0.3}, good), ({'bodyRadius': '0.13'}, good), ({'outsideLight': 0}, good), ({'outsideLight': -1}, good), ({'outsideLight': '0.5'}, good),
+        ({'fixed': 'yes'}, good), ({'bodyRadius': 0.1}, good), ({'bodyRadius': 0.3}, good), ({'bodyRadius': '0.13'}, good), ({'slim': {'area': [0, 0, 1, 1], 'radius': 0.1}}, good), ({'slim': {'area': [1, 0, 0, 1], 'radius': 0.15}}, good), ({'slim': {'radius': 0.15}}, good), ({'outsideLight': 0}, good), ({'outsideLight': -1}, good), ({'outsideLight': '0.5'}, good),
         ({'viewLight': {'s': 1}}, good), ({'viewLight': {'missing': 4.5}}, good), ({'viewLight': []}, good), ({'skyFrom': 's'}, good), ({'viewFade': .1}, good), ({'viewLight': {'s': [1, 1, 1]}}, good),
         ({'generator': 'test-a', 'status': 'ready'}, good),
         ({'baked': 'yes'}, good), ({'baked': True, 'generator': 'test-a'}, good),

@@ -43,7 +43,7 @@
     "min": [
       -1.45,
       6.32,
-      -5.6
+      -5.94
     ],
     "max": [
       0.51,
@@ -52,19 +52,19 @@
     ]
   },
   "bytes": {
-    "first": 369136,
-    "shape": 163919,
-    "detail": 711551
+    "first": 369975,
+    "shape": 163813,
+    "detail": 716983
   },
   "materials": {
     "shell": [
       "M_3f_hall_ceiling",
       "M_floor_tile_marble",
-      "M_keep_3f_greenwall",
+      "M_keep_3f_greenwall_b",
       "M_keep_3f_hallstain",
       "M_molding_hall",
       "M_skirt_hall",
-      "M_stair_step",
+      "M_terrazzo_stair_2f",
       "M_trim_3f",
       "M_wallpaper_rib_soft",
       "M_wallpaper_stripe",
@@ -82,12 +82,12 @@
       "M_frame_green_dull",
       "M_frame_olive",
       "M_fridge_clear",
-      "M_glass_pebble",
       "M_goods",
       "M_keep_3f_corridor",
       "M_keep_3f_corridor_high",
       "M_keep_3f_corridor_lab",
       "M_keep_3f_smallroom",
+      "M_keep_3f_window_glass",
       "M_keep_heap_3f_corridor",
       "M_lamp_glass",
       "M_pad_blue",
@@ -95,7 +95,9 @@
       "M_pink_plastic",
       "M_sheer_edge",
       "M_trim_3f",
-      "M_wood_post"
+      "M_wood_post",
+      "M_wood_sash",
+      "M_wood_sill"
     ]
   }
 }

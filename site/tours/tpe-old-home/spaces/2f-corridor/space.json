@@ -6,8 +6,7 @@
       "lm_open@2k.ktx2"
     ],
     "closed": [
-      "lm_closed@low.ktx2",
-      "lm_closed@2k.ktx2"
+      "lm_closed@1.5k.ktx2"
     ]
   },
   "door": "2f-washitsu/door_shoji",

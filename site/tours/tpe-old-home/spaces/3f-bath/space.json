@@ -39,8 +39,8 @@
     ]
   },
   "bytes": {
-    "first": 293937,
-    "shape": 194634,
+    "first": 284815,
+    "shape": 161893,
     "detail": 0
   },
   "materials": {
@@ -53,11 +53,16 @@
     "props": [
       "M_bottle_blue",
       "M_case_clear",
+      "M_fan_black",
+      "M_fan_cover",
+      "M_fan_vane",
+      "M_fan_wire",
       "M_glass_bath_r",
       "M_glass_pebble",
       "M_goods",
       "M_hose_grey",
       "M_keep_3f_bath",
+      "M_keep_heap_3f_bath",
       "M_loofah",
       "M_trim_3f",
       "M_wash"

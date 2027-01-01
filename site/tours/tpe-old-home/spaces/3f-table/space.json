@@ -40,24 +40,24 @@
     ]
   },
   "bytes": {
-    "first": 473657,
-    "shape": 1476046,
-    "detail": 2071584
+    "first": 378676,
+    "shape": 1230936,
+    "detail": 1999681
   },
   "materials": {
     "shell": [
       "M_ceiling_emboss_scroll",
       "M_floor_tile_marble",
-      "M_stair_step",
+      "M_terrazzo_stair_2f",
       "M_trim_3f",
       "M_wallpaper_grain",
-      "M_wallpaper_green",
       "M_wallpaper_rib",
       "M_wallpaper_stripe",
       "M_wallpaper_vine"
     ],
     "props": [
       "M_alu_beige",
+      "M_alu_net",
       "M_alu_taupe",
       "M_art_3f",
       "M_bag_clear",
@@ -72,6 +72,9 @@
       "M_door_gauze",
       "M_drawer_canvas",
       "M_drawer_clear",
+      "M_fan_cord",
+      "M_fan_glow",
+      "M_fan_panel",
       "M_glass_door_stair",
       "M_glass_frosted",
       "M_glass_window",
@@ -97,6 +100,7 @@
       "M_pack_navy",
       "M_redbag_print",
       "M_reflect_tape",
+      "M_screen_light",
       "M_shade_fog",
       "M_shirt_sage3",
       "M_shirt_tan",

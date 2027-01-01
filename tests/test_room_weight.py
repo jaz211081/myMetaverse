@@ -31,6 +31,24 @@ def sent(path):
     return len(gzip.compress(data, 6)) if path.suffix in ('.glb', '.json') else len(data)
 
 
+def closed_light(base, room):
+    """這間的關門光影檔名，和影響它的門（空間 id/door_名稱）。"""
+    meta = json.loads((base / 'spaces' / room / 'space.json').read_text(encoding='utf-8'))
+    return set((meta.get('lightmaps') or {}).get('closed', [])), meta.get('door')
+
+
+def starts_closed(base, door):
+    """這扇門平常是不是關著：自動門，或模型裡寫明一開始關著（規則同 doors.js 的 doorOf）。"""
+    space, name = door.split('/')
+    if name in tour()['spaces'][space].get('autoDoors', {}):
+        return True
+    data = (base / 'spaces' / space / 'props.glb').read_bytes()
+    nodes = json.loads(data[20:20 + int.from_bytes(data[12:16], 'little')])['nodes']
+    leaves = [n.get('extras', {}) for n in nodes if n.get('name', '').rsplit('_', 1)[0] == name]
+    assert leaves, f'{space} 的模型裡沒有 {name}'
+    return any(e.get('slide_start') == 'closed' or ('turn_at' in e and not e.get('turn_closed') and e.get('turn_open')) for e in leaves)
+
+
 def weights(shared):
     base = SITE / 'tours' / tour()['id']
     defs = json.loads((base / 'materials/materials.json').read_text(encoding='utf-8'))
@@ -42,8 +60,10 @@ def weights(shared):
     rooms = collections.Counter(m for v in names.values() for m in v)
     size = {}
     for i in ready:
-        # 門關著時的光影圖（closed）是另一種狀態，不會和開著的一起載
-        total = sum(sent(f) for f in (base / 'spaces' / i).iterdir() if 'closed' not in f.name)
+        # 關門那份光影：平常開著的門，拉上才下載，另外算（test_door_light.py）；平常就關著的門，一進來就會下載，算進來
+        closed, door = closed_light(base, i)
+        later = closed if door and not starts_closed(base, door) else set()
+        total = sum(sent(f) for f in (base / 'spaces' / i).iterdir() if f.name not in later)
         own = {f for m in names[i] if rooms[m] == 1 and m not in shared
                for f in defs.get(m, {}).values() if isinstance(f, str) and f.endswith('.ktx2')}
         size[i] = (total + sum(sent(base / 'materials' / f) for f in own)) / 1e6

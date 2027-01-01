@@ -10,6 +10,15 @@ import { MeshBVH } from 'three-mesh-bvh';
 const HEIGHT = 1.6;
 // 東西堆得很滿的房間可以在 tour.json 用 spaces.<id>.bodyRadius 單獨改小（下限 validate.js：要大於 MAX_MOVE，鏡頭貼牆也不能看穿）。
 export const BODY = { height: HEIGHT, eye: Math.min(1.55, HEIGHT), radius: 0.22, step: 0.2 };
+const SLIM_EDGE = 0.25;        // 離開 slim 範圍這麼遠，身體恢復原本大小（中間慢慢變，才不會突然被牆推開）
+
+// 站在 feet 時，碰到這個空間的東西用多大的半徑。space：tour.json 的 spaces.<id>；slim 是只在一小塊範圍改小
+export function radiusAt(space, feet) {
+  const base = space?.bodyRadius || BODY.radius, slim = space?.slim;
+  if (!slim) return base;
+  const [x0, z0, x1, z1] = slim.area, out = Math.hypot(Math.max(x0 - feet.x, 0, feet.x - x1), Math.max(z0 - feet.z, 0, feet.z - z1));
+  return slim.radius + (base - slim.radius) * Math.min(1, out / SLIM_EDGE);
+}
 const DROP = 0.35;             // 一步最多往下這麼多（樓梯做成斜面，正常不會用到）
 const MAX_MOVE = 0.1;          // 一次最多移動這麼遠，小於膠囊半徑才不會穿牆
 const FLOOR_NORMAL = 0.6;      // 法線 y 大於這個值才算能站的地面（約 53° 以內）
@@ -41,7 +50,7 @@ export function createCollider(geometry) {
 // colliders()：目前要算碰撞的 [{ id, collider, offset?, body?, ray? }]
 //   id：屬於哪個空間；offset：整塊平移多少（Vector3，拉門用）；
 //   body: false 不擋人、ray: false 不擋視線（省略都算會擋）
-// radiusOf(id)：碰到這個空間的牆和家具時，身體半徑多少。看的是「碰到誰」而不是「站在哪」：
+// radiusOf(id, feet)：碰到這個空間的牆和家具時，身體半徑多少。看的是「碰到誰」而不是「站在哪」：
 //   每一面牆的距離固定，在門口進出不會突然被推開
 export function createCollision({ THREE, colliders, radiusOf = () => BODY.radius }) {
   const ray = new THREE.Ray(), box = new THREE.Box3(), seg = new THREE.Line3();
@@ -73,7 +82,7 @@ export function createCollision({ THREE, colliders, radiusOf = () => BODY.radius
     let depth = least;
     for (const { id, collider, offset, body } of list) {
       if (body === false) continue;
-      const r = radiusOf(id);
+      const r = radiusOf(id, feet);
       seg.start.set(feet.x, feet.y + BODY.step + r, feet.z);
       seg.end.set(feet.x, feet.y + BODY.height - r, feet.z);
       if (offset) { seg.start.sub(offset); seg.end.sub(offset); }

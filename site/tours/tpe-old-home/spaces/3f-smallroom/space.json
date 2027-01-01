@@ -19,7 +19,7 @@
       -2.8
     ],
     [
-      -3.826,
+      -3.825,
       8.209,
       -3.043
     ]
@@ -57,9 +57,9 @@
     ]
   },
   "bytes": {
-    "first": 260834,
-    "shape": 928653,
-    "detail": 651666
+    "first": 193280,
+    "shape": 820771,
+    "detail": 824321
   },
   "materials": {
     "shell": [
@@ -72,9 +72,7 @@
     ],
     "props": [
       "M_back_brown",
-      "M_badge_violet",
       "M_bag_blue3s",
-      "M_bag_film",
       "M_bed_wood",
       "M_box_bus",
       "M_box_orange",
@@ -98,6 +96,7 @@
       "M_cloth_tie_blue",
       "M_cloth_tote",
       "M_coat_bag3s",
+      "M_crate_lime",
       "M_dark_sleeve",
       "M_desk_items",
       "M_dh_body",
@@ -111,7 +110,6 @@
       "M_folder_clear",
       "M_frame_cream",
       "M_garment_film",
-      "M_garment_fog",
       "M_garment_foil",
       "M_glass_cabinet",
       "M_glass_sheen",
@@ -124,6 +122,7 @@
       "M_keep_3f_smallroom_lab",
       "M_keep_3f_soft",
       "M_keep_3f_table",
+      "M_keep_heap_3f_smallroom",
       "M_lamp_blue",
       "M_lamp_glass",
       "M_lamp_green",
@@ -133,17 +132,13 @@
       "M_pine_3s",
       "M_pine_light",
       "M_plastic_deepgreen",
-      "M_plastic_forest",
-      "M_plush_beige",
       "M_plush_black",
-      "M_plush_taupe",
       "M_plush_white",
       "M_ream_blue",
       "M_ream_violet",
       "M_strap_yellow",
       "M_tape_clear",
       "M_tape_tan",
-      "M_tote_navy",
       "M_tote_text",
       "M_toy_berry",
       "M_toy_cream",

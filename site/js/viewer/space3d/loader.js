@@ -351,7 +351,7 @@ export function createLoader({ THREE, renderer, tour, doors, phone }) {
       };
       const sharpen = () => lit ||= better().catch(e => console.warn(`[space3d] ${id}：高品質光影圖載入失敗`, e));
 
-      let closed = null;
+      let closed = null, ratio = 1;         // ratio：門現在開多少，關門的光影晚到時要照這個補上
       return {
         group, collider, shape, project, detail, sharpen, floor, dispose,
         approach: e => materials && materials.approach(e),
@@ -368,9 +368,11 @@ export function createLoader({ THREE, renderer, tour, doors, phone }) {
           door: meta.door,
           // 「關上」那組第一次用到才下載；載不到就維持打開那組
           prepare: () => closed ||= loadLight(src, meta.lightmaps.closed.at(-1)).then(t => {
-            if (gone) t.dispose(); else materials.setClosedLight(t);
+            if (gone) { t.dispose(); return; }
+            materials.setClosedLight(t);
+            materials.setMix(1 - ratio);
           }).catch(e => { closed = null; console.warn(`[space3d] ${id}：關門的光影圖載入失敗`, e); }),
-          mix: ratio => materials.setMix(1 - ratio),
+          mix: r => { ratio = r; materials.setMix(1 - r); },
           get ready() { return materials.hasClosedLight; },
         } : null,
       };

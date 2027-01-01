@@ -146,11 +146,13 @@ node 有 `space` 時，用 3D 模型取代全景圖，node 就是空間裡的一
 | `spaces.<id>.neighbors` | | 走得過去的相鄰空間，要雙向列出。樓梯這類沒有站點的空間也要列，否則不會載入、走不過去。兩邊之間沒有出口量過 `at` 時，一進來就先載。 |
 | `spaces.<id>.sees` | | 沒有門擋住、站在裡面就看得到的隔壁，或穿過隔壁看得到的隔壁的隔壁（最先看到的排前面）。一進來就依序載入外殼與家具的形狀，家具的底色先貼小圖（占畫面 0.2% 以上才抓），大圖和其他貼圖走近才抓；高低差一層的（樓梯另一頭）等往那邊走、或走到一半才載。在樓梯上離開出發的那層 1.6 公尺後，那層只畫樓梯自己的 `sees` 和 `neighbors`，其他房間改畫簡化版（真的留在記憶體，折返就換回來）；沒列在樓梯或出發那間 `simple` 的不會換。預設開著的拉門也算；關著的門、門簾後面不算。 |
 | `spaces.<id>.simple` | | 從這裡看得到、要先用「有顏色的簡化版」代替的空間 id 清單（不限 `neighbors`）。檔案是 `far/far-<空間 id>.glb`，全棟共用一份，只下載一次。這間能走動就抓；真的那間連家具形狀都到齊才換成真的（門窗在家具檔，比外殼晚到；人已經走進去的不等），離開再換回來。看得到隔壁的門窗時，那排門窗也要做進這一份。有簡化版的不再顯示 `backdrop_<空間 id>`；沒列的照樣用 `backdrop`；`backdrop` 裡列過的也留著，站在隔壁、隔壁沒列那一份時要靠它擋住。 |
+| `spaces.<id>.simpleNear` | | `simple` 裡只在某個地點附近才看得到的：`{ "<空間 id>": [x, y, z] }`，地點是地面上的全屋座標。走近那裡才抓，提早多少由走路速度和網速算（`ahead.js`）；沒列的一進來就抓。例：只有站在樓梯口抬頭才看得到的上一層。 |
 | `spaces.<id>.far` | | 從這裡看得到的窗外遠景包：`far-street`（對街）、`far-rear`（屋後），檔案是 `far/<名稱>.glb`，全屋共用。這間和 `sees` 都載好後才載，載過就留著。 |
 | `spaces.<id>.hides` | | 腳踩在這間的某個範圍裡時，隔壁（或隔壁的隔壁：走樓梯時上下兩層會同時載著）哪些物件整個被牆擋住、不用畫：`{ "<隔壁 id>": { "parts": [物件名稱…], "area": [x 最小, z 最小, x 最大, z 最大] } }`（全屋座標）。不同物件的範圍不同時，隔壁 id 後面改放清單 `[{ parts, area }, …]`，範圍可以重疊。走出 `area` 的那一幀就畫回來。只列確認過從 `area` 每個走得到的位置都看不到的，並離看得到的位置（門口）至少 0.5 m。 |
 | `spaces.<id>.autoDoors` | | 這間的自動門：`{ "door_<門>": { "at": [x, y, z], "near": 1.2, "openFrom": [空間 id…], "behind": [空間 id…] } }`。`at` 是門口地面（全屋座標）。平常關著，人走到 `near` 公尺（0.6～3）內才開，離開到 `near` + 0.5 公尺才關；站點本來就在 `near` 以內時先關著，往門走近才開。腳踩在 `openFrom` 列的空間裡就一直開著。門關著時，`behind` 列的空間不載入，只用簡化版（要列在 `simple`）。點門片是走過去，不能手動開關。 |
 | `spaces.<id>.fixed` | | `true`：固定站點。站在 `eye` 上只能轉頭、不能走動，眼睛就在 `eye` 的高度（不看地面，也不用 1.55 m）。給天花太低、站不直的地方用，靠出口標記進出。 |
 | `spaces.<id>.bodyRadius` | | 碰到這間的牆和家具時，人的身體半徑（公尺，0.13～0.22），預設 0.22。只給東西堆得很滿、照實擺就走不過去的房間用。 |
+| `spaces.<id>.slim` | | 只在一小塊範圍把身體半徑改小：`{ "area": [x 最小, z 最小, x 最大, z 最大], "radius": 0.15 }`（0.13～0.22，全屋座標）。離開範圍 0.25 公尺內慢慢恢復成這間原本的大小。 |
 | `spaces.<id>.outsideLight` | | 被看的空間給所有其他空間的預設線性亮度倍率。正數，預設 1，走進這間時恢復 1。舊導覽未加方向設定且倍率均不超過 1 時沿用原本只調烘焙材質的行為。 |
 | `spaces.<id>.viewLight` | | 站在這裡看其他空間的線性亮度倍率，格式為 `{"被看的空間代號": 正數}`。要連色調一起調時，正數換成 `[紅, 綠, 藍]` 三個正數（例如 `[0.3, 0.31, 0.48]`）；`skyFrom` 指到的那間只能用一個數。優先於對方的 `outsideLight`。反向另設，不能指定自己。 |
 | `spaces.<id>.skyFrom` | | 指定本空間 `viewLight` 裡的一個空間代號，讓本空間整片漸層天空和所有 `far` 遠景包跟它用同一倍率。省略時窗外倍率為 1。簡化版 `simple` 仍跟它代替的空間。 |
@@ -186,13 +188,13 @@ node 有 `space` 時，用 3D 模型取代全景圖，node 就是空間裡的一
 一開始就要關著的門，再加 `slide_start: "closed"`（檔案裡的位置不變，照樣停在打開的位置）；沒寫就是開著。只有一組光影圖時檔名一律用 `lm_open.png`，不管烘的時候門是開是關。
 `col.glb` 裡 `col_door_<門>_<片>` 帶同樣的 extras，碰撞會跟著走。名稱去掉最後一段相同的是同一扇門，點任何一片就一起開關。門縫小於 0.6 m 不能過。
 
-**轉軸門**：命名和拉門一樣，extras 改用 `turn_at`（轉軸位置 `[x, 高, z]`，全屋座標，軸是垂直的）、`turn_open`、`turn_closed`（離檔案裡的位置轉幾度，從上往下看逆時針是正的）。檔案停在哪一邊，那一邊就寫 0；第一次看到時照檔案裡的樣子。`col.glb` 的門片也要帶同樣的 extras。開到六成以上才過得去。要自動開關，另外在 `autoDoors` 設定。
+**轉軸門**：命名和拉門一樣，extras 改用 `turn_at`（轉軸位置 `[x, 高, z]`，全屋座標，軸是垂直的）、`turn_open`、`turn_closed`（離檔案裡的位置轉幾度，從上往下看逆時針是正的）。檔案停在哪一邊，那一邊就寫 0；第一次看到時照檔案裡的樣子。`col.glb` 的門片也要帶同樣的 extras。開到六成以上才過得去；打開時門片掃到人，門照開，那片門等人離開才開始擋。要自動開關，另外在 `autoDoors` 設定。
 
 #### space.json（`baked` 的空間，由 `tools/build3d` 產生）
 
 ```json
 { "range": 8, "door": "demo-b/door_paper", "mirror": "M_floor_demo", "backdrop": "backdrop.glb",
-  "lightmaps": { "open": ["lm_open@low.ktx2", "lm_open@2k.ktx2"], "closed": ["lm_closed@low.ktx2", "lm_closed@2k.ktx2"] },
+  "lightmaps": { "open": ["lm_open@low.ktx2", "lm_open@2k.ktx2"], "closed": ["lm_closed@2k.ktx2"] },
   "probes": [{ "file": "probe_0.ktx2", "center": [1, 1.5, -2], "min": [0, 0, -4], "max": [2, 2.6, 0] }] }
 ```
 
@@ -200,7 +202,7 @@ node 有 `space` 時，用 3D 模型取代全景圖，node 就是空間裡的一
 |---|---|
 | `range` | 光影圖與反射圖的編碼倍率，檔案 = sRGB(值 ÷ `range`)，預設 8。 |
 | `lightmaps.open` | 平常（門打開）的光影圖，用第二組 UV。由低畫質到高畫質：先顯示第一張，最後一張在背景載入。省略＝沒有烘光，用即時燈光。 |
-| `lightmaps.closed`、`door` | 門關上的光影圖，與影響它的門（`空間 id/door_名稱`，可以在別的空間）。兩個要一起出現；第一次碰門才下載最後一張。 |
+| `lightmaps.closed`、`door` | 門關上的光影圖，與影響它的門（`空間 id/door_名稱`，可以在別的空間）。兩個要一起出現；第一次碰門才下載，只抓最後一張，所以只放一張就好。平常就關著的門，一進來兩份都會下載，算進走進大小。 |
 | `probes` | 反射圖，最多 2 張，交界處慢慢換過去。兩個空間的地板相連、交界看得到一條直線色差時，第二張可以列隔壁的（`../<隔壁 id>/probe_0.ktx2`），兩間都要列。等距圓柱、畫面中央朝 −Z、**第一列是畫面最下面**。`center`、`min`、`max` 是全屋座標。 |
 | `backdrop` | 固定是 `backdrop.glb`：隔壁載好之前放在門洞外的粗略模型，免得看到一片空白。不受光，亮度 = 頂點顏色（線性）× 節點 extras 的 `color_scale`。節點取名 `backdrop_<隔壁的空間 id>`，那間載好就藏起來；屋外那塊叫 `backdrop_outside`，等外觀模型載好才藏；對街那塊叫 `backdrop_far-street`，遠景包載好就藏。`tools/check_space.py` 規定 `sees` 的每一間都要有一塊、名稱都要對得到空間。來源資料夾有這個檔就會自動寫入。 |
 | `lights` | 燈的位置（全屋座標，最多 4 個），由壓縮工具從 `M_lamp_glass` 的燈罩算出來。給有 `relief` 的材質用。 |
@@ -267,7 +269,7 @@ node 有 `space` 時，用 3D 模型取代全景圖，node 就是空間裡的一
 - 全景圖檔案不存在（`@2k` 與 `@4k` 都要有）；`objects[].model`、`infos[].image` 檔案不存在。
 - 資訊點沒有 `text` 也沒有 `image`；`image` 不是合法的圖片 id。
 - 同一個 node 內 `objects[].id` 重複。
-- `spaces` 的 floor、status、neighbors 不正確或不是雙向；`sees` 列的不是隔壁或隔壁的隔壁；`far` 不是 `far-` 開頭的名稱清單，或檔案不存在；`simple` 列了自己或不存在的空間，或檔案不存在；`hides` 列的不是隔壁或隔壁的隔壁，或 `parts`、`area` 格式不對；`autoDoors` 的名稱、`at`、`near` 或空間清單不對；`fixed` 不是 true／false；`bodyRadius` 不在 0.13～0.22；`outsideLight` 或 `viewLight` 的倍率不是正數、`viewLight` 指向自己或不存在的空間、`skyFrom` 沒列在 `viewLight`、`viewFade` 不在 0.45～3；`node.space` 不存在；`space` 與 `eye` 沒有一起出現；`eye`／`at` 不是 3 個數字；`generator` 用在 `ready`。
+- `spaces` 的 floor、status、neighbors 不正確或不是雙向；`sees` 列的不是隔壁或隔壁的隔壁；`far` 不是 `far-` 開頭的名稱清單，或檔案不存在；`simple` 列了自己或不存在的空間，或檔案不存在；`simpleNear` 的空間沒列在 `simple`，或地點不是 3 個數字；`hides` 列的不是隔壁或隔壁的隔壁，或 `parts`、`area` 格式不對；`autoDoors` 的名稱、`at`、`near` 或空間清單不對；`fixed` 不是 true／false；`bodyRadius` 不在 0.13～0.22；`slim` 的 `area` 或 `radius` 不對；`outsideLight` 或 `viewLight` 的倍率不是正數、`viewLight` 指向自己或不存在的空間、`skyFrom` 沒列在 `viewLight`、`viewFade` 不在 0.45～3；`node.space` 不存在；`space` 與 `eye` 沒有一起出現；`eye`／`at` 不是 3 個數字；`generator` 用在 `ready`。
 - 沒有 `generator` 的空間缺少 `shell.glb` 或 `col.glb`。
 - `baked` 的空間：`space.json` 或 `materials.json` 列出的檔案不存在，或 `space.json` 的內容不符合上表。
 - yaw / pitch 超出範圍；`schemaVersion` 不是本程式支援的版本。

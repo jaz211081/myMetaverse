@@ -10,8 +10,8 @@
   "lights": [
     [
       0.409,
-      10.734,
-      -4.75
+      10.733,
+      -4.719
     ]
   ],
   "probes": [
@@ -23,21 +23,21 @@
         -3.4
       ],
       "min": [
-        -0.49,
-        6.32,
+        -0.48,
+        6.27,
         -6.01
       ],
       "max": [
         0.52,
         11.69,
-        -1.86
+        -1.84
       ]
     }
   ],
   "bounds": {
     "min": [
       -0.48,
-      6.32,
+      6.27,
       -5.98
     ],
     "max": [
@@ -47,16 +47,15 @@
     ]
   },
   "bytes": {
-    "first": 247370,
-    "shape": 66774,
-    "detail": 476354
+    "first": 245546,
+    "shape": 53843,
+    "detail": 468237
   },
   "materials": {
     "shell": [
       "M_3f_hall_ceiling",
       "M_3f_stair_worn",
       "M_stair_ceiling",
-      "M_stair_side",
       "M_trim_3f",
       "M_wallpaper_grain",
       "M_wallpaper_stripe",

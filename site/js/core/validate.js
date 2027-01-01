@@ -55,6 +55,8 @@ export function validateTour(t) {
     for (const v of s.sees || []) if (v === id || !spaces[v] || ![id, ...(s.neighbors || [])].some(n => ((spaces[n] || {}).neighbors || []).includes(v))) err(`${at}.sees：「${v}」要是隔壁，或隔壁的隔壁`);
     if (s.far !== undefined && !(Array.isArray(s.far) && s.far.every(f => isStr(f) && /^far-[a-z0-9-]+$/.test(f)))) err(`${at}.far：要是遠景包名稱的清單，名稱是 far- 開頭`);
     if (s.simple !== undefined && !(Array.isArray(s.simple) && s.simple.every(v => v !== id && spaces[v]))) err(`${at}.simple：要是別的空間 id 的清單`);
+    if (s.simpleNear !== undefined && !(s.simpleNear && typeof s.simpleNear === 'object' && !Array.isArray(s.simpleNear))) err(`${at}.simpleNear：要是 { 空間 id: [x, y, z] }`);
+    else for (const [v, p] of Object.entries(s.simpleNear || {})) if (![s.simple].flat().includes(v) || !Array.isArray(p) || p.length !== 3 || !p.every(isNum)) err(`${at}.simpleNear：「${v}」要列在 simple，值是地面上的 [x, y, z]`);
     for (const [nb, h] of Object.entries(s.hides || {}).flatMap(([nb, v]) => [v].flat().map(h => [nb, h]))) {
       const a = h && h.area;
       if (!spaces[nb] || ![id, ...(s.neighbors || [])].some(n => ((spaces[n] || {}).neighbors || []).includes(nb))) err(`${at}.hides：「${nb}」要是隔壁，或隔壁的隔壁`);
@@ -71,6 +73,11 @@ export function validateTour(t) {
     if (s.photo !== undefined && typeof s.photo !== 'boolean') err(`${at}：photo 必須是 true 或 false`);
     if (s.fixed !== undefined && typeof s.fixed !== 'boolean') err(`${at}：fixed 必須是 true 或 false`);
     if (s.bodyRadius !== undefined && !(isNum(s.bodyRadius) && s.bodyRadius >= 0.13 && s.bodyRadius <= 0.22)) err(`${at}：bodyRadius 要在 0.13～0.22 公尺`);
+    if (s.slim !== undefined) {
+      const { area: a, radius: r } = s.slim || {};
+      if (!Array.isArray(a) || a.length !== 4 || !a.every(isNum) || a[0] >= a[2] || a[1] >= a[3]) err(`${at}.slim：area 要是 [x 最小, z 最小, x 最大, z 最大]`);
+      if (!(isNum(r) && r >= 0.13 && r <= 0.22)) err(`${at}.slim：radius 要在 0.13～0.22 公尺`);
+    }
     if (s.outsideLight !== undefined && !(isNum(s.outsideLight) && s.outsideLight > 0)) err(`${at}：outsideLight 要大於 0`);
     if (s.viewLight !== undefined) {
       if (!s.viewLight || typeof s.viewLight !== 'object' || Array.isArray(s.viewLight)) err(`${at}：viewLight 要是空間代號對應亮度倍率的物件`);
