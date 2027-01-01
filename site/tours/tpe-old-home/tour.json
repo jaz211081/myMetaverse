@@ -302,7 +302,6 @@
           },
           {
             "parts": [
-              "prop_cloth_cover_7fb4b792_c282a5",
               "prop_keep_2f_washitsu",
               "prop_paint_gold",
               "prop_wood_cabinet"
@@ -351,8 +350,6 @@
           },
           {
             "parts": [
-              "prop_cloth_cover_7fb4b792_c282a5",
-              "prop_glass_smoke",
               "prop_paint_gold",
               "prop_plain_0.8",
               "prop_wood_cabinet_line"
@@ -1471,7 +1468,7 @@
         "stair-1-2": 0.18,
         "1f-dining": 0.18,
         "1f-kitchen": 0.18,
-        "1f-foyer": 0.35
+        "1f-foyer": 1.2
       }
     },
     "2f-grandma": {
@@ -3028,13 +3025,11 @@
               "prop_cloth_chair_floral",
               "prop_cloth_leaf",
               "prop_glass_toycar",
-              "prop_goods_far",
-              "prop_goods_far_off",
               "prop_goods_off",
               "prop_keep_3f_curtain_olive_off",
               "prop_keep_3f_masks",
               "prop_plain_0.42_off",
-              "prop_trim_3f_far_off",
+              "prop_trim_3f_off",
               "prop_wood_curtain_box",
               "prop_wood_oak",
               "prop_wood_oak_dark",
@@ -3043,28 +3038,6 @@
             "area": [
               -0.7,
               -6.28,
-              0.7,
-              -1.68
-            ]
-          },
-          {
-            "parts": [
-              "prop_trim_3f_far"
-            ],
-            "area": [
-              -0.7,
-              -6.28,
-              0.7,
-              -3.61
-            ]
-          },
-          {
-            "parts": [
-              "prop_trim_3f_far"
-            ],
-            "area": [
-              -0.7,
-              -3.02,
               0.7,
               -1.68
             ]
@@ -3788,19 +3761,7 @@
           },
           {
             "parts": [
-              "prop_palette_4fc_off"
-            ],
-            "area": [
-              -0.7,
-              -5.28,
-              0.7,
-              -3.78
-            ]
-          },
-          {
-            "parts": [
-              "prop_cloth_folded_6a6b4eef_d87746",
-              "prop_plain_0.92"
+              "prop_cloth_folded_6a6b4eef_d87746"
             ],
             "area": [
               -0.7,
@@ -3844,15 +3805,34 @@
           },
           {
             "parts": [
-              "prop_cloth_night",
-              "prop_cloth_4f_fanphoto",
               "prop_net_star_4f_c",
-              "prop_wood_trim",
               "prop_basket_blue_4f"
             ],
             "area": [
               -0.7,
               -4.2,
+              0.7,
+              -2.7
+            ]
+          },
+          {
+            "parts": [
+              "prop_wood_trim"
+            ],
+            "area": [
+              -0.7,
+              -4.2,
+              0.7,
+              -3.1
+            ]
+          },
+          {
+            "parts": [
+              "prop_cloth_4f_fanphoto"
+            ],
+            "area": [
+              -0.7,
+              -3.8,
               0.7,
               -2.7
             ]

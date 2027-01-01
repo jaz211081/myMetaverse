@@ -34,20 +34,20 @@
       -14.4
     ],
     "max": [
-      2.19,
+      2.18,
       6.3,
       -11.61
     ]
   },
   "bytes": {
-    "first": 378429,
-    "shape": 614965,
-    "detail": 828833
+    "first": 374354,
+    "shape": 615419,
+    "detail": 830347
   },
   "materials": {
     "shell": [
       "M_plaster_old",
-      "M_tile_lime_grey",
+      "M_tile_lime_worn",
       "M_tile_yellow_fine_2f"
     ],
     "props": [
@@ -62,7 +62,6 @@
       "M_bal_silver",
       "M_bal_slide",
       "M_bal_slide_p",
-      "M_bal_steel",
       "M_bal_trim",
       "M_bal_yellow",
       "M_brass",

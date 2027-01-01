@@ -3,6 +3,7 @@
 // 著色器都改在這個檔案：升級 three.js 時，找不到要替換的片段會直接丟錯，不會默默變成別的樣子。
 // 光影圖：第二組 UV（uv1）；檔案＝sRGB(值 ÷ range)。Blender 烘出來的是「照度 ÷ π」，three.js 會再乘 1/π，所以強度是 range × π。
 // 反射圖：等距圓柱、畫面中央朝 −Z，編碼和光影圖相同。
+import { loadModule } from '../../core/download.js';
 import { addTone } from './tonemap.js';
 import { SKY_GLSL } from './sky.js';
 
@@ -57,7 +58,7 @@ function fadeMaterial(m, group) {
 // 沒標記就不下載。選配功能載不到時，仍要顯示原本的家具。
 async function fadeGroups(THREE, nodes, trash, released) {
   try {
-    const { hanging } = await import('./near-fade.js');
+    const { hanging } = await loadModule(new URL('near-fade.js', import.meta.url));
     return released() ? null : hanging(THREE, nodes, trash);
   } catch (error) {
     console.warn('[space3d] 掛物淡出無法啟用，保留原貌', error);

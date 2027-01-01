@@ -176,6 +176,7 @@ def main() -> None:
     if port != args.port:
         print(f'  連接埠 {args.port} 已被占用（可能已經開過一次），改用 {port}。')
     Handler.edit = args.edit
+    http.server.ThreadingHTTPServer.request_queue_size = 128  # 預設 5：電腦忙時會拒絕連線，頁面少了程式檔就開不起來
     httpd = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Handler, directory=str(SITE)))
     url = f'http://localhost:{port}/' + ('?edit=1' if args.edit else '')
 

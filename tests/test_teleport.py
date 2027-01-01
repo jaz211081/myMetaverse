@@ -11,10 +11,22 @@ from conftest import tour, wait_node
 # node id 發佈後不改名；如果這裡失敗是因為刻意刪掉了某個 node，再改這份清單。
 MENU_ONLY = ['laundry', '1f_restroom']
 
-SKY_SRC = """(() => {
-  const mesh = document.querySelector('#world a-sky')?.getObject3D('mesh');
-  return mesh?.material.map?.image?.src || '';
-})()"""
+# 全景圖由 core/download.js 下載後用 blob 網址顯示，網址看不出是哪一張，所以比像素：
+# 天空球上的圖和那個 node 的全景圖檔（2k 或 4k）縮成同樣大小，回傳每個顏色值最大的差距
+SKY_DIFF = """async pano => {
+  const img = document.querySelector('#world a-sky')?.getObject3D('mesh')?.material.map?.image;
+  if (!img?.naturalWidth) return 255;
+  const small = image => {
+    const c = Object.assign(document.createElement('canvas'), { width: 128, height: 64 }).getContext('2d');
+    c.drawImage(image, 0, 0, 128, 64);
+    return c.getImageData(0, 0, 128, 64).data;
+  };
+  const file = new Image();
+  file.src = `tours/${new URLSearchParams(location.search).get('tour')}/pano/${pano}@${img.naturalWidth === 4096 ? '4k' : '2k'}.webp`;
+  await file.decode();
+  const a = small(img), b = small(file);
+  return a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i])), 0);
+}"""
 
 
 def jump(page, node_id):
@@ -23,7 +35,7 @@ def jump(page, node_id):
     page.click(f'#teleportPanel.open .tp-room[data-node="{node_id}"]', timeout=5000)
     wait_node(page, node_id)
     pano = tour()['nodes'][node_id]['pano']
-    assert f'/{pano}@' in page.evaluate(SKY_SRC), f'{node_id} 的場景沒有換成 {pano}'
+    assert page.evaluate(SKY_DIFF, pano) <= 2, f'{node_id} 的場景沒有換成 {pano}'
     assert f'node={node_id}' in page.url
 
 

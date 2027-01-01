@@ -15,14 +15,9 @@
   "mirror": "M_floor_herringbone",
   "lights": [
     [
-      -1.12,
-      5.673,
-      -4.211
-    ],
-    [
-      -0.453,
-      5.718,
-      -1.139
+      -1.126,
+      5.635,
+      -4.253
     ]
   ],
   "probes": [
@@ -76,9 +71,9 @@
     ]
   },
   "bytes": {
-    "first": 384809,
-    "shape": 43390,
-    "detail": 1555484
+    "first": 372390,
+    "shape": 54315,
+    "detail": 1529493
   },
   "materials": {
     "shell": [
@@ -94,13 +89,14 @@
       "M_wood_trim"
     ],
     "props": [
-      "M_door_flower_red_2f",
       "M_door_octagon_2f",
+      "M_keep_2c_door",
       "M_keep_2f_corridor",
       "M_lace_pale",
       "M_lamp_glass",
+      "M_lamp_smoke",
       "M_net_hem",
-      "M_net_vine_2f",
+      "M_net_rose_2f",
       "M_plastic_white_corridor",
       "M_stool_coffee",
       "M_trim_3f",

@@ -52,9 +52,9 @@
     ]
   },
   "bytes": {
-    "first": 503191,
-    "shape": 188591,
-    "detail": 529977
+    "first": 369136,
+    "shape": 163919,
+    "detail": 711551
   },
   "materials": {
     "shell": [
@@ -68,15 +68,13 @@
       "M_trim_3f",
       "M_wallpaper_rib_soft",
       "M_wallpaper_stripe",
-      "M_wallpaper_vine",
-      "M_well_edge"
+      "M_wallpaper_vine"
     ],
     "props": [
       "M_bell_brass",
       "M_can_lime",
       "M_can_red",
       "M_cardboard",
-      "M_cloth_hearts",
       "M_cloth_sheer",
       "M_fan_blade",
       "M_fan_grille",
@@ -90,6 +88,7 @@
       "M_keep_3f_corridor_high",
       "M_keep_3f_corridor_lab",
       "M_keep_3f_smallroom",
+      "M_keep_heap_3f_corridor",
       "M_lamp_glass",
       "M_pad_blue",
       "M_paint_white",

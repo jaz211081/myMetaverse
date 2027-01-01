@@ -199,7 +199,7 @@ def test_photo_stays_up_with_progress_while_3d_loads(page, base_url):
     t, a, *_ = ready_tour()
     open_at(page, base_url, t, a, view=None)
     held = []
-    page.route('**/space3d/index.js', lambda r: held.append(r))
+    page.route('**/space3d/index.js', lambda r: r.continue_() if held else held.append(r))      # 只扣第一次：程式檔先下載進快取，import 時會再要一次
     page.click(BTN)
     page.wait_for_function(f"document.querySelector('{BTN}').getAttribute('aria-busy') === 'true'")
     page.wait_for_timeout(300)
@@ -214,7 +214,7 @@ def test_leaving_while_3d_loads_cancels(page, base_url):
     t, a, b, *_ = ready_tour()
     open_at(page, base_url, t, a, view=None)
     held = []
-    page.route('**/space3d/index.js', lambda r: held.append(r))
+    page.route('**/space3d/index.js', lambda r: r.continue_() if held else held.append(r))      # 只扣第一次：程式檔先下載進快取，import 時會再要一次
     page.click(BTN)
     page.wait_for_function(f"document.querySelector('{BTN}').getAttribute('aria-busy') === 'true'")
     page.evaluate(f"import('/js/core/events.js').then(m => m.emit('navigate', {{ to: {b!r}, via: 'teleport' }}))")

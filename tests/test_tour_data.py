@@ -224,7 +224,10 @@ def test_baked_space_files(page, base_url):
 
 # 遠景和別間的簡化版：一個檔最多 15,000 個三角形、只畫 1 次。例外寫明檔名和數字，要加新的先問過
 FAR_LIMIT = (15000, 1)
-FAR_EXCEPTIONS = {'far-street.glb': (22000, 4)}      # 對街：樓房、街道、樹葉（照貼圖去背）、柏油各畫一次；三角形目前 21,993。2026-12-31 黛安同意，只限這個檔
+FAR_EXCEPTIONS = {
+    'far-street.glb': (22000, 4),        # 對街：樓房、街道、樹葉（照貼圖去背）、柏油各畫一次；三角形目前 21,993。2026-12-31 黛安同意，只限這個檔
+    'far-outside-rear.glb': (15000, 2),  # 屋後：本體和青色網（照貼圖去背）各畫一次；三角形目前 4,333。2027-01-01 已同意，只限這個檔
+}
 
 
 def test_far_files_stay_light():
@@ -275,4 +278,32 @@ def test_atlas_matches_model():
                 now.update({f: sha(materials / f) for f in files})
         if now != known.get(f'{folder.parents[1].name}/{folder.name}', {}):
             problems.append(f'{folder.name}：模型或圖集換過，要確認兩者同一版，再更新 {ATLASES.name}')
+    assert not problems, '\n'.join(problems)
+
+
+OUTSIDE_TAGS = Path(__file__).with_name('outside_tags.json')     # 哪些材質一定要有標記，見檔案裡的 note
+
+
+def outside_tag_problems(tours):
+    """清單列的材質都要在、標記都要對；模型裡有標記的也都要列進清單，之後不見才查得到。"""
+    listed, problems = json.loads(OUTSIDE_TAGS.read_text(encoding='utf-8'))['tags'], []
+    for path in sorted(tours.glob('*/spaces/*/*.glb')):
+        key = f'{path.parents[2].name}/{path.parent.name}/{path.name}'
+        found = {m.get('name'): m.get('extras') or {} for m in glb_materials(path)}
+        want = listed.get(key, {})
+        for name, space in want.items():
+            if name not in found:
+                problems.append(f'{key}：找不到材質 {name}，改名或換掉的話要更新 {OUTSIDE_TAGS.name}')
+                continue
+            for tag in ('probe', 'lightAs'):
+                if found[name].get(tag) != space:
+                    problems.append(f'{key}：{name} 的 {tag} 應該是 {space}，現在是 {found[name].get(tag) or "沒有"}')
+        problems += [f'{key}：{name} 有朝外標記，沒列進 {OUTSIDE_TAGS.name}' for name, e in found.items() if name not in want and ('probe' in e or 'lightAs' in e)]
+    problems += [f'{key}：清單有列，檔案不見了' for key in listed if not (tours / key.replace('/', '/spaces/', 1)).is_file()]
+    return problems
+
+
+def test_outside_materials_keep_tags():
+    """2026-12-31：一樓大廳和玄關重新匯出後少了標記，大門從外面看幾乎全黑。"""
+    problems = outside_tag_problems(SITE / 'tours')
     assert not problems, '\n'.join(problems)

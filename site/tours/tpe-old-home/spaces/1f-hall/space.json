@@ -40,9 +40,9 @@
     ]
   },
   "bytes": {
-    "first": 387439,
-    "shape": 1061776,
-    "detail": 912066
+    "first": 386251,
+    "shape": 1075750,
+    "detail": 910672
   },
   "materials": {
     "shell": [
@@ -57,18 +57,19 @@
     ],
     "props": [
       "M_alu_front",
+      "M_alu_low",
+      "M_bag_film_1f",
       "M_cardboard",
       "M_cloth_cover_2af442c3_83dcf1",
       "M_cloth_cover_7feb81d8_cf8a42",
       "M_cloth_dab_1f",
-      "M_film_brown_1f",
       "M_front_photo_1f",
       "M_glass",
-      "M_glass_day_dim_1f",
       "M_glass_net_1f",
       "M_glass_net_dim_1f",
       "M_glass_shade",
       "M_glass_sky_1f",
+      "M_hall_items_1f",
       "M_keep_1f",
       "M_keep_1f_hall_2",
       "M_leather_green_1f",
@@ -76,11 +77,12 @@
       "M_lite_hall_b",
       "M_mat_patch_1f",
       "M_paper_white_1f",
-      "M_root_pine_1f",
+      "M_root_two_1f",
       "M_salt_1f",
       "M_sock_plastic_1f",
       "M_steel_door",
       "M_steel_warm_1f",
+      "M_tablecloth_1f",
       "M_trim_3f",
       "M_wood_orange",
       "M_wood_root",

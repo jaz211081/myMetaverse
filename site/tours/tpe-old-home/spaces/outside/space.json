@@ -58,15 +58,16 @@
     ]
   },
   "bytes": {
-    "first": 468830,
-    "shape": 1195646,
-    "detail": 1507493
+    "first": 433748,
+    "shape": 1193328,
+    "detail": 1358579
   },
   "materials": {
     "shell": [
       "M_concrete_even",
       "M_eave_peel_out",
       "M_floor_brick",
+      "M_keep_4o_shop",
       "M_keep_outside_steel",
       "M_kerb",
       "M_line_red",

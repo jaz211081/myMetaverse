@@ -122,6 +122,7 @@ git status --short
 - `site/index.html` 載入 `vendor/aframe-1.5.0.min.js`（全域 `AFRAME`/`THREE`）後，以 module 載入 `js/main.js`。
 - `main.js` 讀 `tours/index.json` → 依網址 `?tour=&node=` 載入 `tour.json` → 跑 `validateTour()`（結果印在主控台）→ 等 a-scene 載入 → 組裝 viewer 與 ui。
 - **換房只有一條路**：任何模組 `emit('navigate', { to, via })` → `main.js` 的 `navigate()` 寫網址、呼叫 `viewer.show()`、完成後 `emit('nodechange')`。過場中的新要求只保留最後一個，結束後再處理（所以過場中按上一頁也正確）。事件清單在 `core/events.js` 開頭。
+- 下載一律走 `core/download.js`（`download()`、`downloadJSON()`、動態載入程式檔用 `loadModule()`），不要直接 `fetch()` 或 `import()`。所有下載都安靜 8、8、9 秒才中止重抓，最多 3 次；慢但有在前進的不會被中止。3 次都失敗：換房和切換留在原本的畫面，3D 裡缺東西照樣能走，短訊息附「重試」。頁面裡的 `<script>` 和它們引用的檔案不在此列，照舊顯示「重新載入」（`tests/test_download.py`）。
 - 進入 node 後 `main.js` 會設 `<html data-node="…">`，測試用它判斷換房完成。
 - 舊網址 `?room=` 仍可用（`router.js` 轉成 `node`）。
 
@@ -167,7 +168,7 @@ myMetaverse/
 │  ├─ js/
 │  │  ├─ main.js               進入點：載入資料、組裝各模組、換房流程
 │  │  ├─ config.js             網站設定（AI proxy 網址；公開檔案，不放金鑰）
-│  │  ├─ core/                 與畫面無關：tour.js（讀取）、validate.js、router.js、events.js
+│  │  ├─ core/                 與畫面無關：tour.js（讀取）、download.js（下載、停住重抓）、validate.js、router.js、events.js
 │  │  ├─ viewer/               唯一可以使用 AFRAME / THREE 的地方
 │  │  ├─ ui/                   HTML 介面：teleport、info、lightbox、chat、hotspot-toggle、status
 │  │  └─ editor/               ?edit=1 才載入的編輯模式

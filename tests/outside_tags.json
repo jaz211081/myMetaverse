@@ -1,0 +1,9 @@
+{
+ "note": "朝屋外的材質要標 extras 的 probe 和 lightAs（格式見 docs/tour-schema.md），少了會映出屋裡、從外面看變黑。寫法：導覽/空間/檔名 → 材質名 → 要用哪個空間的反射和明暗。標記是匯出後另外加的，重新匯出就會不見，換檔前要再加一次。材質改名、換掉或新加標記，要一起改這份清單。",
+ "tags": {
+  "tpe-old-home/1f-hall/props.glb": { "M_alu_out": "outside", "M_front_photo_1f": "outside" },
+  "tpe-old-home/1f-hall/shell.glb": { "M_front_photo_1f": "outside" },
+  "tpe-old-home/1f-foyer/props.glb": { "M_alu_out": "outside" },
+  "tpe-old-home/1f-foyer/shell.glb": { "M_alu_out": "outside", "M_glass_frosted_out": "outside" }
+ }
+}

@@ -40,9 +40,9 @@
     ]
   },
   "bytes": {
-    "first": 342982,
-    "shape": 931872,
-    "detail": 1641761
+    "first": 305668,
+    "shape": 910320,
+    "detail": 2092816
   },
   "materials": {
     "shell": [
@@ -57,6 +57,7 @@
       "M_alu_bronze",
       "M_art_3f",
       "M_bag_pillow",
+      "M_bin_grey",
       "M_brush_cherry",
       "M_cardboard",
       "M_cart_cloth",
@@ -87,6 +88,7 @@
       "M_keep_3f_navy",
       "M_keep_3f_redbag",
       "M_keep_3f_ua",
+      "M_keep_heap_3f_bigroom",
       "M_metal_rack_dark",
       "M_plastic_bluegrey",
       "M_rack_plate",

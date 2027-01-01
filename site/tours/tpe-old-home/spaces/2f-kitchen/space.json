@@ -55,8 +55,8 @@
   "bounds": {
     "min": [
       -4.2,
-      3.29,
-      -11.69
+      3.21,
+      -11.71
     ],
     "max": [
       0.51,
@@ -65,9 +65,9 @@
     ]
   },
   "bytes": {
-    "first": 414339,
-    "shape": 508787,
-    "detail": 764177
+    "first": 407045,
+    "shape": 545151,
+    "detail": 733098
   },
   "materials": {
     "shell": [
@@ -83,9 +83,11 @@
       "M_paint_backdoor",
       "M_paint_backdoor_out",
       "M_paint_cream",
+      "M_tile_tan_calm",
       "M_tile_tan_lay",
-      "M_tile_tan_soft",
       "M_tile_white_2f",
+      "M_trim_3f",
+      "M_wood_oak",
       "M_wood_rose"
     ],
     "props": [

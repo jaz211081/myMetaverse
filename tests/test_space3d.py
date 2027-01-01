@@ -245,6 +245,46 @@ def test_marker_behind_wall_not_clickable(page, base_url):
     page.wait_for_function("document.querySelector('#world [data-kind=\"exit\"]') && !document.querySelector('#world [data-kind=\"exit\"]').classList.contains('hotspot')")
 
 
+MARKER = """(() => {
+  const s = document.querySelector('a-scene'), m = document.querySelector('#world [data-kind="exit"]'), g = m.object3D.children[0];
+  const eye = s.camera.getWorldPosition(new THREE.Vector3()), at = g.getWorldPosition(new THREE.Vector3());
+  const r = g.geometry.parameters.radius * g.getWorldScale(new THREE.Vector3()).x, c = at.clone().project(s.camera);
+  const edge = at.clone().add(new THREE.Vector3(r, 0, 0).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()))).project(s.camera);
+  const box = s.canvas.getBoundingClientRect();
+  return { angle: r / eye.distanceTo(at), x: box.left + (c.x + 1) / 2 * box.width, y: box.top + (1 - c.y) / 2 * box.height,
+    px: Math.abs(edge.x - c.x) / 2 * box.width, hit: m.classList.contains('hotspot'), shown: g.visible };
+})()"""
+
+
+@pytest.mark.parametrize('dist', [.5, 1, 2, 3])
+def test_near_marker_is_not_bigger_than_in_photo(page, base_url, dist):
+    """站得近的圖示不比照片裡大（照片裡半徑 0.1、距離 2 公尺），點得到的範圍跟看到的圓一樣；遠的照舊變小。"""
+    t, a, b, *_ = make_tour(eye=(4.8, EYE, -3.5), yaw=0)
+    t['nodes'][a]['exits'] = [{'to': b, 'yaw': 180, 'at': [4.8, EYE, -3.5 + dist]}]
+    t['nodes'][a]['initialView'] = {'yaw': 180, 'pitch': 0}
+    enter(page, base_url, t, a)
+    frames(page)
+    m = page.evaluate(MARKER)
+    assert m['shown'] and m['hit']
+    assert m['angle'] == pytest.approx(.1 / max(dist, 2), rel=.02)
+    hit = lambda k: page.evaluate("""([x, y]) => {
+      const s = document.querySelector('a-scene'), b = s.canvas.getBoundingClientRect(), rc = new THREE.Raycaster();
+      rc.setFromCamera(new THREE.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), s.camera);
+      return rc.intersectObject(document.querySelector('#world [data-kind="exit"]').object3D, true).length;
+    }""", [m['x'] + m['px'] * k, m['y']])
+    assert hit(.9) and not hit(1.1)
+    no_errors(page)
+
+
+def test_marker_is_whole_or_hidden(page, base_url):
+    """圖示半邊卡進牆裡也要整個畫出來：中心看得到就整個畫在最前面。"""
+    t, a, b, *_ = make_tour(eye=(4.8, EYE, -2), yaw=0)
+    t['nodes'][a]['exits'] = [{'to': b, 'yaw': 0, 'at': [4.8, 1.5, -3.9]}]
+    enter(page, base_url, t, a)
+    frames(page)
+    assert page.evaluate("(() => { const g = document.querySelector('#world [data-kind=\"exit\"]').object3D.children[0]; return [g.visible, g.material.depthTest, g.renderOrder]; })()") == [True, False, 10001]
+
+
 def test_info_box_follows_while_walking(page, base_url):
     t, a, *_ = make_tour(eye=(4.8, EYE, -0.6), yaw=0)
     t['nodes'][a]['infos'] = [{'type': 'text', 'text': '測試說明', 'yaw': 0, 'at': [4.8, 1.5, -3.9]}]

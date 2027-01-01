@@ -8,6 +8,8 @@
 // 公式的係數是擬合出來的：用 Blender 轉換一張涵蓋所有顏色的色票，再加上實際算圖的原始亮度（EXR）與輸出的 PNG。
 // 暗處（x < 0.52，線性亮度約 0.07 以下）另用一條從 0 開始、一路往上的曲線：七次式在那裡會先掉到負值、全黑時又翹起來，
 // 很暗的木頭會變紅、角落變藍。用 30 個空間算圖的暗部對過，平均差 0.1～1.2／255。
+import { download } from '../../core/download.js';
+
 const SIDE = 33;
 const WAIT_MS = 8000;       // 查色表最多等這麼久就先用公式進房；晚到的表到了會自己換上
 const TABLE = new URL('../../../assets/3d/agx-33.bin', import.meta.url);
@@ -51,9 +53,7 @@ export function blenderAgX(THREE) {
 }
 
 async function load(THREE) {
-  const r = await fetch(TABLE);
-  if (!r.ok) throw new Error(`${r.status} ${TABLE}`);
-  const rgb = new Uint8Array(await r.arrayBuffer()), rgba = new Uint8Array(SIDE ** 3 * 4).fill(255);
+  const rgb = new Uint8Array(await (await download(TABLE)).arrayBuffer()), rgba = new Uint8Array(SIDE ** 3 * 4).fill(255);
   if (rgb.length !== SIDE ** 3 * 3) throw new Error('查色表大小不對');
   for (let i = 0; i < SIDE ** 3; i++) rgba.set(rgb.subarray(i * 3, i * 3 + 3), i * 4);
   const t = new THREE.Data3DTexture(rgba, SIDE, SIDE, SIDE);

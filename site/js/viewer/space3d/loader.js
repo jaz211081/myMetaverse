@@ -2,6 +2,7 @@
 //
 // 灰模（tour.json 沒有 baked）只有 shell.glb、props.glb、col.glb，用模型自己的材質。
 // 烘好的空間多了 space.json、光影圖、反射圖，材質照名稱套用全屋共用的 materials.json。格式見 docs/tour-schema.md。
+import { download, downloadJSON, loadModule, missing } from '../../core/download.js';
 import { farUrl, materialUrl, spaceUrl } from '../../core/tour.js';
 import { createCollider, positionsOf } from './collision.js';
 import { isDoor } from './doors.js';
@@ -42,12 +43,16 @@ function pushBack(root) {
 // 替身常常就貼在窗戶、門片後面 1 公釐，壓縮時又把 3 公分內的點併在一起，會有一小塊凸到前面。
 // 所以判斷誰擋住誰時，一律當作比實際遠 BEHIND 公尺；畫面上的位置和形狀不變
 const BEHIND = 0.04;
-function keepBehind(shader) {
+// 站在裡面、家具還沒到時，簡化版和真的外殼一起畫：簡化時牆面會歪幾公分，要讓得更多，才不會凸到真的牆前面
+const INSIDE = 0.12;
+const keepBehind = shader => pushBehind(shader, { value: BEHIND });
+function pushBehind(shader, far) {
   const at = '#include <project_vertex>';
   if (!shader.vertexShader.includes(at)) throw new Error('three.js 的頂點著色器和預期不同，space3d/loader.js 的 keepBehind 要重新對照');
-  shader.vertexShader = shader.vertexShader.replace(at, `${at}
-	if ( gl_Position.w > ${BEHIND.toFixed(2)} ) {
-		vec4 farther = projectionMatrix * vec4( mvPosition.xyz + normalize( mvPosition.xyz ) * ${BEHIND.toFixed(2)}, 1.0 );
+  shader.uniforms.behind = far;
+  shader.vertexShader = 'uniform float behind;\n' + shader.vertexShader.replace(at, `${at}
+	if ( behind > 0.0 && gl_Position.w > behind ) {
+		vec4 farther = projectionMatrix * vec4( mvPosition.xyz + normalize( mvPosition.xyz ) * behind, 1.0 );
 		gl_Position.z = farther.z / farther.w * gl_Position.w;
 	}`);
   addTone(shader);
@@ -107,48 +112,70 @@ export function disposeTree(root, shared = new Set()) {
   });
 }
 
-async function fetchJSON(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`讀取 ${url} 失敗：HTTP ${r.status}`);
-  return r.json();
-}
-
 // doors：見 doors.js；phone：手機（不做平面反射）
 export function createLoader({ THREE, renderer, tour, doors, phone }) {
   const pool = createPool();
   let decoders = null, ktx2 = null, pmrem = null, shared = null;
 
+  // 檔案自己下載（停住會重抓，見 core/download.js），three.js 只負責解開。照樣登記給它的管理員：切換鈕的進度看那裡
+  async function fetchFile(url) {
+    const files = THREE.DefaultLoadingManager;
+    files.itemStart(url);
+    try { return await (await download(url)).arrayBuffer(); } finally { files.itemEnd(url); }
+  }
+  // 貼圖解碼程式也自己下載：抓好以後換成記憶體裡的網址交給 KTX2Loader。第一張貼圖要解開時才抓。
+  // 抓不到就全部貼圖一起放棄，不要每一批各等半分鐘；按了重試（missing 清掉）才再抓
+  function ownTranscoder(ktx2, files) {
+    const start = ktx2.init.bind(ktx2), dir = new URL('libs/basis/', VENDOR).href;
+    const names = ['basis_transcoder.js', 'basis_transcoder.wasm'];
+    let ready = null;
+    ktx2.setTranscoderPath(dir).init = () => ready ||= (async () => {
+      if (names.some(n => missing.has(dir + n))) throw new Error('貼圖解碼程式沒有下載到');
+      const blobs = await Promise.all(names.map(n => download(dir + n)));
+      const urls = new Map(names.map((n, i) => [dir + n, URL.createObjectURL(blobs[i])]));
+      files.setURLModifier(url => urls.get(url) || url);
+      try { await start(); } finally { urls.forEach(u => URL.revokeObjectURL(u)); }
+    })().catch(e => { ready = null; throw e; });
+    return ktx2;
+  }
+
   // 解碼器只有真的要讀 GLB 或 KTX2 時才下載
   function loaders() {
     return decoders ||= (async () => {
       const [{ GLTFLoader }, { KTX2Loader }, { MeshoptDecoder }] = await Promise.all([
-        import('three/addons/loaders/GLTFLoader.js'),
-        import('three/addons/loaders/KTX2Loader.js'),
-        import('three/addons/libs/meshopt_decoder.module.js'),
+        loadModule('three/addons/loaders/GLTFLoader.js'),
+        loadModule('three/addons/loaders/KTX2Loader.js'),
+        loadModule('three/addons/libs/meshopt_decoder.module.js'),
       ]);
-      ktx2 = new KTX2Loader().setTranscoderPath(new URL('libs/basis/', VENDOR).href).detectSupport(renderer);
+      const files = new THREE.LoadingManager();
+      ktx2 = ownTranscoder(new KTX2Loader(files), files).detectSupport(renderer);
       return { gltf: new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder), ktx2 };
     })().catch(e => { decoders = null; throw e; });
   }
 
   // 網站上都是 .ktx2；.png 只有在本機看還沒壓縮的素材時會用到
   async function loadTexture(url, srgb) {
-    if (url.endsWith('.ktx2')) return (await loaders()).ktx2.loadAsync(url);
+    if (url.endsWith('.ktx2')) {
+      const { ktx2 } = await loaders(), data = await fetchFile(url);
+      return new Promise((done, fail) => ktx2.parse(data, done, fail));
+    }
     const t = await new THREE.TextureLoader().loadAsync(url);
     t.flipY = false;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
 
+  const loadModel = async (gltf, url) => (await gltf.parseAsync(await fetchFile(url), THREE.LoaderUtils.extractUrlBase(url))).scene;
+
   // ---- 來源：{ scene(name) → Promise<Object3D>, meta, defs, texture(file, srgb), shared(file, srgb) }
 
-  const materialDefs = () => shared ||= fetchJSON(materialUrl(tour, 'materials.json')).catch(e => { shared = null; throw e; });
+  const materialDefs = () => shared ||= downloadJSON(materialUrl(tour, 'materials.json')).catch(e => { shared = null; throw e; });
 
   // 還沒載入的空間先看它的 space.json：多大、在哪裡。灰模與測試房間沒有，回傳 null
   const metas = new Map();
   function peek(id, def) {
     if (!def.baked) return Promise.resolve(null);
-    if (!metas.has(id)) metas.set(id, fetchJSON(spaceUrl(tour, id, 'space.json')).catch(e => { metas.delete(id); throw e; }));
+    if (!metas.has(id)) metas.set(id, downloadJSON(spaceUrl(tour, id, 'space.json')).catch(e => { metas.delete(id); throw e; }));
     return metas.get(id);
   }
 
@@ -164,7 +191,7 @@ export function createLoader({ THREE, renderer, tour, doors, phone }) {
 
   async function fromFiles(id, def) {
     const url = f => spaceUrl(tour, id, f), { gltf } = await loaders();
-    const scene = async name => (await gltf.loadAsync(url(`${name}.glb`))).scene;
+    const scene = name => loadModel(gltf, url(`${name}.glb`));
     if (!def.baked) return { scene, meta: null };
     const [meta, defs] = await Promise.all([peek(id, def), materialDefs()]);
     return {
@@ -356,7 +383,7 @@ export function createLoader({ THREE, renderer, tour, doors, phone }) {
   // 窗外遠景（全屋共用）：不受光，亮度 = 貼圖 × 頂點顏色 × 節點 extras 的 color_scale。回傳 { group, dispose }
   async function loadFar(id) {
     const [{ gltf }, defs] = await Promise.all([loaders(), materialDefs()]);
-    const group = (await gltf.loadAsync(farUrl(tour, id))).scene, files = [], meshes = [];
+    const group = await loadModel(gltf, farUrl(tour, id)), files = [], meshes = [], behind = { value: 0 };
     group.name = `far:${id}`;
     group.traverse(o => { if (o.isMesh) meshes.push(o); });
     await Promise.all(meshes.map(async o => {
@@ -369,6 +396,7 @@ export function createLoader({ THREE, renderer, tour, doors, phone }) {
       } else console.warn(`[space3d] ${id}：materials.json 沒有 ${old.name} 的貼圖`);
       o.material = new THREE.MeshBasicMaterial({ name: old.name, map, color: old.color, vertexColors: !!o.geometry.attributes.color, side: old.side, alphaTest: old.alphaTest });      // alphaTest：樹葉這種照貼圖透明度去背的
       o.material.color.multiplyScalar(scale);
+      o.material.onBeforeCompile = shader => pushBehind(shader, behind);
       o.layers.enable(MIRROR_LAYER);
       old.dispose();
     }));
@@ -376,6 +404,7 @@ export function createLoader({ THREE, renderer, tour, doors, phone }) {
     return {
       group,
       brightness: colorGain(meshes),
+      giveWay(on) { behind.value = on ? INSIDE : 0; },      // 和真的外殼一起畫：讓真的在前面
       dispose() {
         for (const o of meshes) { o.geometry.dispose(); o.material.dispose(); }      // 貼圖兩包共用，由 pool 釋放
         files.forEach(f => pool.release(f));

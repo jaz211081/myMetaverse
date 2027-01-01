@@ -52,22 +52,21 @@
     ]
   },
   "bytes": {
-    "first": 378571,
-    "shape": 523743,
-    "detail": 811572
+    "first": 377340,
+    "shape": 521055,
+    "detail": 793504
   },
   "materials": {
     "shell": [
-      "M_ceiling_emboss_lit",
+      "M_ceiling_emboss_fine",
       "M_floor_plank_bold",
       "M_shoji_paper",
       "M_wall_plaster",
       "M_wood_trim"
     ],
     "props": [
-      "M_cloth_cover_603b6254_f1b8ce",
       "M_cloth_cover_7fb4b792_c282a5",
-      "M_film_clear",
+      "M_film_crumple",
       "M_glass_smoke",
       "M_keep_2f_washitsu",
       "M_lamp_glass",

@@ -65,14 +65,14 @@
     ]
   },
   "bytes": {
-    "first": 216068,
-    "shape": 376952,
-    "detail": 293857
+    "first": 217510,
+    "shape": 413456,
+    "detail": 290851
   },
   "materials": {
     "shell": [
       "M_ceiling_plank_2f",
-      "M_tile_tan_soft",
+      "M_tile_tan_calm",
       "M_tile_white_2f",
       "M_trim_3f",
       "M_wood_maple",
@@ -80,7 +80,6 @@
     ],
     "props": [
       "M_bag_red",
-      "M_bag_white",
       "M_bin_clear",
       "M_cap_silver",
       "M_carton",
@@ -102,11 +101,8 @@
       "M_plastic_white",
       "M_sill_green",
       "M_slipper_green_dining",
-      "M_table_rim_dining",
       "M_table_speck",
-      "M_table_yellow",
       "M_trim_3f",
-      "M_wicker",
       "M_wood_brown",
       "M_wood_cathedral",
       "M_wood_maple"

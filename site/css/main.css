@@ -36,6 +36,10 @@ html, body { margin: 0; height: 100%; font-family: "Microsoft JhengHei", system-
   opacity: 0; transition: opacity .3s; pointer-events: none;
 }
 #toast.show { opacity: 1; }
+/* 下載失敗的說明：有「重試」和關閉，不會自己消失 */
+#toast.ask { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; background: rgba(0,0,0,.85); }
+#toast button { flex: none; min-width: 40px; min-height: 40px; border: 0; border-radius: 8px; background: #1498b8; color: #fff; font-size: 12pt; padding: 0 14px; cursor: pointer; }
+#toast button:last-child { background: none; padding: 0; }
 
 /* 左上角跳躍按鈕 */
 #teleportBtn {

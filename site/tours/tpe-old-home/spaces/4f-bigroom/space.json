@@ -40,9 +40,9 @@
     ]
   },
   "bytes": {
-    "first": 316594,
-    "shape": 789317,
-    "detail": 576024
+    "first": 325024,
+    "shape": 788372,
+    "detail": 578112
   },
   "materials": {
     "shell": [
@@ -73,15 +73,17 @@
       "M_keep_4f_bed4",
       "M_keep_4f_bigbags",
       "M_keep_4f_bigroom",
-      "M_keep_4f_curtain_big6",
+      "M_keep_4f_chaircoat",
+      "M_keep_4f_curtain_big7",
       "M_keep_4f_sheet2",
-      "M_keep_4f_things",
+      "M_keep_4f_things2",
+      "M_keep_4f_vest",
       "M_lace_trim",
       "M_palette_4fc",
       "M_quilt_4f_photo",
-      "M_suit_4f",
       "M_wood_amber",
-      "M_wood_brown"
+      "M_wood_brown",
+      "M_wood_orange"
     ]
   }
 }

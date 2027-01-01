@@ -17,11 +17,11 @@
       "min": [
         -9.1,
         0,
-        -31
+        -35.05
       ],
       "max": [
         17.5,
-        16.03,
+        16.41,
         -12.7
       ]
     }
@@ -30,18 +30,18 @@
     "min": [
       -9.1,
       0,
-      -31
+      -35.05
     ],
     "max": [
       17.5,
-      16.03,
+      16.41,
       -13.58
     ]
   },
   "bytes": {
-    "first": 413122,
-    "shape": 83667,
-    "detail": 716367
+    "first": 430976,
+    "shape": 83435,
+    "detail": 747888
   },
   "materials": {
     "shell": [
@@ -54,6 +54,7 @@
       "M_iron_green",
       "M_leaf_bush",
       "M_leaf_bush_dark",
+      "M_rack",
       "M_rear_facade",
       "M_roof_teal",
       "M_roof_tile",
@@ -72,9 +73,9 @@
       "M_aisle_wall",
       "M_aisle_washer",
       "M_bar_blue",
-      "M_chair_blue",
       "M_concrete_stained",
       "M_edge_green",
+      "M_leaf_1f",
       "M_motor_grey",
       "M_net_torn",
       "M_rack",

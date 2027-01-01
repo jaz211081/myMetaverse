@@ -179,7 +179,8 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
 
   // 墊底模型：真的那間還沒載好才顯示；對街那塊（backdrop_far-street）等遠景包。兩個空間都有同一間的替身時，只用目前空間的。
   // 有顏色的簡化版（simple 清單，檔案 far/far-<空間 id>.glb，全棟共用一份）：真的那間沒載時顯示，載好就換成真的。
-  // 門窗在家具檔，比外殼晚到：家具到齊才換，不然會先看到沒有門窗的空房間。人已經走進去的一定畫真的
+  // 門窗在家具檔，比外殼晚到：家具到齊才換，不然會先看到沒有門窗的空房間。
+  // 人已經走進去的一定畫真的；家具還沒到時簡化版也一起畫，家具才不會在踏進去時消失（簡化版往後讓，見 loader.js 的 INSIDE，不會蓋住真的牆）
   // 樓梯沒有站點，走到另一頭以前 space 都還是出發的那間，樓上樓下會同時畫。離開那層後，樓梯看不到的房間改畫簡化版；
   // 真的留在記憶體，折返時馬上換回來，不用重載
   // 已經走到另一頭時，上一間（留著方便折返）不是這間的隔壁，也一樣。
@@ -192,8 +193,10 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     const simple = simples();
     const here = controls.ground || space;
     const bare = id => id !== space && id !== here && loaded.has(id) && (!loaded.get(id).done || resting(id)) && simple.includes(`far-${id}`) && hasFar(`far-${id}`);
+    const unfurnished = id => (id === space || id === here) && loaded.has(id) && !loaded.get(id).done;
+    for (const [id, f] of far) if (hasFar(id)) f.giveWay(unfurnished(id.slice(4)));
     for (const [id, s] of loaded) s.group.visible = active && !bare(id);
-    for (const [id, f] of far) if (hasFar(id)) f.group.visible = active && (farOf(space).includes(id) || simple.includes(id) && (!loaded.has(id.slice(4)) || bare(id.slice(4))));
+    for (const [id, f] of far) if (hasFar(id)) f.group.visible = active && (farOf(space).includes(id) || unfurnished(id.slice(4)) || simple.includes(id) && (!loaded.has(id.slice(4)) || bare(id.slice(4))));
     const covered = id => [...farOf(space), ...simple].some(f => hasFar(f) && (f === id || f === `far-${id}`));       // 這間沒列的不會畫，替身要留著
     for (const [id, s] of [...loaded].sort(([a], [b]) => (b === space) - (a === space))) {
       for (const b of s.backdrops) {
@@ -275,6 +278,12 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
       scene.add(f.group);
       showFar();
     }).catch(e => { if (mine === life) far.set(id, null); console.warn(`[space3d] 窗外遠景 ${id} 載入失敗`, e); });
+  }
+  // 要進去的這間自己的簡化版：和外殼一起抓，從照片切過來或跳到不相鄰的房間時，家具到齊前先頂著
+  const allSimple = new Set(Object.keys(tour.spaces).flatMap(simpleOf));
+  function fetchCover(id) {
+    const cover = `far-${id}`;
+    if (allSimple.has(cover) && !far.has(cover) && !loaded.get(id)?.done) fetchFar(cover);
   }
   function dropFar() {
     life++;
@@ -370,6 +379,7 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     async prepare(nodeId) {
       const id = spaceOf(nodeId);
       wanted.add(id);
+      fetchCover(id);
       try {
         await Promise.all([load(id), tone.ready]);
         if (!loaded.has(id)) { wanted.add(id); await load(id); }   // 載入途中被取消過：再載一次
@@ -380,12 +390,13 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     },
 
     // 站到 nodeId（要先 prepare）。fromPhoto：從同一站的照片切過來，鏡頭先停在拍照的位置，畫面才對得上
-    enter(nodeId, fromPhoto = false) {
+    // at：站在這裡 [x, y, z]，不站到站點的位置
+    enter(nodeId, fromPhoto = false, at = null) {
       active = true;
       node = nodeId;
       scene.add(sky);
       applyQuality();
-      controls.place(new THREE.Vector3(...tour.nodes[nodeId].eye), spaceOf(nodeId), !!tour.spaces[spaceOf(nodeId)].fixed, fromPhoto && !vr ? lensOf(tour.nodes[nodeId]) : null);   // 先站好：setSpace 要看腳下是哪個空間
+      controls.place(new THREE.Vector3(...(at || tour.nodes[nodeId].eye)), spaceOf(nodeId), !!tour.spaces[spaceOf(nodeId)].fixed, fromPhoto && !vr ? lensOf(tour.nodes[nodeId]) : null);   // 先站好：setSpace 要看腳下是哪個空間
       ahead.arrive(controls.feet);
       auto.arrive(controls.ground || spaceOf(nodeId), controls.feet);
       setSpace(spaceOf(nodeId));

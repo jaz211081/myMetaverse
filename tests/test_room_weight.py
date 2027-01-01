@@ -26,6 +26,8 @@ def limit(room, which):
 
 def sent(path):
     data = path.read_bytes()
+    if path.suffix == '.json':          # Windows 取出檔案時換行會變成 CRLF，線上送出的是 LF
+        data = data.replace(b'\r\n', b'\n')
     return len(gzip.compress(data, 6)) if path.suffix in ('.glb', '.json') else len(data)
 
 

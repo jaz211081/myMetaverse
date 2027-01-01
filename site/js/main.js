@@ -1,5 +1,6 @@
 // 進入點：載入導覽資料、組裝各模組、負責換房流程。
 import { on, emit } from './core/events.js';
+import { missing, onGiveUp } from './core/download.js';
 import { loadTourIndex, loadTour } from './core/tour.js';
 import { validateTour } from './core/validate.js';
 import * as router from './core/router.js';
@@ -84,7 +85,8 @@ async function boot() {
   // 換房：過場中又有要求時只記住最後一個，過場結束再處理（例如過場中按了上一頁）
   let current = null, busy = false, pending = null, fallbackNotice = null;
   function showFallback() {
-    if (fallbackNotice) emit('toast', fallbackNotice);
+    const id = current;
+    if (fallbackNotice) emit('toast', { text: fallbackNotice, ms: 4000, again: viewer.has3d(id) && (() => emit('navigate', { to: id, via: 'switch', view: '3d' })) });      // 顯示卡重設過就不能再用 3D，不給重試
     fallbackNotice = null;
   }
   async function navigate(req) {
@@ -123,13 +125,36 @@ async function boot() {
       console.error(e);
       emit('transitionfail', { to: req.to });
       if (current === null) status.fatal('載入失敗：' + node.label);      // 第一個房間就載不到：畫面是空的
-      else emit('toast', '載入失敗：' + node.label);
+      else emit('toast', { text: '載入失敗：' + node.label, again: () => navigate(req) });
     } finally {
       busy = false;
+      tellMissing();
     }
     if (pending) { const p = pending; pending = null; navigate(p); }
   }
   on('navigate', navigate);
+
+  // 3D 裡有檔案重抓後還是失敗（家具、貼圖、隔壁）：不影響走動，但畫面會缺東西，說清楚並讓人按一下重試
+  let retrying = false;
+  function tellMissing() {
+    if (!missing.size || busy || retrying || !viewer.in3d) return;
+    emit('toast', { text: '有些東西沒有下載完，畫面可能會缺東西', async again() {
+      retrying = true;
+      emit('toast', { text: '重新下載中…', ms: 30000 });
+      try {
+        await missing.refetch();              // 先確定抓得到才重載：網路還沒好就維持現在的畫面，照樣能走
+        await viewer.retry3d();
+      } catch (e) {
+        console.warn('[main] 重試沒有成功', e);
+      }
+      retrying = false;
+      document.documentElement.dataset.view = viewer.in3d ? '3d' : 'pano';
+      emit('nodechange', { id: current, node: tour.nodes[current] });      // 還是缺的話會再說一次
+      showFallback();
+    } });
+  }
+  onGiveUp(tellMissing);
+  on('nodechange', () => { if (viewer.in3d) tellMissing(); else missing.clear(); });
 
   // 在 3D 空間裡走到另一個站點：沒有過場。同一個空間內只改網址、不增加上一頁紀錄，走進另一個空間才增加
   function enterStation(id) {

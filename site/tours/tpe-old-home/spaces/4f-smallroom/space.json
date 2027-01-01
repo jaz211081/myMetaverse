@@ -40,9 +40,9 @@
     ]
   },
   "bytes": {
-    "first": 334813,
-    "shape": 656451,
-    "detail": 631192
+    "first": 304983,
+    "shape": 658946,
+    "detail": 618347
   },
   "materials": {
     "shell": [
@@ -60,18 +60,16 @@
       "M_bedding_4f_photo",
       "M_board_mauve",
       "M_cloth_4f_fanphoto",
-      "M_cloth_4f_smallfloral",
       "M_cloth_folded_5658d1d8_73e333",
       "M_cloth_folded_6a6b4eef_d87746",
       "M_cloth_folded_95dc0c54_b0396b",
-      "M_cloth_night",
-      "M_cloth_wait_26282b",
-      "M_cloth_wait_34363a",
       "M_cloth_wait_e0dcd0",
       "M_film_clear",
       "M_jacket_4f",
+      "M_keep_4f_pianocloth",
       "M_keep_4f_smallcrops",
       "M_keep_4f_smallroom",
+      "M_keep_4f_smallsoft",
       "M_lace_trim",
       "M_mattress_4f",
       "M_net_star_4f_c",

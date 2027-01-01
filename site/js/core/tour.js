@@ -1,13 +1,15 @@
 // 讀取導覽資料（格式見 docs/tour-schema.md）
 
+import { downloadJSON } from './download.js';
+
 export const PANO_SIZES = ['2k', '4k'];
 
 export async function loadTourIndex() {
-  return fetchJSON('tours/index.json');
+  return downloadJSON('tours/index.json');
 }
 
 export async function loadTour(tourId) {
-  const tour = await fetchJSON(`tours/${encodeURIComponent(tourId)}/tour.json`);
+  const tour = await downloadJSON(`tours/${encodeURIComponent(tourId)}/tour.json`);
   if (tour.id !== tourId) console.error(`[tour] tour.json 的 id「${tour.id}」與資料夾「${tourId}」不同`);
   return tour;
 }
@@ -83,10 +85,4 @@ export function serializeTour(t) {
     out.nodes[id] = node;
   }
   return JSON.stringify(out, null, 2) + '\n';
-}
-
-async function fetchJSON(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`讀取 ${url} 失敗：HTTP ${r.status}`);
-  return r.json();
 }
