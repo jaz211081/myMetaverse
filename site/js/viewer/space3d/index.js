@@ -8,6 +8,7 @@ import { createControls, WALK } from './controls.js';
 import { createAhead } from './ahead.js';
 import { createDoors } from './doors.js';
 import { createAutoDoors } from './auto-doors.js';
+import { createCurtains } from './curtains.js';
 import { createReflection } from './reflection.js';
 import { createQuality } from './quality.js';
 import { blenderAgX } from './tonemap.js';
@@ -28,7 +29,7 @@ const DOOR_WAIT_MS = 400;      // 關門的光影要下載這麼久以上才提�
 // tapHotspot(x, y)：螢幕上這一點是不是標記（是的話不走過去）；onStation(nodeId)：走到另一個站點
 // onPhoto(nodeId)：點了地上的拍照點記號
 // phone：手機或平板（不做平面反射）；quality：'high' | 'low' 固定畫質，其他值 = 自動；onNotice(文字)：短訊息；loadAll：隔壁全部馬上載（驗收用）
-export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canvas, tour, usable, usableSpace, tapHotspot, onStation, onPhoto, phone, quality: fixed, loadAll, onNotice }) {
+export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canvas, tour, usable, usableSpace, tapHotspot, onStation, onPhoto, phone, quality: fixed, loadAll, onNotice, startAtPhotoHeight }) {
   const loaded = new Map();    // space id → 空間
   const loading = new Map();   // space id → Promise
   // VR 保留原本的淡藍底，無遠景的空間用暗色，模型接縫才不會透出白點。
@@ -45,6 +46,7 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     onChange(key, ratio) { for (const s of loaded.values()) if (s.lights && s.lights.door === key) s.lights.mix(ratio); },
   });
   const auto = createAutoDoors({ spaces: tour.spaces, doors });
+  const curtains = createCurtains({ spaces: tour.spaces, loaded });
   const collision = createCollision({
     THREE, colliders: () => [...[...loaded].map(([id, s]) => ({ id, collider: s.collider })), ...doors.colliders()],
     radiusOf: (id, feet) => radiusAt(tour.spaces[id], feet),
@@ -53,6 +55,7 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
   const sky = createSky(THREE);       // enter() 才放進場景：dispose() 之後（顯示卡重設）還會再用
   const exposure = createViewLight(tour.spaces);
   let vr = false, marksOn = true;
+  let photoFirst = false;      // 這次進來是不是從同一站的照片切過來的
   const loader = createLoader({ THREE, renderer, tour, doors, phone });
   const ahead = createAhead({ tour, loader, usableSpace, speed: WALK, loadAll });
   // 隔壁外殼上看不出來的貼圖晚點抓、底色先用小圖，見 materials.js
@@ -87,6 +90,15 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     marks.hover(over);
     canvas.style.cursor = over ? 'pointer' : '';
   }
+  // 點到什麼：{ door: 門 }、{ floor: 走到哪裡 }、{ through: 門洞的地面 }，都不是就是 null。hit：射線先碰到的牆、地板或家具
+  function touched(ray, hit = collision.cast(ray.ray.origin, ray.ray.direction, 30)) {
+    const near = t => t && t.distance < DOOR_REACH && (!hit || t.distance < hit.distance + 0.15);
+    const door = doors.pick(ray);
+    if (near(door)) return { door: door.key };
+    if (hit && Math.abs(hit.normal.y) > 0.6 && hit.point.y < rig.position.y) return { floor: hit.point };     // 從門洞看到的地板：點哪裡走到哪裡
+    const curtain = curtains.pick(ray);
+    return near(curtain) ? { through: curtain.at } : null;
+  }
   const controls = createControls({
     THREE, canvas, rig, look, collision,
     onTap(x, y) {
@@ -96,14 +108,12 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
       const hit = collision.cast(caster.ray.origin, caster.ray.direction, 30);
       const mark = markAt(x, y, hit && Math.abs(hit.normal.y) > 0.6 ? hit.point : null);
       if (mark) { if (onPhoto) onPhoto(mark); return null; }
-      const door = doors.pick(caster);
-      if (door && door.distance < DOOR_REACH && (!hit || door.distance < hit.distance + 0.15)) {
-        const spot = auto.spot(door.key);        // 自動門不用點開：走過去就會開
-        if (spot) return new THREE.Vector3(spot[0], controls.feet.y, spot[2]);
-        toggleDoor(door.key);
-        return null;
-      }
-      return hit && Math.abs(hit.normal.y) > 0.6 && hit.point.y < rig.position.y ? hit.point : null;
+      const on = touched(caster, hit);
+      if (!on) return null;
+      const spot = on.door ? auto.spot(on.door) : on.through;        // 自動門、門簾：走過去，自動門走近就會開
+      if (spot) return new THREE.Vector3(spot[0], controls.feet.y, spot[2]);
+      if (on.door) toggleDoor(on.door);
+      return on.floor || null;
     },
   });
 
@@ -375,6 +385,7 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
     setVR(on) {
       if (vr === on) return;
       vr = on;
+      if (on && active && !photoFirst) controls.standUp();        // 眼鏡裡照站立高度，不停在拍照的位置
       if (on) marks.show(false); else marks.show(marksOn);        // 眼鏡裡點不到，不要畫
       sky.visible = active && !vr && scene.background === SKY;
       // VR 暫停更新倒影，上一幀留透明的部分要改回原本的淡藍底。
@@ -396,14 +407,15 @@ export function createSpace3d({ THREE, renderer, scene, camera, rig, look, canva
       }
     },
 
-    // 站到 nodeId（要先 prepare）。fromPhoto：從同一站的照片切過來，鏡頭先停在拍照的位置，畫面才對得上
-    // at：站在這裡 [x, y, z]，不站到站點的位置
+    // 站到 nodeId（要先 prepare）。鏡頭先停在拍照的位置，和照片同一個畫面，一開始走才回到站立高度（眼鏡裡直接站著）
+    // fromPhoto：從同一站的照片切過來。at：站在這裡 [x, y, z]，不站到站點的位置（重試時留在原地）
     enter(nodeId, fromPhoto = false, at = null) {
       active = true;
       node = nodeId;
+      photoFirst = fromPhoto;
       scene.add(sky);
       applyQuality();
-      controls.place(new THREE.Vector3(...(at || tour.nodes[nodeId].eye)), spaceOf(nodeId), !!tour.spaces[spaceOf(nodeId)].fixed, fromPhoto && !vr ? lensOf(tour.nodes[nodeId]) : null);   // 先站好：setSpace 要看腳下是哪個空間
+      controls.place(new THREE.Vector3(...(at || tour.nodes[nodeId].eye)), spaceOf(nodeId), !!tour.spaces[spaceOf(nodeId)].fixed, (fromPhoto || startAtPhotoHeight && !at) && !vr ? lensOf(tour.nodes[nodeId]) : null);   // 先站好：setSpace 要看腳下是哪個空間
       ahead.arrive(controls.feet);
       auto.arrive(controls.ground || spaceOf(nodeId), controls.feet);
       setSpace(spaceOf(nodeId));

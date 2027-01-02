@@ -40,9 +40,9 @@
     ]
   },
   "bytes": {
-    "first": 386251,
-    "shape": 1075750,
-    "detail": 910672
+    "first": 432068,
+    "shape": 1117161,
+    "detail": 901971
   },
   "materials": {
     "shell": [
@@ -63,6 +63,7 @@
       "M_cloth_cover_2af442c3_83dcf1",
       "M_cloth_cover_7feb81d8_cf8a42",
       "M_cloth_dab_1f",
+      "M_cloth_gold_1f",
       "M_front_photo_1f",
       "M_glass",
       "M_glass_net_1f",

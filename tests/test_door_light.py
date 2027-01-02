@@ -1,4 +1,6 @@
 """關門那份光影什麼時候下載：平常開著的門，走進來不下載，拉上門才下載；追加多少逐扇門寫在 room_limits.json 的 doorClosed。"""
+import functools
+import itertools
 import json
 import time
 from urllib.parse import unquote, urlsplit
@@ -49,6 +51,47 @@ def test_every_moving_door_is_recorded():
         assert set(LIMITS[part]) - {'note'} == found, part
 
 
+def corners(j, i):
+    """模型節點 i 的外框八個角，全屋座標。壓縮過的整數座標照 glTF 的規定換算。"""
+    parents = {c: k for k, n in enumerate(j['nodes']) for c in n.get('children', [])}
+    a = j['accessors'][j['meshes'][j['nodes'][i]['mesh']]['primitives'][0]['attributes']['POSITION']]
+    lo, hi = (functools.reduce(lambda p, q: [f(u, v) for u, v in zip(p, q)],
+                               [j['accessors'][m['attributes']['POSITION']][k] for m in j['meshes'][j['nodes'][i]['mesh']]['primitives']]) for f, k in ((min, 'min'), (max, 'max')))
+    top = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}[a['componentType']] if a.get('normalized') else 1
+    out = [[v / top for v in c] for c in itertools.product(*zip(lo, hi))]
+    while i is not None:
+        n = j['nodes'][i]
+        assert 'matrix' not in n
+        x, y, z, w = n.get('rotation', [0, 0, 0, 1])
+        for p in out:
+            q = [v * s for v, s in zip(p, n.get('scale', [1, 1, 1]))]
+            t = [2 * (y * q[2] - z * q[1]), 2 * (z * q[0] - x * q[2]), 2 * (x * q[1] - y * q[0])]
+            p[:] = [v + w * d + e + m for v, d, e, m in zip(q, t, (y * t[2] - z * t[1], z * t[0] - x * t[2], x * t[1] - y * t[0]), n.get('translation', [0, 0, 0]))]
+        i = parents.get(i)
+    return out
+
+
+def test_the_whole_leaf_moves():
+    """會動的門，看得到、會動的部分合起來要有一整片門那麼大。門板漏標、併進不會動的物件時，門一開只有門把轉走，門板還關著。"""
+    bad = []
+    for room, s in tour()['spaces'].items():
+        if s.get('status') != 'ready':
+            continue
+        data, doors_ = (BASE / 'spaces' / room / 'props.glb').read_bytes(), {}
+        j = json.loads(data[20:20 + int.from_bytes(data[12:16], 'little')])
+        for i, n in enumerate(j.get('nodes', [])):
+            if 'mesh' in n and {'slide_axis', 'turn_at'} & set(n.get('extras', {})):
+                doors_.setdefault(n['name'].rsplit('_', 1)[0], []).append(corners(j, i))
+        for door, leaves in doors_.items():
+            # 每一片各自量（只有門把和小飾板的，合起來也不會像一片門）：高、寬取最大的那一片
+            size = [max((max(c[a] for c in leaf) - min(c[a] for c in leaf) for leaf in leaves)) for a in range(3)]
+            high, wide = size[1], max(size[0], size[2])
+            print(f'{room}/{door}：會動的最大一片 寬 {wide:.2f}、高 {high:.2f} 公尺')
+            if high < 1.6 or wide < 0.5:
+                bad.append(f'{room}/{door} 寬 {wide:.2f}、高 {high:.2f} 公尺')
+    assert not bad, '會動的部分不是一整片門，門板沒有跟著動：' + '；'.join(bad)
+
+
 def test_every_light_file_is_listed():
     """光影檔都要寫在 space.json，而且關門那份只有一張：程式只抓最後一張，多放的永遠不會被下載。"""
     for room, s in tour()['spaces'].items():
@@ -60,15 +103,59 @@ def test_every_light_file_is_listed():
         assert {f.name for f in (BASE / 'spaces' / room).glob('lm_*')} == listed, room
 
 
-AIM = """key => {
-  const scene = document.querySelector('a-scene'), eye = scene.camera.getWorldPosition(new THREE.Vector3()), leaves = [];
-  scene.object3D.traverse(o => { const n = (o.userData && o.userData.name) || o.name; if (n && n.replace(/_[^_]+$/, '') === key && !n.startsWith('col_')) leaves.push(o); });
-  const at = leaves.map(o => new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())).sort((a, b) => a.distanceTo(eye) - b.distanceTo(eye))[0];
+# 和室紙門固定不動的那幾片，會擋在會動的門片前面。看起來是同一組拉門，點了也是拉同一扇門，所以也算點得到；只用在這兩站
+PANELS = ('prop_shoji_paper', 'prop_wood_trim_washitsu_shoji_frame')
+PANEL_STATIONS = {('2f-washitsu/door_shoji', 'hall2f'), ('2f-washitsu/door_shoji', 'room201')}
+# 站著看，這扇門每一片的中心都被別的東西擋住，但旁邊還露出一大塊：只有這一站、這一扇門，中心都點不到時改看離中心最近、點得到的地方
+BESIDE = {('1f-hall/door_glass', 'foyer')}        # 大廳的樹根擋在玻璃門中間
+# 轉過去看著門片的中心，回傳距離。從鏡頭往中心的射線，先碰到的要是同一扇門，或 also 列的物件（空間/名稱）；每一片都不是就回傳 null
+AIM = """([door, also, beside]) => {
+  const scene = document.querySelector('a-scene'), eye = scene.camera.getWorldPosition(new THREE.Vector3()), meshes = [], leaves = [], [space, key] = door.split('/');
+  const nameOf = o => (o.userData && o.userData.name) || o.name || '', leaf = n => n.startsWith('door_') && n.replace(/_[^_]+$/, '') === key;
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  for (const g of scene.object3D.children.filter(o => o.name.startsWith('space:'))) g.traverse(o => {
+    if (g.name === 'space:' + space && leaf(nameOf(o)) && !leaf(nameOf(o.parent))) leaves.push(o);
+    if (o.isMesh && shown(o)) meshes.push(o);
+  });
+  const from = o => { while (o && !o.name.startsWith('space:')) o = o.parent; return o ? o.name.slice(6) : ''; };
+  const ok = m => { for (let o = m; o; o = o.parent) if (leaves.includes(o) || also.includes(`${from(m)}/${nameOf(o)}`)) return true; return false; };
+  const centres = leaves.map(o => new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())).sort((a, b) => a.distanceTo(eye) - b.distanceTo(eye));
+  const open = c => { const first = new THREE.Raycaster(eye, c.clone().sub(eye).normalize()).intersectObjects(meshes, false)[0]; return first && ok(first.object); };
+  let at = centres.find(open);
+  if (!at && beside) {                   // 每一片切成 20×20 格，上下左右也都點得到的才算
+    const spots = leaves.flatMap(o => {
+      const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), side = s.x > s.z ? 'x' : 'z';
+      const point = (i, j) => { const p = c.clone(); p[side] += s[side] * (i / 20 - 0.5); p.y += s.y * (j / 20 - 0.5); return p; };
+      const out = [];
+      for (let i = 1; i < 20; i++) for (let j = 1; j < 20; j++) out.push({ far: point(i, j).distanceTo(c), around: [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => point(i + a, j + b)) });
+      return out;
+    }).sort((a, b) => a.far - b.far);
+    at = spots.find(p => p.around.every(open))?.around[0];
+  }
+  if (!at) return null;
   const look = scene.camera.el.components['look-controls'], d = at.clone().sub(eye);
   look.yawObject.rotation.y = Math.atan2(-d.x, -d.z);
   look.pitchObject.rotation.x = Math.atan2(d.y, Math.hypot(d.x, d.z));
   return d.length();
 }"""
+
+
+def aim(page, door, node):
+    """看著這扇門點得到的那一片。一片都點不到就失敗，不可以改點別的門。"""
+    room, key = door.split('/')
+    also = [f'{room}/{p}' for p in PANELS] if (door, node) in PANEL_STATIONS else []
+    spot = (tour()['spaces'][room].get('autoDoors', {}).get(key) or {}).get('at')
+    also += [f'{r}/{p}' for r, s in tour()['spaces'].items() for c in s.get('curtains', []) if c['at'] == spot for p in c['parts']]       # 掛在自動門前面的門簾，點了也是走過去
+    far = page.evaluate(AIM, [door, also, (door, node) in BESIDE])
+    assert far is not None, f'{node} 站點不到 {door}：每一片的中心都被別的東西擋住'
+    assert far < 3, f'{node} 站離 {door} 太遠（{far:.2f} 公尺），點不到'
+
+
+def test_fixed_panels_are_in_the_model():
+    """PANELS 的名稱，和室的模型裡要真的有：改名或拿掉時要回來改上面的名單。"""
+    data = (BASE / 'spaces/2f-washitsu/props.glb').read_bytes()
+    names = {n.get('name') for n in json.loads(data[20:20 + int.from_bytes(data[12:16], 'little')])['nodes']}
+    assert set(PANELS) <= names, sorted(set(PANELS) - names)
 
 
 def closing(page, base_url, node, door):
@@ -83,7 +170,7 @@ def closing(page, base_url, node, door):
     navigate(page, node)
     page.wait_for_timeout(1500)
     before = sorted(set(asked))
-    assert page.evaluate(AIM, door.split('/')[1]) < 3, '離門太遠，點不到'
+    aim(page, door, node)
     frames(page)
     size = page.viewport_size
     page.mouse.click(size['width'] / 2, size['height'] / 2)
@@ -144,7 +231,7 @@ def test_total_after_using_the_door(browser, base_url, door, node, side):
 
         def tap():
             was = page.evaluate(POSE, key)
-            page.evaluate(AIM, key)
+            aim(page, door, node)
             page.wait_for_timeout(300)
             last[0] = time.time()
             page.touchscreen.tap(w / 2, h / 2)

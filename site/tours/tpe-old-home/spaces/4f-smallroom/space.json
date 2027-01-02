@@ -31,18 +31,18 @@
     "min": [
       -4.2,
       9.23,
-      -9.4
+      -9.31
     ],
     "max": [
       0.51,
       11.67,
-      -5.94
+      -5.95
     ]
   },
   "bytes": {
-    "first": 304983,
-    "shape": 658946,
-    "detail": 618347
+    "first": 308687,
+    "shape": 682772,
+    "detail": 630028
   },
   "materials": {
     "shell": [
@@ -65,6 +65,7 @@
       "M_cloth_folded_95dc0c54_b0396b",
       "M_cloth_wait_e0dcd0",
       "M_film_clear",
+      "M_heater_4f",
       "M_jacket_4f",
       "M_keep_4f_pianocloth",
       "M_keep_4f_smallcrops",

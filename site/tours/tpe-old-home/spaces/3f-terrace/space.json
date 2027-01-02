@@ -12,17 +12,17 @@
       "file": "probe_0.ktx2",
       "center": [
         -1.8,
-        7.75,
+        7.82,
         -11.4
       ],
       "min": [
         -4.2,
-        6.25,
+        6.32,
         -13.63
       ],
       "max": [
         0.51,
-        8.85,
+        8.92,
         -9.63
       ]
     }
@@ -30,7 +30,7 @@
   "bounds": {
     "min": [
       -4.2,
-      6.25,
+      6.26,
       -13.64
     ],
     "max": [
@@ -40,31 +40,55 @@
     ]
   },
   "bytes": {
-    "first": 405836,
-    "shape": 895426,
-    "detail": 753175
+    "first": 429005,
+    "shape": 986111,
+    "detail": 910516
   },
   "materials": {
     "shell": [
       "M_cement_mould",
       "M_cement_terrace",
-      "M_cement_wash",
+      "M_cement_yard",
       "M_floor_tile_green"
     ],
     "props": [
-      "M_alu_beige",
+      "M_ac_angle",
+      "M_ac_blade",
+      "M_ac_face",
+      "M_ac_filler",
+      "M_ac_grid",
+      "M_ac_plate",
+      "M_ac_rust",
+      "M_ac_steel",
       "M_alu_champagne",
+      "M_alu_dim",
+      "M_alu_gold",
+      "M_alu_slat",
       "M_apron_blue",
       "M_bag_green",
       "M_bag_yellow",
+      "M_bamboo_old",
+      "M_bamboo_pole",
       "M_basin_blush",
       "M_basin_mint",
+      "M_block_old",
       "M_board_old",
       "M_brick_old",
       "M_brush_green",
       "M_brush_grey",
       "M_brush_pink",
+      "M_cap_yellow",
       "M_cement_terrace",
+      "M_cement_yard",
+      "M_cloth_blue",
+      "M_cloth_blue_in",
+      "M_cloth_moss",
+      "M_cloth_peach",
+      "M_crack_tape",
+      "M_cup_clear",
+      "M_cup_lilac",
+      "M_curtain_green",
+      "M_curtain_pale",
       "M_fan_black",
       "M_fan_case",
       "M_fan_hub",
@@ -73,8 +97,10 @@
       "M_fan_panel",
       "M_fan_vane",
       "M_fan_wire",
+      "M_fork_pink",
       "M_glass_frost_out",
       "M_glass_haze_out",
+      "M_glass_table_out",
       "M_glass_teal",
       "M_goods",
       "M_hose_amber",
@@ -95,8 +121,9 @@
       "M_mop_parts",
       "M_mop_purple",
       "M_mosaic_sink",
+      "M_net_film",
       "M_net_mesh",
-      "M_pad_quilt",
+      "M_pad_soft",
       "M_pail_red",
       "M_pipe_zinc",
       "M_plastic_brick",
@@ -104,19 +131,26 @@
       "M_plastic_dusty",
       "M_plastic_mauve",
       "M_plastic_oldred",
+      "M_plastic_sand",
       "M_plastic_slate",
+      "M_pole_lower",
       "M_pole_salmon",
+      "M_pole_sleeve",
+      "M_pot_clay",
       "M_pot_soil",
       "M_pot_terra",
       "M_pvc_joint",
       "M_pvc_old",
       "M_rack_blue",
       "M_rag_yellow",
+      "M_rope_red",
       "M_scoop_lime",
       "M_screen_dark",
+      "M_screen_net",
       "M_screen_thin",
       "M_sheet_clear",
       "M_sheet_dirt",
+      "M_sheet_haze",
       "M_sheet_joint",
       "M_sheet_vein",
       "M_sheet_vein_pink",
@@ -124,11 +158,10 @@
       "M_sill_items",
       "M_steel_dark",
       "M_steel_post",
-      "M_steel_tray",
-      "M_steel_tray_edge",
       "M_steel_tray_rust",
       "M_stool_blue",
       "M_straw",
+      "M_tap_cream",
       "M_terrace_dirt",
       "M_terrace_knit",
       "M_terrace_leaves",
@@ -138,9 +171,13 @@
       "M_tray_grid",
       "M_tray_rim",
       "M_trim_3f",
+      "M_wall_form_1f",
+      "M_wire_bright",
       "M_wire_ice",
+      "M_wire_old",
       "M_wire_pale",
-      "M_wire_teal"
+      "M_wire_teal",
+      "M_wood_old_dark"
     ]
   }
 }

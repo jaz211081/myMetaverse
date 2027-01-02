@@ -2,72 +2,72 @@
  "note": "每間的模型和它用到的圖集（M_keep_*）的指紋（SHA-256 前 16 碼）。換檔時先看過畫面，確認圖案都貼在對的位置，再更新這一間。",
  "rooms": {
   "tpe-old-home/1f-dining": {
-   "props.glb": "7685a1a9cfd8c7bd",
+   "props.glb": "5d181498ee1e92bd",
    "M_keep_1f_basecolor@1k.ktx2": "dbeaeeb647a56c9b",
    "M_keep_1f_dining_basecolor@2k.ktx2": "adb6e283e8a8a3e6"
   },
   "tpe-old-home/1f-foyer": {
-   "props.glb": "3ed6af494f970b3b",
+   "props.glb": "96b01dd6eaff177c",
    "M_keep_1f_basecolor@1k.ktx2": "dbeaeeb647a56c9b"
   },
   "tpe-old-home/1f-hall": {
-   "props.glb": "d68310caac39c05b",
+   "props.glb": "958ca620c4be6513",
    "M_keep_1f_basecolor@1k.ktx2": "dbeaeeb647a56c9b",
    "M_keep_1f_hall_2_basecolor@2k.ktx2": "ce0da9ee4b2d98eb"
   },
   "tpe-old-home/1f-kitchen": {
-   "props.glb": "cd6b75d5f1aca79c",
+   "props.glb": "3d70d3cb7bcb699f",
    "M_keep_1f_basecolor@1k.ktx2": "dbeaeeb647a56c9b",
-   "M_keep_1f_kitchen_basecolor@1k.ktx2": "71f5e1b36cab57de"
+   "M_keep_1f_kitchen_basecolor@1k.ktx2": "8d9e025a0de0ee02"
   },
   "tpe-old-home/1f-passage": {
-   "props.glb": "b4589639a9278bc9",
+   "props.glb": "6b353eb78cb33f76",
    "M_keep_1f_basecolor@1k.ktx2": "dbeaeeb647a56c9b",
    "M_keep_1f_passage_basecolor@1k.ktx2": "2f533b29871889b6"
   },
   "tpe-old-home/1f-restroom": {
    "shell.glb": "61d0e2981e6f2605",
    "M_keep_1r_border_basecolor@512x256.ktx2": "1d8e50f21dc91958",
-   "props.glb": "e61ef4322a3bc742",
+   "props.glb": "c50e4da5346f2c4e",
    "M_keep_1f_basecolor@1k.ktx2": "dbeaeeb647a56c9b",
    "M_keep_1f_restroom_basecolor@1k.ktx2": "3ccc8cde2324d2c6"
   },
   "tpe-old-home/2f-balcony": {
-   "props.glb": "278a38f81aaf94d2",
+   "props.glb": "d7049c35790f3373",
    "M_keep_2b_sink_basecolor@1k.ktx2": "e62ef42f7097fc51",
    "M_keep_2f_balcony_basecolor@1k.ktx2": "b86cad3136b9c3ec",
    "M_keep_2f_balcony_cab_basecolor@512.ktx2": "5ff25bb0ae348a2f"
   },
   "tpe-old-home/2f-corridor": {
-   "props.glb": "ed4869503b872124",
+   "props.glb": "07b3a368e8c85b7a",
    "M_keep_2c_door_basecolor@512x1024.ktx2": "415b63b3c208025e",
    "M_keep_2f_corridor_basecolor@512.ktx2": "34b94c95565084fb"
   },
   "tpe-old-home/2f-dining": {
-   "props.glb": "c381cbf55fa75a4f",
+   "props.glb": "da80a942e542be64",
    "M_keep_2f_dining_basecolor@1k.ktx2": "19275d2a42616801"
   },
   "tpe-old-home/2f-grandma": {
-   "props.glb": "787ddf85518ff6f6",
+   "props.glb": "9e8930c735ba210f",
    "M_keep_2f_grandma_basecolor@1k.ktx2": "eb2aca3cab97e98c",
    "M_keep_2g_bear_basecolor@256.ktx2": "7f88e675379d736a",
    "M_keep_2g_cane_basecolor@256.ktx2": "62db5b7e4a2b3db5"
   },
   "tpe-old-home/2f-kitchen": {
-   "shell.glb": "a8dd2fc68b74c169",
+   "shell.glb": "924dd9c5434eed7b",
    "M_keep_2t_window_basecolor@1024x512.ktx2": "5d20d18136562983",
-   "props.glb": "99a865c8d44d0f39",
+   "props.glb": "99425eab80dd8257",
    "M_keep_2f_kitchen_basecolor@1k.ktx2": "04583aaa7b7200d7",
    "M_keep_2f_kitchen_chair_basecolor@512.ktx2": "bcaf22d01c3ef564"
   },
   "tpe-old-home/2f-toilet": {
-   "shell.glb": "b1c7ba90b217ed9a",
+   "shell.glb": "3023a68f6f700165",
    "M_keep_2t_window_basecolor@1024x512.ktx2": "5d20d18136562983",
-   "props.glb": "37b901f8f278b4e3",
+   "props.glb": "18b05077f32badf9",
    "M_keep_2f_toilet_basecolor@1k.ktx2": "9d74195b2a545fec"
   },
   "tpe-old-home/2f-washitsu": {
-   "props.glb": "58f95dab38a90798",
+   "props.glb": "e569a8ea10c07383",
    "M_keep_2f_washitsu_basecolor@1k.ktx2": "518b53435470f56d"
   },
   "tpe-old-home/3f-bath": {
@@ -76,7 +76,7 @@
    "M_keep_heap_3f_bath_basecolor@512x1024.ktx2": "1ef4a2665723deab"
   },
   "tpe-old-home/3f-bigroom": {
-   "props.glb": "e965415f27b36e34",
+   "props.glb": "9c732223f8b9eee9",
    "M_keep_3f_bigroom_basecolor@1k.ktx2": "642884b4334da77d",
    "M_keep_3f_blanket_basecolor@512.ktx2": "0df0209d2510f358",
    "M_keep_3f_carton_basecolor@1k.ktx2": "93c6e0b9039ed196",
@@ -89,10 +89,10 @@
    "M_keep_heap_3f_bigroom_basecolor@1k.ktx2": "ff3c9254f8b77913"
   },
   "tpe-old-home/3f-corridor": {
-   "shell.glb": "87f7e6996e1ebea7",
-   "M_keep_3f_greenwall_b_basecolor@2048x1024.ktx2": "02c20182000c3191",
-   "M_keep_3f_hallstain_basecolor@1k.ktx2": "e60a25a0b49e099c",
-   "props.glb": "9b5f2da79fe2356f",
+   "shell.glb": "8c5d94b48bb60504",
+   "M_keep_3f_greenwall_b_basecolor@2048x1024.ktx2": "6578ed2a45eaa85b",
+   "M_keep_3f_hallstain_basecolor@1k.ktx2": "097d6019d8eaa9ef",
+   "props.glb": "15adfc87483a68bb",
    "M_keep_3f_corridor_basecolor@1k.ktx2": "c68627c04805bb39",
    "M_keep_3f_corridor_high_basecolor@1k.ktx2": "196803e1891a6abc",
    "M_keep_3f_corridor_lab_basecolor@512.ktx2": "624ed959c98938bd",
@@ -105,7 +105,7 @@
    "M_keep_3f_loft_floor_basecolor@1k.ktx2": "ac36aa69f3d592b0"
   },
   "tpe-old-home/3f-smallroom": {
-   "props.glb": "981c0192ce984152",
+   "props.glb": "158989ee2511fb3f",
    "M_keep_3f_drawers_basecolor@512.ktx2": "e1583516be334c90",
    "M_keep_3f_pile_basecolor@1k.ktx2": "ab904bcc0b8e4e0a",
    "M_keep_3f_smallroom_basecolor@1k.ktx2": "457b95cbfb4f2531",
@@ -115,14 +115,15 @@
    "M_keep_heap_3f_smallroom_basecolor@2048x1024.ktx2": "51198d002cfb0621"
   },
   "tpe-old-home/3f-table": {
-   "props.glb": "82e234d9841b6a06",
-   "M_keep_3f_shirt_basecolor@256x128.ktx2": "b4bd3dcf80b0a1ff",
+   "props.glb": "e19340c863c492c8",
    "M_keep_3f_table_basecolor@1k.ktx2": "820f902dc24b1e0a",
    "M_keep_3f_table_lab_basecolor@1k.ktx2": "1443cd8f569c8efe",
-   "M_keep_3f_tablecloth_basecolor@512x1024.ktx2": "13cd00d488ce765e"
+   "M_keep_3f_tablecloth_basecolor@512x1024.ktx2": "13cd00d488ce765e",
+   "M_keep_heap_3f_table2_basecolor@1024x512.ktx2": "34ed9ebc94b6b77c",
+   "M_keep_heap_3f_table_basecolor@1024x512.ktx2": "ec359470ef2761cb"
   },
   "tpe-old-home/3f-terrace": {
-   "props.glb": "c9de918172a72782",
+   "props.glb": "0c2228a327923d34",
    "M_keep_3f_cans_basecolor@256.ktx2": "2106724b5dcb24d2",
    "M_keep_3f_chalk_basecolor@256x512.ktx2": "9dc4bd8fd20967d0",
    "M_keep_3f_hose_basecolor@64.ktx2": "353c41bfac9f6851",
@@ -133,12 +134,12 @@
    "M_keep_heap_3f_terrace_basecolor@1024x512.ktx2": "3197888fdec65239"
   },
   "tpe-old-home/3f-toilet": {
-   "props.glb": "6292d80cb7645d13",
+   "props.glb": "e9a2b4c86536f711",
    "M_keep_3f_bath_basecolor@1k.ktx2": "2be3bac9fd82c9c4",
    "M_keep_3f_mirror_basecolor@512.ktx2": "91b80976bfc24e13"
   },
   "tpe-old-home/4f-bigroom": {
-   "props.glb": "02e360d99f34990f",
+   "props.glb": "711f82f7328ae5ba",
    "M_keep_4f_bed4_basecolor@1k.ktx2": "2e76df1028ce17f5",
    "M_keep_4f_bigbags_basecolor@512.ktx2": "6525e2c20f7d375f",
    "M_keep_4f_bigroom_basecolor@1k.ktx2": "5ef509814c46a9de",
@@ -149,48 +150,49 @@
    "M_keep_4f_vest_basecolor@512.ktx2": "35a19835fe56e637"
   },
   "tpe-old-home/4f-smallroom": {
-   "props.glb": "955ec487f7a8941a",
+   "props.glb": "81ac0489115c51c3",
    "M_keep_4f_pianocloth_basecolor@1024x512.ktx2": "8f2e6138d8d255df",
    "M_keep_4f_smallcrops_basecolor@512.ktx2": "f9a78bd6938c8b02",
    "M_keep_4f_smallroom_basecolor@1k.ktx2": "b4136a79a4a4271c",
-   "M_keep_4f_smallsoft_basecolor@1k.ktx2": "db987aaf785035e4"
+   "M_keep_4f_smallsoft_basecolor@1k.ktx2": "6ec9425e869616c5"
   },
   "tpe-old-home/4f-study": {
-   "shell.glb": "71b33fc611698c1c",
+   "shell.glb": "f6cb510e46c3bfb1",
    "M_keep_4f_sillwall_basecolor@256.ktx2": "39652ab136b71682",
-   "props.glb": "ae13c6f4f75bf3f2",
-   "M_keep_4f_curtain_study6_basecolor@1k.ktx2": "cdc6234d1270e526",
+   "props.glb": "3bcc898dfe2664b5",
+   "M_keep_4f_curtain_study2_basecolor@1k.ktx2": "caffcf7e745b0a10",
    "M_keep_4f_flowercloth2_basecolor@1k.ktx2": "0635f66943340442",
-   "M_keep_4f_flowers2_basecolor@1k.ktx2": "0f40a93947b3e937",
-   "M_keep_4f_greenchair_basecolor@1k.ktx2": "a9ff92a1c033df30",
-   "M_keep_4f_study_basecolor@1k.ktx2": "f192cacfc47d98c4",
-   "M_keep_4f_window_curtain_basecolor@1k.ktx2": "f757b8c3e798992c"
+   "M_keep_4f_flowers2_basecolor@1k.ktx2": "a0ff63066fdd7b48",
+   "M_keep_4f_greenchair_basecolor@1k.ktx2": "63fb02b3f3817b3d",
+   "M_keep_4f_study_basecolor@1k.ktx2": "222aed67a528e757",
+   "M_keep_4f_studysoft_basecolor@1k.ktx2": "784d6eed9cd7b5de",
+   "M_keep_4f_window_curtain_basecolor@1k.ktx2": "5579eed4ae823e3a"
   },
   "tpe-old-home/4f-wc": {
-   "shell.glb": "da4267c7fe858fed",
+   "shell.glb": "c75cf6fef936fab5",
    "M_keep_4f_wc_basecolor@1k.ktx2": "f85c2e55fb15c8a7",
-   "props.glb": "0989ab97631b8950",
+   "props.glb": "033789c567748d0b",
    "M_keep_4f_wccart_basecolor@512.ktx2": "db06e6faebc29c36",
    "M_keep_4f_wccloth_basecolor@256.ktx2": "31926a9fcb174e2d",
    "M_keep_4f_wclabels_basecolor@256.ktx2": "6a28de0d7c43ef79",
    "M_keep_4f_wcmirror_basecolor@512.ktx2": "5156a9c8f0738c20"
   },
   "tpe-old-home/garden": {
-   "props.glb": "550cc469c6901900",
+   "props.glb": "172cd528fdf25012",
    "M_keep_1f_basecolor@1k.ktx2": "dbeaeeb647a56c9b",
    "M_keep_garden_leaf_basecolor@1024x512.ktx2": "5659cb636ccd0c44",
    "M_keep_heap_garden_basecolor@1k.ktx2": "7c8cd9355d9b54a0"
   },
   "tpe-old-home/outside": {
-   "shell.glb": "25d9e06633d7bd2f",
+   "shell.glb": "de02fe7c416e67a1",
    "M_keep_4o_shop_basecolor@2k.ktx2": "392a26d64e9ac178",
    "M_keep_outside_steel_basecolor@1024x512.ktx2": "710995b85fbf8f77",
-   "props.glb": "a8557e643c67fb6d",
+   "props.glb": "6fb262ca54586a66",
    "M_keep_4o_plate_basecolor@1k.ktx2": "36eec74602666d78",
-   "M_keep_outside_basecolor@2k.ktx2": "bf40a1bdc08ec23d"
+   "M_keep_outside_basecolor@2k.ktx2": "dce9709e0e08f982"
   },
   "tpe-old-home/stair-3-4": {
-   "props.glb": "ff9ff5a4a7677d16",
+   "props.glb": "29146ba397208c63",
    "M_keep_3f_corridor_basecolor@1k.ktx2": "c68627c04805bb39"
   }
  }

@@ -5,15 +5,15 @@ from test_sky import SCENE
 from test_space3d import BRIGHTNESS, FAR, HIGH, door_ready, enter, far_glb, frames, make_door_tour, make_tour, no_errors
 
 
-def pair():
-    t, a, b, *_ = make_door_tour(pitch=-20)
+def pair(pitch=-20):
+    t, a, b, *_ = make_door_tour(pitch=pitch)
     t['spaces']['test-c'].update(sees=['test-d'], far=['far-street'], viewLight={'test-d': 4.5}, skyFrom='test-d')
     t['spaces']['test-d'].update(sees=['test-c'], far=['far-street'], viewLight={'test-c': .35})
     return t, a, b
 
 
-def ready(page, base_url):
-    t, a, b = pair()
+def ready(page, base_url, pitch=-20):
+    t, a, b = pair(pitch)
     far_glb(page)
     enter(page, base_url, t, a, extra=HIGH)
     door_ready(page)
@@ -30,8 +30,11 @@ OUTSIDE = """(() => {
 
 
 def test_walk_exposure(page, base_url):
-    a, b = ready(page, base_url)
-    assert page.evaluate(BRIGHTNESS) == {'test-c': [1], 'test-d': [4.5]}
+    # 往下看 25 度：畫進畫面的東西才讀得到亮度。眼高 1.60 公尺時，20 度看不到自己這間假房間的地板（剛好在畫面下緣外面），讀不到值
+    a, b = ready(page, base_url, pitch=-25)
+    light = page.evaluate(BRIGHTNESS)
+    unseen = [k for k in ('test-c', 'test-d') if light.get(k) == []]
+    assert light == {'test-c': [1], 'test-d': [4.5]}, f'{unseen} 沒有東西畫進畫面，讀不到亮度，先看視角和眼高' if unseen else light
     assert page.evaluate(OUTSIDE) == pytest.approx([4.5, 4.5])
     page.evaluate(f"""() => {{
       window.samples = [];

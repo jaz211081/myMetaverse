@@ -144,13 +144,14 @@ node 有 `space` 時，用 3D 模型取代全景圖，node 就是空間裡的一
 | `spaces.<id>.floor` | ✔ | 對應 `floors[].id`。 |
 | `spaces.<id>.status` | ✔ | `ready`：訪客按切換鈕就看得到；`draft`：只有網址加 `?view=3d` 才顯示。 |
 | `spaces.<id>.neighbors` | | 走得過去的相鄰空間，要雙向列出。樓梯這類沒有站點的空間也要列，否則不會載入、走不過去。兩邊之間沒有出口量過 `at` 時，一進來就先載。 |
-| `spaces.<id>.sees` | | 沒有門擋住、站在裡面就看得到的隔壁，或穿過隔壁看得到的隔壁的隔壁（最先看到的排前面）。一進來就依序載入外殼與家具的形狀，家具的底色先貼小圖（占畫面 0.2% 以上才抓），大圖和其他貼圖走近才抓；高低差一層的（樓梯另一頭）等往那邊走、或走到一半才載。在樓梯上離開出發的那層 1.6 公尺後，那層只畫樓梯自己的 `sees` 和 `neighbors`，其他房間改畫簡化版（真的留在記憶體，折返就換回來）；沒列在樓梯或出發那間 `simple` 的不會換。預設開著的拉門也算；關著的門、門簾後面不算。 |
+| `spaces.<id>.sees` | | 沒有門擋住、站在裡面就看得到的隔壁，或穿過隔壁看得到的隔壁的隔壁（最先看到的排前面）。一進來就依序載入外殼與家具的形狀，家具的底色先貼小圖（占畫面 0.2% 以上才抓），大圖和其他貼圖走近才抓；高低差一層的（樓梯另一頭）等往那邊走、或走到一半才載。在樓梯上離開出發的那層 1.7 公尺後，那層只畫樓梯自己的 `sees` 和 `neighbors`，其他房間改畫簡化版（真的留在記憶體，折返就換回來）；沒列在樓梯或出發那間 `simple` 的不會換。預設開著的拉門也算；關著的門、門簾後面不算。 |
 | `spaces.<id>.simple` | | 從這裡看得到、要先用「有顏色的簡化版」代替的空間 id 清單（不限 `neighbors`）。檔案是 `far/far-<空間 id>.glb`，全棟共用一份，只下載一次。這間能走動就抓；真的那間連家具形狀都到齊才換成真的（門窗在家具檔，比外殼晚到；人已經走進去的不等），離開再換回來。看得到隔壁的門窗時，那排門窗也要做進這一份。有簡化版的不再顯示 `backdrop_<空間 id>`；沒列的照樣用 `backdrop`；`backdrop` 裡列過的也留著，站在隔壁、隔壁沒列那一份時要靠它擋住。 |
 | `spaces.<id>.simpleNear` | | `simple` 裡只在某個地點附近才看得到的：`{ "<空間 id>": [x, y, z] }`，地點是地面上的全屋座標。走近那裡才抓，提早多少由走路速度和網速算（`ahead.js`）；沒列的一進來就抓。例：只有站在樓梯口抬頭才看得到的上一層。 |
 | `spaces.<id>.far` | | 從這裡看得到的窗外遠景包：`far-street`（對街）、`far-rear`（屋後），檔案是 `far/<名稱>.glb`，全屋共用。這間和 `sees` 都載好後才載，載過就留著。 |
 | `spaces.<id>.hides` | | 腳踩在這間的某個範圍裡時，隔壁（或隔壁的隔壁：走樓梯時上下兩層會同時載著）哪些物件整個被牆擋住、不用畫：`{ "<隔壁 id>": { "parts": [物件名稱…], "area": [x 最小, z 最小, x 最大, z 最大] } }`（全屋座標）。不同物件的範圍不同時，隔壁 id 後面改放清單 `[{ parts, area }, …]`，範圍可以重疊。走出 `area` 的那一幀就畫回來。只列確認過從 `area` 每個走得到的位置都看不到的，並離看得到的位置（門口）至少 0.5 m。 |
 | `spaces.<id>.autoDoors` | | 這間的自動門：`{ "door_<門>": { "at": [x, y, z], "near": 1.2, "openFrom": [空間 id…], "behind": [空間 id…] } }`。`at` 是門口地面（全屋座標）。平常關著，人走到 `near` 公尺（0.6～3）內才開，離開到 `near` + 0.5 公尺才關；站點本來就在 `near` 以內時先關著，往門走近才開。腳踩在 `openFrom` 列的空間裡就一直開著。門關著時，`behind` 列的空間不載入，只用簡化版（要列在 `simple`）。點門片是走過去，不能手動開關。 |
-| `spaces.<id>.fixed` | | `true`：固定站點。站在 `eye` 上只能轉頭、不能走動，眼睛就在 `eye` 的高度（不看地面，也不用 1.55 m）。給天花太低、站不直的地方用，靠出口標記進出。 |
+| `spaces.<id>.curtains` | | 門洞裡的門簾，點了走過去：`[{ "parts": [物件名稱…], "at": [x, y, z], "min": [x, y, z], "max": [x, y, z] }]`。寫在放門簾那個模型的空間。`at` 是門洞的地面；點到的位置要在 `min`～`max` 的長方體裡（都是全屋座標），因為同一個物件可能還有別的東西。離 3 公尺內、沒被牆或家具擋住才算；從門簾看得到地板的地方，仍走到點的那個位置。門洞有自動門時，`at` 要和 `autoDoors` 那扇相同。模型裡的物件改名要一起改。 |
+| `spaces.<id>.fixed` | | `true`：固定站點。站在 `eye` 上只能轉頭、不能走動，眼睛就在 `eye` 的高度（不看地面，也不用 1.6 m）。給天花太低、站不直的地方用，靠出口標記進出。 |
 | `spaces.<id>.bodyRadius` | | 碰到這間的牆和家具時，人的身體半徑（公尺，0.13～0.22），預設 0.22。只給東西堆得很滿、照實擺就走不過去的房間用。 |
 | `spaces.<id>.slim` | | 只在一小塊範圍把身體半徑改小：`{ "area": [x 最小, z 最小, x 最大, z 最大], "radius": 0.15 }`（0.13～0.22，全屋座標）。離開範圍 0.25 公尺內慢慢恢復成這間原本的大小。 |
 | `spaces.<id>.outsideLight` | | 被看的空間給所有其他空間的預設線性亮度倍率。正數，預設 1，走進這間時恢復 1。舊導覽未加方向設定且倍率均不超過 1 時沿用原本只調烘焙材質的行為。 |
@@ -160,9 +161,9 @@ node 有 `space` 時，用 3D 模型取代全景圖，node 就是空間裡的一
 | `spaces.<id>.baked` | | `true`：光影烘好了，要讀 `space.json` 與共用材質。省略＝灰模，用模型自己的顏色。 |
 | `spaces.<id>.photo` | | `true`：這間有照片投影，家具出來以後多載一個 `photo.glb`（隔壁的走近才抓，大小寫在 `space.json` 的 `bytes.photo`），裡面的面直接貼現場照片。顏色已含現場光線，所以不乘光影圖、不做色調轉換，只跟著 `viewLight`／`outsideLight` 變亮變暗。輪廓用貼圖的透明度切（`alphaMode: MASK`）。被照片取代的物件不要留在 `props.glb`。載不到時只少這些面，其他照常。照片裡的文件、入鏡的人要先遮好。 |
 | `spaces.<id>.generator` | | 測試用：改用程式產生的假房間（`test-a`～`test-e`），不讀檔案。只能用在 `draft`。 |
-| `node.space`、`node.eye` | | 所在空間與眼睛位置，兩個要一起出現。站上去時以腳下的地面為準，眼高固定 1.55 m（不會高過碰撞高度，見 `collision.js` 的 `BODY`）。 |
+| `node.space`、`node.eye` | | 所在空間與眼睛位置，兩個要一起出現。站上去時以腳下的地面為準，眼高固定 1.6 m（不會高過碰撞高度，見 `collision.js` 的 `BODY`）。 |
 | `node.panoYaw` | | 全景圖中朝向 −Z 的 yaw，預設 0。3D 裡的方向：θ = `yaw − panoYaw`，向量 = (sinθ·cos p, sin p, −cosθ·cos p)，所以 `initialView`／`arriveView` 兩種模式共用。照片和 3D 互相切換時也靠它保持看的方向，見 `docs/view-switch.md`。 |
-| `node.photoEye`、`node.photoUp` | | 拍這張照片時鏡頭的位置 `[x, y, z]`（全屋座標，離 `eye` 2 公尺以內），和真正的「上」在照片裡的方向 `[右, 前, 上]`（長度 1；相機沒歪就是 `[0, 0, 1]`）。從同一站的照片切到 3D 時，鏡頭先停在這裡，兩邊畫面才對得上；一開始走動才平順回到 `eye` 的站立高度。沒寫就直接站著。直接打開 3D、在 3D 裡換站都不用它。`photoUp` 要和 `photoEye` 一起出現。 |
+| `node.photoEye`、`node.photoUp` | | 拍這張照片時鏡頭的位置 `[x, y, z]`（全屋座標，離 `eye` 2 公尺以內），和真正的「上」在照片裡的方向 `[右, 前, 上]`（長度 1；相機沒歪就是 `[0, 0, 1]`）。站上這一站時（從照片切到 3D、直接打開 3D、在 3D 裡換站），鏡頭先停在這裡，和照片同一個畫面；站著轉頭不變，一開始走動才平順回到 `eye` 的站立高度，不再降回去。用走的經過這一站不會被拉過來。沒寫、固定站、戴眼鏡直接進 3D 時就直接站著。`photoUp` 要和 `photoEye` 一起出現。 |
 | `exits[].at`、`infos[].at` | | 標記的 3D 位置。省略時從 `eye` 沿 yaw／pitch 放在 2～2.4 m 外（可能在牆裡而看不到，正式資料要量）。離通往隔壁空間的出口 3 m 內會先載入隔壁，也靠 `at` 判斷。 |
 
 檔案：`shell.glb`（外殼）、`col.glb`（簡化碰撞模型）必要，`props.glb`（家具）沒有就略過；`photo.glb`（照片投影）只在 `photo: true` 時載入。支援 meshopt 與 KTX2。
@@ -269,7 +270,7 @@ node 有 `space` 時，用 3D 模型取代全景圖，node 就是空間裡的一
 - 全景圖檔案不存在（`@2k` 與 `@4k` 都要有）；`objects[].model`、`infos[].image` 檔案不存在。
 - 資訊點沒有 `text` 也沒有 `image`；`image` 不是合法的圖片 id。
 - 同一個 node 內 `objects[].id` 重複。
-- `spaces` 的 floor、status、neighbors 不正確或不是雙向；`sees` 列的不是隔壁或隔壁的隔壁；`far` 不是 `far-` 開頭的名稱清單，或檔案不存在；`simple` 列了自己或不存在的空間，或檔案不存在；`simpleNear` 的空間沒列在 `simple`，或地點不是 3 個數字；`hides` 列的不是隔壁或隔壁的隔壁，或 `parts`、`area` 格式不對；`autoDoors` 的名稱、`at`、`near` 或空間清單不對；`fixed` 不是 true／false；`bodyRadius` 不在 0.13～0.22；`slim` 的 `area` 或 `radius` 不對；`outsideLight` 或 `viewLight` 的倍率不是正數、`viewLight` 指向自己或不存在的空間、`skyFrom` 沒列在 `viewLight`、`viewFade` 不在 0.45～3；`node.space` 不存在；`space` 與 `eye` 沒有一起出現；`eye`／`at` 不是 3 個數字；`generator` 用在 `ready`。
+- `spaces` 的 floor、status、neighbors 不正確或不是雙向；`sees` 列的不是隔壁或隔壁的隔壁；`far` 不是 `far-` 開頭的名稱清單，或檔案不存在；`simple` 列了自己或不存在的空間，或檔案不存在；`simpleNear` 的空間沒列在 `simple`，或地點不是 3 個數字；`hides` 列的不是隔壁或隔壁的隔壁，或 `parts`、`area` 格式不對；`autoDoors` 的名稱、`at`、`near` 或空間清單不對；`curtains` 的 `parts`、`at`、`min` 或 `max` 不對；`fixed` 不是 true／false；`bodyRadius` 不在 0.13～0.22；`slim` 的 `area` 或 `radius` 不對；`outsideLight` 或 `viewLight` 的倍率不是正數、`viewLight` 指向自己或不存在的空間、`skyFrom` 沒列在 `viewLight`、`viewFade` 不在 0.45～3；`node.space` 不存在；`space` 與 `eye` 沒有一起出現；`eye`／`at` 不是 3 個數字；`generator` 用在 `ready`。
 - 沒有 `generator` 的空間缺少 `shell.glb` 或 `col.glb`。
 - `baked` 的空間：`space.json` 或 `materials.json` 列出的檔案不存在，或 `space.json` 的內容不符合上表。
 - yaw / pitch 超出範圍；`schemaVersion` 不是本程式支援的版本。

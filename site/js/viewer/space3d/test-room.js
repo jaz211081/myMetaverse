@@ -68,9 +68,20 @@ ROOMS['test-f'] = [
 ];
 // 同上，隔間裡多一塊擋住大半的東西，旁邊只剩 0.34 公尺
 ROOMS['test-g'] = [...ROOMS['test-f'], ['box', 4, 4.4, 0, 0.9, -2.6, -1.74]];
+// 同 F，盡頭沒有門，兩個門洞都掛門簾；盡頭的門洞左邊有一件高家具擋住一部分
+ROOMS['test-h'] = [...ROOMS['test-f'], ['box', 5.7, 5.85, 0, 2, -2.6, -2.3]];
+// 門簾（不擋路，碰撞模型沒有）：[名稱, x0, x1, y0, y1, z0, z1]。最後一塊和盡頭的門簾同名，掛在旁邊的牆上，不在門洞裡
+const CURTAINS = {
+  'test-h': [
+    ['prop_curtain_stall', 2.29, 2.3, 0.05, 2.05, -2.5, -1.5],
+    ['prop_curtain_end', 5.95, 5.96, 0.5, 2.05, -2.5, -1.5],
+    ['prop_curtain_end', 5, 5.3, 1, 2, -1.42, -1.41],
+  ],
+};
 // 各測試房間的轉軸門：[名稱, 轉軸的 x]
 const GATES = { 'test-e': [['door_gate_a', 6.1]], 'test-f': [['door_gate_a', 6.1], ['door_stall_a', 2.5]] };
 GATES['test-g'] = GATES['test-f'];
+GATES['test-h'] = [['door_stall_a', 2.5]];
 
 // 拉門：[名稱, 關上時的 x0, x1, z, 打開時移動多少]。左右兩片固定，中間兩片滑到它們後面
 const LEAVES = [
@@ -197,6 +208,11 @@ export function testRoom({ THREE, name }) {
       const g = new THREE.Group();
       for (const d of GATES[name] || []) g.add(gate(d));
       if (name === 'test-d') LEAVES.forEach(l => g.add(door(l)));
+      for (const [id, ...size] of CURTAINS[name] || []) {
+        const o = box(new THREE.MeshStandardMaterial({ name: 'T_wall' }), ...size);
+        o.name = id;
+        g.add(o);
+      }
       if (testRoom.leaf) for (const marked of [true, false]) {
         const o = box(new THREE.MeshStandardMaterial({ name: 'T_wall' }), 0, 0.1, 0, 1, 0, 0.1);
         o.name = marked ? 'prop_leaf' : 'prop_box';

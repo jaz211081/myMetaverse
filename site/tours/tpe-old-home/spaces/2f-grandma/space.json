@@ -47,9 +47,9 @@
     ]
   },
   "bytes": {
-    "first": 352143,
-    "shape": 943664,
-    "detail": 2231185
+    "first": 351633,
+    "shape": 944808,
+    "detail": 2247639
   },
   "materials": {
     "shell": [
@@ -76,6 +76,7 @@
       "M_cloth_maroon",
       "M_cloth_olive",
       "M_cloth_pink",
+      "M_cloth_red",
       "M_cloth_sheet_gr",
       "M_cloth_stripe_2f",
       "M_cloth_swatch_2i",

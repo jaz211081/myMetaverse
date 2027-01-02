@@ -11,7 +11,7 @@ import pytest
 
 from conftest import photos_only, tour, two_way_pair, wait_node
 
-EYE = 1.55
+EYE = 1.6
 RADIUS = 0.22
 POS = "document.querySelector('#camera').object3D.position.toArray()"
 SPACES = "document.querySelector('a-scene').object3D.children.map(o => o.name).filter(n => n.startsWith('space:')).sort()"
@@ -409,11 +409,14 @@ def test_photo_projection(page, base_url, found):
     del t['spaces']['test-a']['generator']
     t['spaces']['test-a']['photo'] = True
     page.route('**/spaces/test-a/*.glb', answer)
-    enter(page, base_url, t, a)
+    with page.expect_request('**/spaces/test-a/photo.glb*', timeout=30000):       # 家具先出來，照片的要求可能晚一點才送出
+        enter(page, base_url, t, a)
     page.wait_for_function(f'({PHOTO}).length === {3 if found else 2}')          # 外殼、家具、照片
+    page.wait_for_timeout(300)
     assert asked.count('photo.glb') == 1
     assert [m[0] for m in page.evaluate(PHOTO)].count(False) == (1 if found else 0)
     memory = page.evaluate(MEMORY)
+    assert asked.count('photo.glb') == 1, '只抓一次'
     for _ in range(2):
         navigate(page, d)
         navigate(page, a)
@@ -1126,7 +1129,7 @@ AHEAD = """async () => {
   const standing = a.first('hall', at(-3.8, 0));
   a.step('hall', at(-3.4, 0));
   const moved = a.first('hall', at(-3.8, 0)), left = [];
-  for (const [id, y] of [['room', 3], ['hall', 3], ['hall', 1.5], ['hall', 1.3], ['hall', 1.7], ['hall', 1.9], ['hall', 1.3], ['room', 0], ['room', 3]]) { a.step(id, at(1, y)); left.push(a.leftFloor()); }
+  for (const [id, y] of [['room', 3], ['hall', 3], ['hall', 1.35], ['hall', 1.25], ['hall', 1.6], ['hall', 1.9], ['hall', 1.25], ['room', 0], ['room', 3]]) { a.step(id, at(1, y)); left.push(a.leftFloor()); }
   return { ...out, top, loft, standing, moved, left };
 }"""
 
@@ -1142,7 +1145,7 @@ def test_neighbors_start_loading_just_in_time(page, base_url):
     assert 'up' in r['top'] and r['grey'] is False
     assert r['loft'] == ['up']
     assert ('closed' in r['standing'], 'closed' in r['moved']) == (False, True), '剛站上、還沒走動：看不到的隔壁不抓'
-    assert r['left'] == [False, False, False, True, True, False, True, False, False], '樓梯上離開出發那層 1.6 公尺才算，往回走 0.4 公尺才取消；房間裡不算'
+    assert r['left'] == [False, False, False, True, True, False, True, False, False], '樓梯上離開出發那層 1.7 公尺才算，往回走 0.4 公尺才取消；房間裡不算'
 
 
 def test_open_door_can_be_walked_through(page, base_url):
@@ -1619,7 +1622,7 @@ def test_quality_steps(page, base_url):
 def test_eye_never_above_body(page, base_url):
     page.goto(base_url)      # 要從網站首頁：collision.js 靠它的 importmap 找 three-mesh-bvh
     body = page.evaluate("import('/js/viewer/space3d/collision.js').then(m => m.BODY)")
-    assert body['height'] == 1.6 and body['eye'] == EYE <= body['height']
+    assert body['height'] == 1.65 and body['eye'] == EYE <= body['height']
 
 
 # ---- 光影圖補不到的：凹凸的明暗、透光的紙 ----

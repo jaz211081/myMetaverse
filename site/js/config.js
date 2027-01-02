@@ -4,4 +4,7 @@ export const CONFIG = {
   // 由 proxy 持有金鑰與決定模型。留空則使用離線的關鍵字回覆。
   aiEndpoint: '',
   aiModel: '',        // 選填；proxy 不需要就留空
+  // 直接打開 3D、在 3D 裡換站時，鏡頭先停在那一站拍照的高度，一開始走才站起來。
+  // 改成 false：直接站著（從照片切過來不受影響，一直是先停在拍照的位置）。
+  startAtPhotoHeight: false,
 };

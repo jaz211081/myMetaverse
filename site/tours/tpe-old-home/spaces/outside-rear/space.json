@@ -35,13 +35,13 @@
     "max": [
       17.5,
       16.41,
-      -10.95
+      -13.58
     ]
   },
   "bytes": {
-    "first": 431333,
-    "shape": 83435,
-    "detail": 747888
+    "first": 427662,
+    "shape": 81161,
+    "detail": 748720
   },
   "materials": {
     "shell": [

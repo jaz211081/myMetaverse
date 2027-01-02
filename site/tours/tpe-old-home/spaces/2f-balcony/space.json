@@ -40,9 +40,9 @@
     ]
   },
   "bytes": {
-    "first": 374354,
-    "shape": 615419,
-    "detail": 830347
+    "first": 378499,
+    "shape": 621335,
+    "detail": 842366
   },
   "materials": {
     "shell": [
@@ -55,7 +55,6 @@
       "M_bal_hose",
       "M_bal_hosecream",
       "M_bal_lens",
-      "M_bal_maroon",
       "M_bal_peach",
       "M_bal_pink",
       "M_bal_purple",
@@ -74,12 +73,14 @@
       "M_film_crumple",
       "M_glass_dusty",
       "M_glass_haze_2b",
+      "M_hanger_teal_2b",
       "M_hose_rib_2f",
       "M_iron_grey_2f",
       "M_keep_2b_sink",
       "M_keep_2f_balcony",
       "M_keep_2f_balcony_cab",
       "M_plastic_white",
+      "M_pot_pink_2b",
       "M_rubber_grey_balcony",
       "M_tile_yellow_fine_2f",
       "M_trim_3f",

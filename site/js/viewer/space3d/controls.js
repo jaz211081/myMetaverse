@@ -22,7 +22,7 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
   const feet = new THREE.Vector3(), held = new Set(), pointers = new Map();
   let enabled = false, running = false, target = null, ground = null;
   let still = false;            // 固定站點：只能轉頭，不能走
-  // 從照片切過來：鏡頭先停在拍照的位置（可能很低、相機可能歪一點），一開始走才平順回到站立高度
+  // 剛到一站（從照片切過來、直接打開 3D、在 3D 裡換站）：鏡頭先停在拍照的位置（可能很低、相機可能歪一點），一開始走才平順回到站立高度
   let lens = null;              // { shift: 離站立的眼睛多遠, tilt: 相機歪多少, time: 回去要幾秒, left: 還剩多少（1～0）, going }
   const stand = new THREE.Vector3(), shift = new THREE.Vector3(), tilt = new THREE.Quaternion(), UPRIGHT = new THREE.Quaternion();
   let stick = null;             // 搖桿推到哪裡 { x: 右, y: 前 }，長度 0～1
@@ -89,6 +89,7 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
   function jump(to) {
     const r = collision.move(feet, to.x - feet.x, to.z - feet.z);
     if (r.ground) ground = r.ground;
+    if (r.moved > 0.01) lens = null;        // 離開拍照的位置了，直接站好；被擋住沒走成就留在原地
   }
 
   function apply() {
@@ -108,6 +109,12 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
     stand, shift, tilt,                     // 站著的眼睛；鏡頭離它多遠、歪多少（只能讀，平常是 0）
     get leaning() { return !!lens; },       // 鏡頭還在拍照的位置，或正在回到站立高度
 
+    // 直接站好，不停在拍照的位置
+    standUp() {
+      lens = null;
+      apply();
+    },
+
     // 搖桿：x 向右、y 向前，各 -1～1；放開時給 (0, 0)
     steer(x, y) {
       if (!enabled) return;
@@ -117,7 +124,7 @@ export function createControls({ THREE, canvas, rig, look, collision, onTap }) {
 
     // 站到 eye（眼睛位置）。地面以碰撞模型為準，找不到地面才用眼高往下推。
     // fixed：固定站點（天花太低、站不直的地方），眼睛就在 eye，不看地面也不能走
-    // photo（{ at, tilt }）：從照片切過來，鏡頭先停在拍照的位置
+    // photo（{ at, tilt }）：鏡頭先停在拍照的位置
     place(eye, spaceId, fixed = false, photo = null) {
       halt();
       lens = null;

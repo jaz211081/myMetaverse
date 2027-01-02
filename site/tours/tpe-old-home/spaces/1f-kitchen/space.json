@@ -36,13 +36,13 @@
     "max": [
       0.51,
       2.35,
-      -9.8
+      -9.74
     ]
   },
   "bytes": {
-    "first": 347207,
-    "shape": 406046,
-    "detail": 656161
+    "first": 339324,
+    "shape": 459769,
+    "detail": 637118
   },
   "materials": {
     "shell": [
@@ -69,6 +69,7 @@
       "M_glass",
       "M_glass_dark_1k",
       "M_glove_1f",
+      "M_handle_1k",
       "M_hood",
       "M_hood_flap",
       "M_hood_plate_1f",
@@ -77,8 +78,8 @@
       "M_keep_1f",
       "M_keep_1f_kitchen",
       "M_kick",
+      "M_kitnext_1f",
       "M_laminate_1k",
-      "M_lid_1k",
       "M_maker_cream_1f",
       "M_maker_lid_1f",
       "M_maker_window_1f",

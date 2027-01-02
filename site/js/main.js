@@ -39,7 +39,7 @@ async function boot() {
 
   const drafts = loc.view === '3d' || loc.draft;       // 還沒完成的 3D 空間也看得到
   const viewer = createViewer({
-    scene, tour,
+    scene, tour, startAtPhotoHeight: CONFIG.startAtPhotoHeight,
     world: $('world'), camera: $('camera'), fade: $('fade'),
     // 門的名稱：有滑鼠的裝置移上去才顯示；觸控裝置沒有 hover、編輯模式要一眼看到，所以一直顯示
     labels: EDIT_MODE || matchMedia('(hover: none)').matches ? 'always' : 'hover',

@@ -70,6 +70,13 @@ export function validateTour(t) {
       if (!d || !(isNum(d.near) && d.near >= 0.6 && d.near <= 3)) err(`${where}：near 要在 0.6～3 公尺`);
       for (const k of ['openFrom', 'behind']) if (d && d[k] !== undefined && !(Array.isArray(d[k]) && d[k].every(v => v !== id && spaces[v]))) err(`${where}：${k} 要是別的空間 id 的清單`);
     }
+    if (s.curtains !== undefined && !Array.isArray(s.curtains)) err(`${at}.curtains：要是清單`);
+    else for (const [i, c] of (s.curtains || []).entries()) {
+      const where = `${at}.curtains[${i}]`, xyz = v => Array.isArray(v) && v.length === 3 && v.every(isNum);
+      if (!c || !Array.isArray(c.parts) || !c.parts.length || !c.parts.every(isStr)) err(`${where}：parts 要是物件名稱的清單`);
+      if (!c || !xyz(c.at)) err(`${where}：at 要是門洞地面的 [x, y, z]`);
+      if (!c || !xyz(c.min) || !xyz(c.max) || c.min.some((v, k) => v >= c.max[k])) err(`${where}：min、max 要是 [x, y, z]，而且 min 每一項都比 max 小`);
+    }
     if (s.photo !== undefined && typeof s.photo !== 'boolean') err(`${at}：photo 必須是 true 或 false`);
     if (s.fixed !== undefined && typeof s.fixed !== 'boolean') err(`${at}：fixed 必須是 true 或 false`);
     if (s.bodyRadius !== undefined && !(isNum(s.bodyRadius) && s.bodyRadius >= 0.13 && s.bodyRadius <= 0.22)) err(`${at}：bodyRadius 要在 0.13～0.22 公尺`);

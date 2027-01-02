@@ -8,7 +8,7 @@ const STAIRS = 4.5;            // 空間從地板到頂超過這麼多公尺：�
 const SIMPLE = 0.5e6;          // 簡化版一份最多約 0.25 MB，多算一倍給解壓
 const LEFT = 0.3;              // 離開剛站上的位置這麼多公尺：開始走了，看不到的隔壁才開始抓
 const SET_OFF = 0.4;           // 往上或往下走了這麼多公尺：確定要去那一頭
-const LEAVE = 1.6;             // 在樓梯上離開出發那層這麼多公尺：往下走時眼睛已經低於那層的地板，看不進房間了
+const LEAVE = 1.7;             // 在樓梯上離開出發那層這麼多公尺：往下走時眼睛（1.6）已經低於那層的地板，看不進房間了
 
 // speed：走路速度（公尺／秒）；loadAll：不等走近，全部馬上抓（驗收用）
 export function createAhead({ tour, loader, usableSpace, speed, loadAll }) {

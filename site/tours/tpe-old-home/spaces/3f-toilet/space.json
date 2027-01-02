@@ -47,9 +47,9 @@
     ]
   },
   "bytes": {
-    "first": 409410,
-    "shape": 282564,
-    "detail": 524406
+    "first": 334211,
+    "shape": 270493,
+    "detail": 579753
   },
   "materials": {
     "shell": [
@@ -61,6 +61,7 @@
     ],
     "props": [
       "M_acrylic_lit",
+      "M_cart_basket",
       "M_case_clear",
       "M_glass",
       "M_goods",

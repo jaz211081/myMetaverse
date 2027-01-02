@@ -40,9 +40,9 @@
     ]
   },
   "bytes": {
-    "first": 418414,
-    "shape": 839974,
-    "detail": 914591
+    "first": 418929,
+    "shape": 822929,
+    "detail": 916770
   },
   "materials": {
     "shell": [
@@ -56,10 +56,8 @@
     "props": [
       "M_bamboo_photo_1f",
       "M_cardboard",
-      "M_cloth_crease",
-      "M_coat_quilt_1f",
       "M_concrete_stained",
-      "M_curtain_photo_1f",
+      "M_curtain_lace_1f",
       "M_film_clear",
       "M_fruit_clear_1f",
       "M_glass",
@@ -76,6 +74,7 @@
       "M_trim_3f",
       "M_wood_brown",
       "M_wood_orange",
+      "M_wood_panel_1f",
       "M_wood_rose"
     ]
   }

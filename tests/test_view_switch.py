@@ -3,11 +3,12 @@
 房間是程式產生的假房間（尺寸自編）。真實房子的每一點用 tools/check_view_switch.py 在本機量。
 """
 import math
+import re
 
 import pytest
 
-from conftest import photos_only, wait_node
-from test_space3d import EYE, MEMORY, PITCH, POS, SHOWN, SKY, SPACES, YAW, frames, make_tour, rest, serve
+from conftest import SITE, photos_only, wait_node
+from test_space3d import EYE, MEMORY, PITCH, POS, SHOWN, SKY, SPACES, YAW, frames, make_tour, navigate, rest, serve
 
 BTN = '#viewBtn'
 IDLE = "document.querySelector('#viewBtn').getAttribute('aria-busy') !== 'true' && !document.querySelector('#fade').classList.contains('on')"
@@ -90,7 +91,7 @@ LENS = """(() => { const c = document.querySelector('#camera').object3D; c.updat
 
 
 def test_3d_starts_at_the_photo_lens_and_rises_when_walking(page, base_url):
-    """從照片切到 3D：先停在拍照的高度和傾斜，畫面才對得上；一開始走才平順回到站立高度。直接打開 3D 就是站著。"""
+    """從照片切到 3D：先停在拍照的高度和傾斜，畫面才對得上；一開始走才平順回到站立高度。"""
     t, a, *_ = ready_tour()
     n = t['nodes'][a]
     x, y, z = n['eye']
@@ -114,9 +115,101 @@ def test_3d_starts_at_the_photo_lens_and_rises_when_walking(page, base_url):
     assert heights[-1] == pytest.approx(EYE, abs=0.01) and all(b >= a - 1e-6 for a, b in zip(heights, heights[1:])), '放開也會升到底，不會上下跳'
     assert any(0.5 < h < 1.4 for h in heights), '慢慢升，不是一下跳上去'
     assert page.evaluate(LENS)['up'][1] > 0 and abs(math.hypot(*page.evaluate(LENS)['up']) - 1) < 1e-6
-    switch(page, 'pano', a)
+    no_errors(page)
+
+
+def low_lens(t, *nodes, high=0.4):
+    """這幾站的照片都在比站著低的地方拍。"""
+    for id_ in nodes:
+        x, _, z = t['nodes'][id_]['eye']
+        t['nodes'][id_].update(photoEye=[x + 0.1, high, z], photoUp=[0, 0, 1])
+
+
+def photo_height(page, on):
+    """不管 config.js 目前寫哪一種，這一題都用指定的那一種。"""
+    text = (SITE / 'js/config.js').read_text(encoding='utf-8')
+    text, n = re.subn(r'startAtPhotoHeight: (true|false)', f'startAtPhotoHeight: {str(on).lower()}', text)
+    assert n == 1
+    page.route('**/js/config.js*', lambda r: r.fulfill(content_type='text/javascript', body=text))
+
+
+def test_3d_opened_directly_also_starts_at_the_photo_lens(page, base_url):
+    """直接打開 3D、在 3D 裡換站：也停在那一站拍照的位置；走了才回到站立高度，停下來不降回去。沒有量過的站直接站著。"""
+    t, a, b, c, _ = ready_tour()
+    photo_height(page, True)
+    low_lens(t, a, b)
     open_at(page, base_url, t, a)
-    assert page.evaluate(POS)[1] == pytest.approx(EYE, abs=0.01), '不是從照片切過來的，直接站著'
+    assert page.evaluate(LENS)['at'] == pytest.approx(t['nodes'][a]['photoEye'], abs=0.001)
+    look(page, 120, 10)
+    page.wait_for_timeout(300)
+    assert page.evaluate(LENS)['at'] == pytest.approx(t['nodes'][a]['photoEye'], abs=0.001), '站著轉頭不算走'
+    navigate(page, b)
+    assert page.evaluate(LENS)['at'] == pytest.approx(t['nodes'][b]['photoEye'], abs=0.001), '換站：停在新的那一站拍照的位置'
+    page.keyboard.down('w')
+    page.wait_for_timeout(200)
+    page.keyboard.up('w')
+    page.wait_for_function(f"{LENS}.at[1] > {EYE - 0.01}")
+    page.wait_for_timeout(300)
+    assert page.evaluate(POS)[1] == pytest.approx(EYE, abs=0.01), '停下來不降回去'
+    navigate(page, c)
+    assert page.evaluate(POS)[1] == pytest.approx(EYE, abs=0.01), '沒有 photoEye 的站直接站著'
+    no_errors(page)
+
+
+def test_photo_height_can_be_turned_off(page, base_url):
+    """config.js 的 startAtPhotoHeight 改成 false：直接打開 3D、換站都站著；從照片切過來照樣先停在拍照的位置。"""
+    photo_height(page, False)
+    t, a, b, *_ = ready_tour()
+    low_lens(t, a, b)
+    open_at(page, base_url, t, a, view='3d')
+    assert page.evaluate(POS)[1] == pytest.approx(EYE, abs=0.01)
+    navigate(page, b)
+    assert page.evaluate(POS)[1] == pytest.approx(EYE, abs=0.01)
+    open_at(page, base_url, t, a, view=None)
+    switch(page, '3d')
+    assert page.evaluate(LENS)['at'] == pytest.approx(t['nodes'][a]['photoEye'], abs=0.001)
+    no_errors(page)
+
+
+@pytest.mark.parametrize('first', ['pano', '3d'])
+def test_reduced_motion_tap_stands_up_at_once(browser, base_url, first):
+    """系統開「減少動態」：點地板是直接移過去，鏡頭也要馬上回到站立高度，不可以停在拍照的高度。"""
+    t, a, *_ = ready_tour(eye=(4.5, EYE, -2))        # 四周 0.9 公尺都空著
+    low_lens(t, a, high=0.9)
+    context = browser.new_context(viewport={'width': 800, 'height': 600}, reduced_motion='reduce')
+    try:
+        page = context.new_page()
+        page.errors = []
+        page.on('pageerror', lambda e: page.errors.append(str(e)))
+        photo_height(page, True)
+        open_at(page, base_url, t, a, view=None if first == 'pano' else '3d')
+        if first == 'pano':
+            switch(page, '3d')
+        assert page.evaluate(POS)[1] == pytest.approx(0.9, abs=0.001)
+        page.keyboard.press('h')                      # 門的標記收起來，才不會點到門
+        look(page, -30, -50)                         # 正中央是腳前 0.75 公尺的地板
+        was = page.evaluate(POS)
+        page.mouse.click(400, 300)
+        page.wait_for_function(f"Math.hypot({POS}[0] - {was[0]}, {POS}[2] - {was[2]}) > 0.3")
+        frames(page)
+        assert page.evaluate(LENS)['at'][1] == pytest.approx(EYE, abs=0.01), '停在拍照的高度'
+        assert page.evaluate(LENS)['up'][1] == pytest.approx(math.cos(page.evaluate(PITCH)), abs=0.001), '畫面不可以歪'
+        no_errors(page)
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize('first, high', [('3d', EYE), ('pano', 0.4)])
+def test_headset_height_is_unchanged(page, base_url, first, high):
+    """直接打開 3D 再戴眼鏡：照站立高度，不停在拍照的位置。從照片切過來再戴：和原本一樣。"""
+    t, a, *_ = ready_tour()
+    low_lens(t, a)
+    open_at(page, base_url, t, a, view=None if first == 'pano' else '3d')
+    if first == 'pano':
+        switch(page, '3d')
+    page.evaluate("document.querySelector('a-scene').addState('vr-mode')")
+    page.wait_for_timeout(500)
+    assert page.evaluate(POS)[1] == pytest.approx(high, abs=0.01)
     no_errors(page)
 
 

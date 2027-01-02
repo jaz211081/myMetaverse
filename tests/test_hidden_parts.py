@@ -3,15 +3,17 @@
 換過任何一間的模型，舊的規則就可能把看得到的東西藏掉（2026-12-31：和室的紙門、除濕機從走道看不見）。樓梯另外由 test_stairs_budget.py 的回頭看比對。"""
 import collections
 import json
+import struct
 
 import pytest
 
 from conftest import SITE, tour
 
+BASE = SITE / 'tours' / tour()['id']
 SPACES = [s for s, v in tour().get('spaces', {}).items() if v.get('hides') and any(n.get('space') == s and n.get('eye') for n in tour()['nodes'].values())]
 STEP = 0.4          # 每隔幾公尺看一次
 SEEN = 1            # 512 點寬、90 度的畫面上，超過這麼多點就算看得到
-EYE = 1.55          # 走路時眼睛離腳底多高，見 collision.js 的 BODY
+EYE = 1.6           # 走路時眼睛離腳底多高，見 collision.js 的 BODY
 
 # 從導覽點往外走（用網頁自己的碰撞），回傳腳下是這間的每一點
 WALK = """async ([starts, want, step]) => {
@@ -101,3 +103,25 @@ def test_hidden_parts_cannot_be_seen(browser, base_url, space):
         assert not wrong, f'站在 {space} 其實看得到，卻列在 hides：' + '；'.join(f'{room} 的 {n}（最多 {v} 點）' for (room, n), v in sorted(wrong.items(), key=lambda x: -x[1]))
     finally:
         context.close()
+
+
+def part_names(room):
+    """這間模型檔裡所有物件的名字。"""
+    names = set()
+    for path in (BASE / 'spaces' / room).glob('*.glb'):
+        data = path.read_bytes()
+        size = struct.unpack('<I', data[12:16])[0]
+        for node in json.loads(data[20:20 + size]).get('nodes', []):
+            names |= {node.get('name'), (node.get('extras') or {}).get('name')}
+    return names - {None}
+
+
+def test_hidden_parts_exist_in_the_models():
+    """hides 寫的名字在模型檔裡找不到，那條就默默失效、物件照畫（換過模型、物件改名時會發生）。"""
+    missing, files = [], {}
+    for space, v in tour().get('spaces', {}).items():
+        for room, rules in (v.get('hides') or {}).items():
+            names = files.setdefault(room, part_names(room))
+            for rule in rules if isinstance(rules, list) else [rules]:
+                missing += [f'{space} 的 {room}：{n}' for n in rule['parts'] if n not in names]
+    assert not missing, f'hides 有 {len(missing)} 個名字在模型檔裡找不到：' + '；'.join(sorted(set(missing))[:40])

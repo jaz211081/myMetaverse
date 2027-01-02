@@ -6,10 +6,10 @@
 import { MeshBVH } from 'three-mesh-bvh';
 
 // 身體大小（公尺）只在這裡設定。HEIGHT 是頭頂碰撞高度：門楣比它低的門走不過去。
-// 角色高 1.6 m；房子裡最矮的開口是一樓淋浴約 1.74 m（推估），留有餘裕。要改只改這個數字，眼高會自動不超過它。
-const HEIGHT = 1.6;
+// 角色高 1.65 m，眼睛 1.6 m；房子裡最矮的開口約 1.72 m，留有餘裕。要改只改這個數字，眼高會自動不超過它。
+const HEIGHT = 1.65;
 // 東西堆得很滿的房間可以在 tour.json 用 spaces.<id>.bodyRadius 單獨改小（下限 validate.js：要大於 MAX_MOVE，鏡頭貼牆也不能看穿）。
-export const BODY = { height: HEIGHT, eye: Math.min(1.55, HEIGHT), radius: 0.22, step: 0.2 };
+export const BODY = { height: HEIGHT, eye: Math.min(1.6, HEIGHT), radius: 0.22, step: 0.2 };
 const SLIM_EDGE = 0.25;        // 離開 slim 範圍這麼遠，身體恢復原本大小（中間慢慢變，才不會突然被牆推開）
 
 // 站在 feet 時，碰到這個空間的東西用多大的半徑。space：tour.json 的 spaces.<id>；slim 是只在一小塊範圍改小

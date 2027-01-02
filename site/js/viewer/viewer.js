@@ -336,7 +336,7 @@ export function createViewer(opts) {
     const lc = lookControls();
     if (!lc) throw new Error('look-controls 還沒準備好');
     space3d = createSpace3d({
-      THREE, tour,
+      THREE, tour, startAtPhotoHeight: opts.startAtPhotoHeight,
       renderer: scene.renderer, scene: scene.object3D, canvas: scene.canvas,
       camera: () => scene.camera, rig: camera.object3D,
       look: { yaw: lc.yawObject, pitch: lc.pitchObject },

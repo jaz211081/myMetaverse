@@ -86,3 +86,37 @@ def test_no_unused_textures(tour):
 def test_unused_check_catches_leftovers():
     defs = {'M_a': {'basecolor': 'a@1k.ktx2'}, 'M_b': {'basecolor': 'b.ktx2'}, 'M_c': {'normal': 'c.ktx2'}}
     assert texture_problems(['a@1k.ktx2', 'a@2k.ktx2', 'b.ktx2', 'c.ktx2'], defs, {'M_a'}, "x('M_c')") == (['M_b'], ['a@2k.ktx2', 'b.ktx2'])
+
+
+INDICES = """async names => {
+  const { MeshoptDecoder: M } = await import('/vendor/three-0.184.0/addons/libs/meshopt_decoder.module.js'); await M.ready;
+  const kinds = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array }, bad = []; let parts = 0;
+  for (const name of names) {
+    const file = await (await fetch('/' + name.split('/').map(encodeURIComponent).join('/'))).arrayBuffer(), head = new DataView(file), size = head.getUint32(12, true);
+    const g = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 20, size))), views = {};
+    // 壓縮過的先解開
+    const bytes = i => views[i] ??= (() => {
+      const v = g.bufferViews[i], x = v.extensions?.EXT_meshopt_compression, from = x ?? v, raw = new Uint8Array(file, 28 + size + (from.byteOffset ?? 0), from.byteLength);
+      if (!x) return raw.slice();
+      const out = new Uint8Array(x.count * x.byteStride); M.decodeGltfBuffer(out, x.count, x.byteStride, raw, x.mode, x.filter); return out;
+    })();
+    for (const mesh of g.meshes ?? []) for (const p of mesh.primitives) {
+      parts++;
+      if (p.indices === undefined) continue;
+      const a = g.accessors[p.indices], list = new kinds[a.componentType](bytes(a.bufferView).buffer, a.byteOffset ?? 0, a.count);
+      const top = list.reduce((m, v) => Math.max(m, v), -1), points = Math.min(...Object.values(p.attributes).map(k => g.accessors[k].count));
+      if (!(top < points)) bad.push(`${name} 的 ${mesh.name}：最大索引 ${top}，頂點 ${points} 個`);
+    }
+  }
+  return { bad, parts };
+}"""
+
+
+def test_every_index_points_at_a_vertex(page, base_url):
+    """全部模型檔（外殼、家具、碰撞、素色替身、遠景）：每個索引都要小於頂點數。超出範圍時，有的手機會整批不畫。"""
+    page.goto(f'{base_url}tours/index.json')
+    names = sorted(p.relative_to(SITE).as_posix() for p in SITE.rglob('*.glb'))
+    got = page.evaluate(INDICES, names)
+    print(len(names), '個模型檔', got['parts'], '個零件')
+    assert got['parts'] >= len(names) > 0
+    assert not got['bad'], '索引超出範圍：' + '；'.join(got['bad'])

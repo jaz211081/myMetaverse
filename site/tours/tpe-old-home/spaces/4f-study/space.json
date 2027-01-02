@@ -40,9 +40,9 @@
     ]
   },
   "bytes": {
-    "first": 395375,
-    "shape": 733008,
-    "detail": 770875
+    "first": 393943,
+    "shape": 708518,
+    "detail": 754444
   },
   "materials": {
     "shell": [
@@ -63,17 +63,17 @@
     "props": [
       "M_cloth_dots",
       "M_cloth_padded",
-      "M_cloth_patch",
       "M_cloth_rose_plush",
       "M_crease_4f_b",
       "M_fur_4f",
       "M_glass_case_4f",
       "M_glass_frosted",
-      "M_keep_4f_curtain_study6",
+      "M_keep_4f_curtain_study2",
       "M_keep_4f_flowercloth2",
       "M_keep_4f_flowers2",
       "M_keep_4f_greenchair",
       "M_keep_4f_study",
+      "M_keep_4f_studysoft",
       "M_keep_4f_window_curtain",
       "M_palette_4fc",
       "M_rope_4f",

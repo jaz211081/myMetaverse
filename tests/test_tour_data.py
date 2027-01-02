@@ -186,7 +186,8 @@ def test_space_validation(page, base_url):
     assert page.evaluate(VALIDATE_SPACE, [{'fixed': True, 'outsideLight': 0.4, 'bodyRadius': 0.13, 'slim': {'area': [0, 0, 1, 1], 'radius': 0.15}}, good])['errors'] == []
     assert page.evaluate(VALIDATE_SPACE, [{'outsideLight': 4.5}, good])['errors'] == []
     for space, node in [
-        ({'status': 'done'}, good), ({'floor': '9f'}, good), ({'neighbors': ['nope']}, good), ({'sees': ['nope']}, good), ({'far': 'far-street'}, good), ({'simple': ['nope']}, good), ({'simple': ['s']}, good), ({'simple': 's'}, good), ({'simpleNear': {'s': [0, 0, 0]}}, good), ({'simpleNear': []}, good),
+        ({'status': 'done'}, good), ({'floor': '9f'}, good), ({'neighbors': ['nope']}, good), ({'sees': ['nope']}, good), ({'far': 'far-street'}, good), ({'simple': ['nope']}, good), ({'simple': ['s']}, good), ({'simple': 's'}, good), ({'simpleNear': {'s': [0, 0, 0]}}, good), ({'simpleNear': []}, good), ({'curtains': {}}, good), ({'curtains': [{'parts': [], 'at': [0, 0, 0], 'min': [0, 0, 0], 'max': [1, 1, 1]}]}, good), ({'curtains': [{'parts': ['p'], 'at': [0, 0], 'min': [0, 0, 0], 'max': [1, 1, 1]}]}, good),
+        ({'curtains': [{'parts': ['p'], 'at': [0, 0, 0], 'min': [0, 2, 0], 'max': [1, 1, 1]}]}, good),
         (hides('nope', ['x'], [0, 0, 1, 1]), good), (hides('s', [], [0, 0, 1, 1]), good), (hides('s', 'x', [0, 0, 1, 1]), good), (hides('s', ['x'], [1, 0, 0, 1]), good), (hides('s', ['x'], [0, 0, 1]), good), ({'far': ['street']}, good),
         ({'fixed': 'yes'}, good), ({'bodyRadius': 0.1}, good), ({'bodyRadius': 0.3}, good), ({'bodyRadius': '0.13'}, good), ({'slim': {'area': [0, 0, 1, 1], 'radius': 0.1}}, good), ({'slim': {'area': [1, 0, 0, 1], 'radius': 0.15}}, good), ({'slim': {'radius': 0.15}}, good), ({'outsideLight': 0}, good), ({'outsideLight': -1}, good), ({'outsideLight': '0.5'}, good),
         ({'viewLight': {'s': 1}}, good), ({'viewLight': {'missing': 4.5}}, good), ({'viewLight': []}, good), ({'skyFrom': 's'}, good), ({'viewFade': .1}, good), ({'viewLight': {'s': [1, 1, 1]}}, good),
@@ -225,7 +226,7 @@ def test_baked_space_files(page, base_url):
 # 遠景和別間的簡化版：一個檔最多 15,000 個三角形、只畫 1 次。例外寫明檔名和數字，要加新的先問過
 FAR_LIMIT = (15000, 1)
 FAR_EXCEPTIONS = {
-    'far-street.glb': (22000, 4),        # 對街：樓房、街道、樹葉（照貼圖去背）、柏油各畫一次；三角形目前 21,993。2026-12-31 黛安同意，只限這個檔
+    'far-street.glb': (22000, 4),        # 對街：樓房、街道、樹葉（照貼圖去背）、柏油各畫一次；三角形目前 21,993。2026-12-31 驗收同意，只限這個檔
     'far-outside-rear.glb': (15000, 2),  # 屋後：本體和青色網（照貼圖去背）各畫一次；三角形目前 4,333。2027-01-01 已同意，只限這個檔
 }
 
